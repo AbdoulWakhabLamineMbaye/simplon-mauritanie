@@ -1,0 +1,90 @@
+import type { RequestHandler } from "express";
+import type { ActivateAccountUseCase } from "../../../../application/use-cases/users/ActivateAccountUseCase.js";
+import type { GetSessionUserUseCase } from "../../../../application/use-cases/users/GetSessionUserUseCase.js";
+import type { LoginUseCase } from "../../../../application/use-cases/users/LoginUseCase.js";
+import type { LogoutUseCase } from "../../../../application/use-cases/users/LogoutUseCase.js";
+import type { RequestPasswordResetUseCase } from "../../../../application/use-cases/users/RequestPasswordResetUseCase.js";
+import type { ResetPasswordUseCase } from "../../../../application/use-cases/users/ResetPasswordUseCase.js";
+import { invalidActivationToken } from "../../../../domain/errors/DomainError.js";
+import { clearSessionCookie, readSessionToken, setSessionCookie } from "../../sessionCookie.js";
+import { toSessionUserView } from "../../userView.js";
+import {
+  activateAccountSchema,
+  activationTokenSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+} from "../../validators/users/userSchemas.js";
+
+export class AuthController {
+  private readonly loginUseCase: LoginUseCase;
+  private readonly logoutUseCase: LogoutUseCase;
+  private readonly getSessionUser: GetSessionUserUseCase;
+  private readonly requestPasswordReset: RequestPasswordResetUseCase;
+  private readonly resetPasswordUseCase: ResetPasswordUseCase;
+  private readonly activateAccount: ActivateAccountUseCase;
+
+  constructor(useCases: {
+    login: LoginUseCase;
+    logout: LogoutUseCase;
+    getSessionUser: GetSessionUserUseCase;
+    requestPasswordReset: RequestPasswordResetUseCase;
+    resetPassword: ResetPasswordUseCase;
+    activateAccount: ActivateAccountUseCase;
+  }) {
+    this.loginUseCase = useCases.login;
+    this.logoutUseCase = useCases.logout;
+    this.getSessionUser = useCases.getSessionUser;
+    this.requestPasswordReset = useCases.requestPasswordReset;
+    this.resetPasswordUseCase = useCases.resetPassword;
+    this.activateAccount = useCases.activateAccount;
+  }
+
+  session: RequestHandler = async (req, res) => {
+    const user = await this.getSessionUser.execute(readSessionToken(req));
+    res.json({ user: user ? toSessionUserView(user) : null });
+  };
+
+  login: RequestHandler = async (req, res) => {
+    const { user, token, expiresAt } = await this.loginUseCase.execute(loginSchema.parse(req.body));
+    setSessionCookie(res, token, expiresAt);
+    // La connexion est inscrite au journal d'activité (voir recordActivity).
+    res.locals.user = user;
+    res.json({ user: toSessionUserView(user), expiresAt });
+  };
+
+  forgotPassword: RequestHandler = async (req, res) => {
+    await this.requestPasswordReset.execute(forgotPasswordSchema.parse(req.body).email);
+    res.status(204).end();
+  };
+
+  resetPassword: RequestHandler = async (req, res) => {
+    await this.resetPasswordUseCase.execute(resetPasswordSchema.parse(req.body));
+    res.status(204).end();
+  };
+
+  // Accueille la personne sur la page d'activation : son prénom et son e-mail, ou une erreur si le lien a expiré.
+  activation: RequestHandler = async (req, res) => {
+    const user = await this.activateAccount.findPendingUser(activationTokenSchema.parse(req.query.token));
+    if (!user) throw invalidActivationToken();
+    res.json({ email: user.email, firstName: user.firstName });
+  };
+
+  activate: RequestHandler = async (req, res) => {
+    const { user, token, expiresAt } = await this.activateAccount.execute(activateAccountSchema.parse(req.body));
+    setSessionCookie(res, token, expiresAt);
+    // L'activation est inscrite au journal d'activité au nom de la personne qui vient d'activer son compte.
+    res.locals.user = user;
+    res.json({ user: toSessionUserView(user), expiresAt });
+  };
+
+  logout: RequestHandler = async (req, res) => {
+    const token = readSessionToken(req);
+    // Lue avant la fermeture de la session : la déconnexion est inscrite au journal au nom de son auteur.
+    const user = await this.getSessionUser.execute(token);
+    if (user) res.locals.user = user;
+    await this.logoutUseCase.execute(token);
+    clearSessionCookie(res);
+    res.status(204).end();
+  };
+}

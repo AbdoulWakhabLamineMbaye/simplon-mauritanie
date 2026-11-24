@@ -1,0 +1,23 @@
+import { Router } from "express";
+import type { AuthController } from "../infrastructure/web/controllers/users/AuthController.js";
+import { limiter } from "../infrastructure/web/middlewares/rateLimit.js";
+
+/** Connexion, déconnexion, session en cours, activation du compte et réinitialisation du mot de passe. */
+export function createAuthRoutes(authController: AuthController): Router {
+  const router = Router();
+
+  // Freine les essais de mots de passe en série : 10 tentatives par adresse IP toutes les 15 minutes.
+  const loginLimiter = limiter(10);
+  // Même frein, compté à part, pour les liens envoyés par e-mail : il limite aussi les envois en série.
+  const tokenLimiter = limiter(10);
+
+  router.get("/auth/session", authController.session);
+  router.post("/auth/login", loginLimiter, authController.login);
+  router.post("/auth/logout", authController.logout);
+  router.post("/auth/password/forgot", tokenLimiter, authController.forgotPassword);
+  router.post("/auth/password/reset", tokenLimiter, authController.resetPassword);
+  router.get("/auth/activation", tokenLimiter, authController.activation);
+  router.post("/auth/activate", tokenLimiter, authController.activate);
+
+  return router;
+}

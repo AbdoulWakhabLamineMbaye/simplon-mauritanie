@@ -1,0 +1,21 @@
+{
+  "name": "simplon-mauritanie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo Simplon Mauritanie : site vitrine, back-office et API.",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "install:all": "npm ci --prefix backoffice/backend && npm ci --prefix frontend && npm ci --prefix backoffice/frontend",
+    "dev:api": "npm run dev --prefix backoffice/backend",
+    "dev:site": "npm run dev --prefix frontend",
+    "dev:admin": "npm run dev --prefix backoffice/frontend",
+    "db:up": "npm run db:up --prefix backoffice/backend",
+    "db:seed": "npm run db:seed --prefix backoffice/backend",
+    "test": "npm test --prefix backoffice/backend && npm test --prefix frontend && npm test --prefix backoffice/frontend",
+    "lint": "npm run lint --prefix frontend && npm run lint --prefix backoffice/frontend",
+    "build": "npm run build --prefix backoffice/backend && npm run build --prefix frontend && npm run build --prefix backoffice/frontend",
+    "typecheck": "npm run typecheck --prefix backoffice/backend && npm run typecheck --prefix frontend && npm run typecheck --prefix backoffice/frontend"
+  }
+}

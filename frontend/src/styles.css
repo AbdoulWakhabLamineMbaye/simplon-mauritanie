@@ -1,0 +1,357 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-sans: "Poppins", sans-serif;
+  --font-heading: "DM Sans", sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-green: var(--brand-green);
+  --color-brand-green-soft: var(--brand-green-soft);
+  --color-ice: var(--ice);
+  --color-success: var(--success);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.289 0.052 217.7);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.289 0.052 217.7);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.289 0.052 217.7);
+  --primary: oklch(0.289 0.052 217.7);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.95 0.03 192.8);
+  --accent-foreground: oklch(0.289 0.052 217.7);
+  --brand-accent: oklch(0.583 0.233 17);
+  --brand-accent-soft: oklch(0.96 0.035 17);
+  --brand-green: oklch(0.783 0.097 192.8);
+  --brand-green-soft: oklch(0.95 0.03 192.8);
+  --ice: oklch(0.98 0.006 220);
+  --success: oklch(0.55 0.14 155);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.783 0.097 192.8);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+/* Dark theme of the administration: the brand's deep teal, with the brand turquoise as accent. */
+.dark {
+  /* Native controls and scrollbars follow the dark theme too. */
+  color-scheme: dark;
+  --background: oklch(0.165 0.028 217.7);
+  --foreground: oklch(0.97 0.008 200);
+  --card: oklch(0.215 0.038 217.7);
+  --card-foreground: oklch(0.97 0.008 200);
+  --popover: oklch(0.235 0.04 217.7);
+  --popover-foreground: oklch(0.97 0.008 200);
+  --primary: oklch(0.783 0.097 192.8);
+  --primary-foreground: oklch(0.2 0.04 217.7);
+  --secondary: oklch(0.275 0.045 217.7);
+  --secondary-foreground: oklch(0.97 0.008 200);
+  --muted: oklch(0.275 0.045 217.7);
+  --muted-foreground: oklch(0.76 0.03 210);
+  --accent: oklch(0.275 0.045 217.7);
+  --accent-foreground: oklch(0.97 0.008 200);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.783 0.097 192.8);
+  --chart-1: oklch(0.66 0.115 192.8);
+  --chart-2: oklch(0.6 0.22 17);
+  --chart-3: oklch(0.62 0.16 255);
+  --chart-4: oklch(0.8 0.14 85);
+  --chart-5: oklch(0.62 0.16 290);
+  --sidebar: oklch(0.195 0.034 217.7);
+  --sidebar-foreground: oklch(0.97 0.008 200);
+  --sidebar-primary: oklch(0.783 0.097 192.8);
+  --sidebar-primary-foreground: oklch(0.2 0.04 217.7);
+  --sidebar-accent: oklch(0.275 0.045 217.7);
+  --sidebar-accent-foreground: oklch(0.97 0.008 200);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.783 0.097 192.8);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal 700ms ease-out both;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -14px;
+  }
+}
+
+/* Mots du titre de la bannière : ils montent en se précisant, l'un après l'autre. */
+@keyframes hero-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Photo de la bannière : dévoilée de gauche à droite. */
+@keyframes hero-unveil {
+  from {
+    clip-path: inset(0 100% 0 0 round 2rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 2rem);
+  }
+}
+
+/* Transitions entre les photos de la bannière : la nouvelle photo se dévoile par-dessus la précédente. */
+@keyframes hero-slide-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+    scale: 1.12;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    scale: 1;
+  }
+}
+
+@keyframes hero-slide-iris {
+  from {
+    clip-path: circle(0% at 50% 50%);
+    scale: 1.15;
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+    scale: 1;
+  }
+}
+
+@keyframes hero-slide-diagonal {
+  from {
+    clip-path: polygon(0 0, 0 0, -25% 100%, -25% 100%);
+    scale: 1.1;
+  }
+  to {
+    clip-path: polygon(0 0, 125% 0, 100% 100%, -25% 100%);
+    scale: 1;
+  }
+}
+
+@keyframes hero-slide-focus {
+  from {
+    opacity: 0;
+    filter: blur(18px);
+    scale: 1.12;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    scale: 1;
+  }
+}
+
+@keyframes hero-slide-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+    translate: 0 6%;
+    scale: 1.08;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Halos du fond de la bannière : dérive lente. */
+@keyframes hero-drift {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+  50% {
+    translate: 60px 40px;
+    scale: 1.15;
+  }
+}
+
+/* Bouton « Voir la vidéo » de la section vidéo : onde qui s'élargit et s'efface, adaptée à sa forme allongée. */
+@keyframes video-ring {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.2 1.8;
+    opacity: 0;
+  }
+}
+
+@keyframes project-zoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Photo du bandeau d'appel à l'action : zoom lent en aller-retour. */
+@keyframes cta-zoom {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.08;
+  }
+}
+
+@keyframes hero-highlight {
+  from {
+    background-size: 0% 0.12em;
+  }
+  to {
+    background-size: 100% 0.12em;
+  }
+}

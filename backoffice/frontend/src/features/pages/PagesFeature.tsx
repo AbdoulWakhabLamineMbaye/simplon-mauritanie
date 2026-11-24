@@ -1,0 +1,178 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, ExternalLink, Lock, Save } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { FieldsForm } from "@/components/forms/FieldsForm";
+import {
+  ErrorState,
+  Loading,
+  PageHeader,
+  Panel,
+  PublicationBadge,
+} from "@/components/shared/ui-kit";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { errorMessage } from "@/lib/api/client";
+import { pagesApi } from "@/lib/api/endpoints";
+import type { PublicationStatus } from "@/lib/api/types";
+import type { FormField, FormValues } from "@/lib/fields";
+import { emptyValues } from "@/lib/fields";
+import { formatDateTime, SITE_URL } from "@/lib/format";
+import { displayName } from "@/lib/session";
+
+/** Catalogue des pages du site et de leurs sections, avec l'état de chacune. */
+export function PagesCatalog() {
+  const pages = useQuery({ queryKey: ["pages"], queryFn: pagesApi.list });
+  if (pages.isPending) return <Loading />;
+  if (pages.isError)
+    return <ErrorState message={errorMessage(pages.error)} onRetry={() => void pages.refetch()} />;
+
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        title="Pages et sections"
+        description="Chaque page du site est une suite de sections. Modifiez une section, enregistrez : le site est mis à jour aussitôt."
+      />
+      {pages.data.map((page) => (
+        <Panel
+          key={page.id}
+          title={page.label}
+          actions={
+            <div className="flex items-center gap-3 text-sm">
+              {!page.editable && (
+                <span className="flex items-center gap-1 text-muted-foreground">
+                  <Lock className="size-4" /> Réservé aux administrateurs
+                </span>
+              )}
+              {page.path && SITE_URL && (
+                <a
+                  href={`${SITE_URL}${page.path}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-1 font-semibold text-primary hover:underline dark:text-brand-green"
+                >
+                  Voir la page <ExternalLink className="size-4" />
+                </a>
+              )}
+            </div>
+          }
+        >
+          <ul className="divide-y divide-border">
+            {page.sections.map((section) => (
+              <li
+                key={section.key}
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold">{section.label}</p>
+                  <p className="text-sm text-muted-foreground">{section.description}</p>
+                  {section.updatedAt && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Modifiée le {formatDateTime(section.updatedAt)}
+                      {section.updatedBy && ` par ${displayName(section.updatedBy)}`}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <PublicationBadge status={section.status} />
+                  {page.editable && (
+                    <Button asChild size="sm" variant="outline">
+                      <Link
+                        to="/pages/$page/$section"
+                        params={{ page: page.id, section: section.key }}
+                      >
+                        Modifier
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ))}
+    </div>
+  );
+}
+
+/** Édition d'une section : le formulaire est construit à partir du modèle envoyé par l'API. */
+export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionKey: string }) {
+  const queryClient = useQueryClient();
+  const detail = useQuery({
+    queryKey: ["section", pageId, sectionKey],
+    queryFn: () => pagesApi.section(pageId, sectionKey),
+  });
+  const [values, setValues] = useState<FormValues>({});
+  const [status, setStatus] = useState<PublicationStatus>("published");
+
+  useEffect(() => {
+    if (!detail.data) return;
+    const { section } = detail.data;
+    setValues({ ...emptyValues(section.fields as FormField[]), ...section.content });
+    setStatus(section.updatedAt ? section.status : "published");
+  }, [detail.data]);
+
+  const save = useMutation({
+    mutationFn: () => pagesApi.save(pageId, sectionKey, values, status),
+    onSuccess: () => {
+      toast.success("Section enregistrée : le site est à jour.");
+      void queryClient.invalidateQueries({ queryKey: ["pages"] });
+      void queryClient.invalidateQueries({ queryKey: ["section", pageId, sectionKey] });
+    },
+    onError: (cause) => toast.error(errorMessage(cause)),
+  });
+
+  if (detail.isPending) return <Loading />;
+  if (detail.isError)
+    return (
+      <ErrorState message={errorMessage(detail.error)} onRetry={() => void detail.refetch()} />
+    );
+  const { section } = detail.data;
+
+  return (
+    <form
+      className="space-y-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save.mutate();
+      }}
+    >
+      <Link
+        to="/pages"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" /> Pages et sections
+      </Link>
+      <PageHeader
+        title={`${section.pageLabel} › ${section.label}`}
+        description={section.description}
+        actions={
+          <Button
+            type="submit"
+            disabled={save.isPending || !section.editable}
+            className="bg-brand-accent text-white hover:bg-brand-accent/90"
+          >
+            <Save className="size-4" /> Enregistrer
+          </Button>
+        }
+      />
+      <Panel>
+        <label className="mb-6 flex items-center justify-between gap-4 rounded-xl bg-muted p-4">
+          <span>
+            <span className="block font-semibold">Afficher cette section sur le site</span>
+            <span className="block text-sm text-muted-foreground">
+              Masquée, la page s’affiche sans elle.
+            </span>
+          </span>
+          <Switch
+            checked={status === "published"}
+            onCheckedChange={(checked) => setStatus(checked ? "published" : "draft")}
+          />
+        </label>
+        <FieldsForm fields={section.fields as FormField[]} values={values} onChange={setValues} />
+      </Panel>
+    </form>
+  );
+}

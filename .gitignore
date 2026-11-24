@@ -1,0 +1,25 @@
+# Dépendances et builds
+node_modules/
+dist/
+.output/
+.nitro/
+.tanstack/
+.vinxi/
+coverage/
+
+# Environnements locaux : ne jamais versionner de secrets
+.env
+.env.*
+!.env.example
+
+# Fichiers envoyés et pièces jointes (backend)
+backoffice/backend/uploads/
+backoffice/backend/storage/
+
+# Éditeurs et systèmes
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log

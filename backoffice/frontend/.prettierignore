@@ -1,0 +1,12 @@
+node_modules
+dist
+.output
+.vinxi
+.kilo
+.nitro
+.tanstack
+.wrangler
+pnpm-lock.yaml
+package-lock.json
+bun.lock
+routeTree.gen.ts

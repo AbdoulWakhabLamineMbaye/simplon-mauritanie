@@ -1,0 +1,5 @@
+{
+  // Compilation de production : sans les tests ni leurs utilitaires.
+  "extends": "./tsconfig.json",
+  "exclude": ["src/__tests__", "src/test-utils"]
+}

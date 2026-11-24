@@ -1,0 +1,81 @@
+# Pile complète en local (base, API, site, back-office) : `docker compose up --build`.
+# Pour développer, préférez la base seule (`npm run db:up`) et les `npm run dev:*` : rechargement à chaud.
+name: simplon-mauritanie-stack
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root-change-me
+      MYSQL_DATABASE: simplon_mauritanie
+      MYSQL_USER: simplon
+      MYSQL_PASSWORD: change-me
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -proot-change-me --silent"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  api:
+    build: ./backoffice/backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SITE_URL: http://localhost:8080
+      BACKOFFICE_URL: http://localhost:8081
+      PUBLIC_URL: http://localhost:3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: simplon_mauritanie
+      DB_USER: simplon
+      DB_PASSWORD: change-me
+      # Mailpit capte les e-mails : http://localhost:8025
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      MAIL_FROM: "Simplon Mauritanie <no-reply@simplon.co>"
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads:/app/uploads
+      - attachments:/app/storage
+
+  site:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:3000
+        VITE_SITE_URL: http://localhost:8080
+    depends_on: [api]
+    environment:
+      API_INTERNAL_URL: http://api:3000
+    ports:
+      - "8080:3000"
+
+  backoffice:
+    build:
+      context: ./backoffice/frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:3000
+        VITE_SITE_URL: http://localhost:8080
+    depends_on: [api]
+    ports:
+      - "8081:80"
+
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
+volumes:
+  db_data:
+  uploads:
+  attachments:

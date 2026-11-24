@@ -1,0 +1,580 @@
+import type { Permission } from "../users/Permissions.js";
+
+/**
+ * Modèle des pages du site vitrine : chaque page est une suite de sections, et chaque section une liste de
+ * champs typés. Ce catalogue est la source unique de vérité :
+ *  - l'API en déduit la validation de chaque section (infrastructure/web/validators/sections) ;
+ *  - le back-office en déduit le formulaire d'édition (il le reçoit via GET /admin/pages) ;
+ *  - le site vitrine lit le contenu publié via GET /pages/:page.
+ * Ajouter une section = la déclarer ici et lui donner un contenu par défaut (database/seeds/sectionDefaults.ts).
+ */
+
+interface FieldBase {
+  /** Clé du champ dans le contenu enregistré. */
+  name: string;
+  /** Libellé affiché dans le back-office. */
+  label: string;
+  required: boolean;
+  /** Aide affichée sous le champ dans le back-office. */
+  help: string;
+}
+
+export type ScalarField =
+  | (FieldBase & { type: "text"; max: number })
+  | (FieldBase & { type: "textarea"; max: number })
+  /** Adresse « https://… » ou chemin interne du site commençant par « / ». */
+  | (FieldBase & { type: "url" })
+  | (FieldBase & { type: "image" })
+  | (FieldBase & { type: "document" })
+  /** Vidéo envoyée depuis le back-office, ou lien YouTube / Vimeo. */
+  | (FieldBase & { type: "video" })
+  | (FieldBase & { type: "number"; min: number; max: number })
+  | (FieldBase & { type: "boolean" })
+  | (FieldBase & { type: "icon" })
+  | (FieldBase & { type: "select"; options: readonly { value: string; label: string }[] });
+
+export type ListField = FieldBase & {
+  type: "list";
+  /** Nom d'un élément de la liste dans le back-office (« Chiffre », « Étape »…). */
+  itemLabel: string;
+  max: number;
+  fields: readonly ScalarField[];
+};
+
+export type SectionField = ScalarField | ListField;
+
+export type FieldType = SectionField["type"];
+
+export interface SectionBlueprint {
+  key: string;
+  label: string;
+  description: string;
+  fields: readonly SectionField[];
+}
+
+export interface PageBlueprint {
+  id: string;
+  label: string;
+  /** Adresse de la page sur le site vitrine ; `null` pour les paramètres communs à toutes les pages. */
+  path: string | null;
+  /** Permission requise pour modifier les sections de la page. */
+  permission: Permission;
+  sections: readonly SectionBlueprint[];
+}
+
+// --- Fabriques de champs ------------------------------------------------------------------------
+
+type Options = { required?: boolean; help?: string };
+
+const base = (name: string, label: string, options: Options): FieldBase => ({
+  name,
+  label,
+  required: options.required ?? false,
+  help: options.help ?? "",
+});
+
+const text = (name: string, label: string, max = 160, options: Options = {}): ScalarField => ({
+  ...base(name, label, options),
+  type: "text",
+  max,
+});
+const textarea = (name: string, label: string, max = 1500, options: Options = {}): ScalarField => ({
+  ...base(name, label, options),
+  type: "textarea",
+  max,
+});
+const url = (name: string, label: string, options: Options = {}): ScalarField => ({
+  ...base(name, label, { help: "Adresse « https://… » ou page du site commençant par « / ».", ...options }),
+  type: "url",
+});
+const image = (name: string, label: string, options: Options = {}): ScalarField => ({
+  ...base(name, label, options),
+  type: "image",
+});
+const video = (name: string, label: string, options: Options = {}): ScalarField => ({
+  ...base(name, label, { help: "Vidéo envoyée (MP4, WebM) ou lien YouTube / Vimeo.", ...options }),
+  type: "video",
+});
+const number = (name: string, label: string, min = 0, max = 1_000_000_000, options: Options = {}): ScalarField => ({
+  ...base(name, label, options),
+  type: "number",
+  min,
+  max,
+});
+const icon = (name = "icon", label = "Icône"): ScalarField => ({ ...base(name, label, {}), type: "icon" });
+const select = (
+  name: string,
+  label: string,
+  options: readonly { value: string; label: string }[],
+  fieldOptions: Options = {},
+): ScalarField => ({ ...base(name, label, fieldOptions), type: "select", options });
+const list = (
+  name: string,
+  label: string,
+  itemLabel: string,
+  max: number,
+  fields: readonly ScalarField[],
+  options: Options = {},
+): ListField => ({ ...base(name, label, options), type: "list", itemLabel, max, fields });
+
+// --- Groupes de champs récurrents (DRY) ---------------------------------------------------------
+
+/** Sur-titre, titre et texte d'introduction : l'en-tête de presque toutes les sections. */
+const heading = (options: { description?: boolean } = {}): ScalarField[] => [
+  text("eyebrow", "Sur-titre", 80, { help: "Petit texte affiché au-dessus du titre." }),
+  text("title", "Titre", 160, { required: true }),
+  ...(options.description === false ? [] : [textarea("description", "Texte d'introduction", 1200)]),
+];
+
+const cta = (prefix = "cta", label = "Bouton") => [
+  text(`${prefix}Label`, `${label} — libellé`, 60),
+  url(`${prefix}Url`, `${label} — lien`),
+];
+
+const figures = () =>
+  list("figures", "Chiffres", "Chiffre", 8, [
+    number("value", "Valeur", 0, 1_000_000_000, { required: true }),
+    text("suffix", "Suffixe", 6, { help: "Par exemple « + » ou « % »." }),
+    text("label", "Libellé", 80, { required: true }),
+    icon(),
+  ]);
+
+const cards = (name = "items", label = "Cartes", max = 8) =>
+  list(name, label, "Carte", max, [icon(), text("title", "Titre", 100, { required: true }), textarea("text", "Texte", 400)]);
+
+const steps = () =>
+  list("steps", "Étapes", "Étape", 8, [text("title", "Titre", 100, { required: true }), textarea("text", "Texte", 400)]);
+
+/** Bandeau d'en-tête des pages intérieures. */
+const pageHero = (): SectionBlueprint => ({
+  key: "hero",
+  label: "Bannière",
+  description: "Bandeau d'en-tête de la page.",
+  fields: [...heading(), image("imageUrl", "Image de fond")],
+});
+
+const faqHeading = (): SectionBlueprint => ({
+  key: "faq",
+  label: "Questions fréquentes",
+  description: "En-tête de la FAQ ; les questions se gèrent dans « FAQ ».",
+  fields: heading(),
+});
+
+const SOCIAL_NETWORKS = [
+  { value: "facebook", label: "Facebook" },
+  { value: "linkedin", label: "LinkedIn" },
+  { value: "instagram", label: "Instagram" },
+  { value: "x", label: "X (Twitter)" },
+  { value: "youtube", label: "YouTube" },
+  { value: "tiktok", label: "TikTok" },
+  { value: "whatsapp", label: "WhatsApp" },
+] as const;
+
+// --- Catalogue ---------------------------------------------------------------------------------
+
+export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
+  {
+    id: "global",
+    label: "Paramètres du site",
+    path: null,
+    permission: "settings.manage",
+    sections: [
+      {
+        key: "identity",
+        label: "Identité",
+        description: "Nom, slogan et logos affichés dans l'en-tête et le pied de page.",
+        fields: [
+          text("siteName", "Nom du site", 80, { required: true }),
+          text("tagline", "Slogan", 160),
+          image("logoUrl", "Logo (fond clair)", { help: "Sans logo, le nom du site est affiché en texte." }),
+          image("logoInverseUrl", "Logo (fond sombre)"),
+        ],
+      },
+      {
+        key: "header",
+        label: "En-tête",
+        description: "Bouton d'action et bandeau d'annonce affichés en haut de toutes les pages.",
+        fields: [
+          ...cta("cta", "Bouton principal"),
+          text("announcementText", "Bandeau d'annonce", 160, { help: "Vide : aucun bandeau." }),
+          url("announcementUrl", "Lien du bandeau d'annonce"),
+        ],
+      },
+      {
+        key: "footer",
+        label: "Pied de page",
+        description: "Coordonnées, horaires et réseaux sociaux.",
+        fields: [
+          textarea("description", "Présentation", 400),
+          text("address", "Adresse", 200, { required: true }),
+          text("phone", "Téléphone principal", 30),
+          text("phoneSecondary", "Téléphone secondaire", 30),
+          text("email", "E-mail", 254),
+          text("openingHours", "Horaires", 120),
+          text("copyright", "Mention de copyright", 160),
+          list("socials", "Réseaux sociaux", "Réseau", 8, [
+            select("network", "Réseau", SOCIAL_NETWORKS, { required: true }),
+            url("url", "Lien du profil", { required: true }),
+          ]),
+        ],
+      },
+      {
+        key: "newsletter",
+        label: "Bloc newsletter",
+        description: "Invitation à s'abonner, affichée au-dessus du pied de page.",
+        fields: [
+          ...heading(),
+          text("buttonLabel", "Libellé du bouton", 40, { required: true }),
+          text("placeholder", "Texte du champ e-mail", 80),
+          image("imageUrl", "Illustration"),
+        ],
+      },
+      {
+        key: "contactCta",
+        label: "Bandeau « Contactez-nous »",
+        description: "Appel à l'action affiché en bas des pages intérieures.",
+        fields: [...heading(), ...cta(), image("imageUrl", "Image")],
+      },
+      {
+        key: "cookies",
+        label: "Bandeau cookies",
+        description: "Texte du bandeau de consentement. Changer la version redemande le consentement à tous.",
+        fields: [
+          text("title", "Titre", 160, { required: true }),
+          textarea("description", "Texte", 800, { required: true }),
+          text("acceptLabel", "Bouton « Accepter »", 40, { required: true }),
+          text("refuseLabel", "Bouton « Refuser »", 40, { required: true }),
+          text("customizeLabel", "Bouton « Personnaliser »", 40),
+          text("policyLabel", "Lien vers la politique", 80),
+          url("policyUrl", "Adresse de la politique de confidentialité"),
+          text("version", "Version du bandeau", 20, { required: true, help: "Par exemple « 2026-11 »." }),
+        ],
+      },
+      {
+        key: "seo",
+        label: "Référencement",
+        description: "Valeurs par défaut des moteurs de recherche et des aperçus de partage.",
+        fields: [
+          text("defaultTitle", "Titre par défaut", 70, { required: true }),
+          textarea("defaultDescription", "Description par défaut", 160, { required: true }),
+          image("shareImageUrl", "Image de partage par défaut"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "home",
+    label: "Accueil",
+    path: "/",
+    permission: "content.edit",
+    sections: [
+      {
+        key: "hero",
+        label: "Bannière",
+        description: "Grand bandeau d'ouverture de la page d'accueil.",
+        fields: [
+          ...heading(),
+          text("highlight", "Mot mis en valeur dans le titre", 60),
+          ...cta("primaryCta", "Bouton principal"),
+          ...cta("secondaryCta", "Bouton secondaire"),
+          list("images", "Photos", "Photo", 5, [
+            image("imageUrl", "Photo", { required: true }),
+            text("alt", "Description de la photo", 160),
+          ]),
+          video("videoUrl", "Vidéo de présentation"),
+        ],
+      },
+      {
+        key: "about",
+        label: "Qui sommes-nous",
+        description: "Présentation de Simplon Mauritanie.",
+        fields: [...heading(), image("imageUrl", "Image"), cards("highlights", "Points forts", 6), ...cta()],
+      },
+      {
+        key: "trainings",
+        label: "Nos formations",
+        description: "En-tête ; les formations mises en avant se gèrent dans « Formations ».",
+        fields: [...heading(), ...cta()],
+      },
+      {
+        key: "impact",
+        label: "Notre impact",
+        description: "Chiffres clés.",
+        fields: [...heading(), figures()],
+      },
+      {
+        key: "recruitment",
+        label: "Recruter nos talents",
+        description: "Invitation des entreprises à recruter les apprenant·es.",
+        fields: [...heading(), image("imageUrl", "Image"), steps(), ...cta()],
+      },
+      {
+        key: "testimonials",
+        label: "Témoignages",
+        description: "En-tête ; les témoignages se gèrent dans « Témoignages ».",
+        fields: heading(),
+      },
+      {
+        key: "projects",
+        label: "Projets",
+        description: "En-tête ; les projets mis en avant se gèrent dans « Projets ».",
+        fields: [...heading(), ...cta()],
+      },
+      {
+        key: "news",
+        label: "Actualités",
+        description: "En-tête ; les dernières actualités s'affichent automatiquement.",
+        fields: [...heading(), ...cta()],
+      },
+      {
+        key: "media",
+        label: "Galerie et presse",
+        description: "En-tête de l'aperçu de la médiathèque.",
+        fields: [...heading(), ...cta()],
+      },
+      {
+        key: "partners",
+        label: "Partenaires",
+        description: "En-tête du bandeau des partenaires mis en avant.",
+        fields: heading(),
+      },
+      {
+        key: "partnerCta",
+        label: "Devenir partenaire",
+        description: "Appel à l'action vers la page « Partenariats ».",
+        fields: [...heading(), ...cta(), image("imageUrl", "Image")],
+      },
+    ],
+  },
+  {
+    id: "fabrique",
+    label: "La Fabrique",
+    path: "/la-fabrique",
+    permission: "content.edit",
+    sections: [
+      {
+        key: "hero",
+        label: "Bannière",
+        description: "Bandeau d'en-tête de la page.",
+        fields: [...heading(), image("imageUrl", "Image de fond"), ...cta()],
+      },
+      {
+        key: "story",
+        label: "Notre histoire",
+        description: "Présentation de la Fabrique.",
+        fields: [...heading(), image("imageUrl", "Image"), video("videoUrl", "Vidéo")],
+      },
+      {
+        key: "pedagogy",
+        label: "Notre pédagogie",
+        description: "Approche pédagogique.",
+        fields: [...heading(), image("imageUrl", "Image"), cards()],
+      },
+      { key: "values", label: "Nos valeurs", description: "Valeurs de la Fabrique.", fields: [...heading(), cards()] },
+      { key: "figures", label: "Chiffres clés", description: "Chiffres de la Fabrique.", fields: [...heading(), figures()] },
+      {
+        key: "recruitment",
+        label: "Processus de recrutement",
+        description: "Étapes du recrutement des apprenant·es.",
+        fields: [...heading(), steps()],
+      },
+      {
+        key: "jobs",
+        label: "Nous rejoindre",
+        description: "En-tête des offres d'emploi et de la candidature spontanée.",
+        fields: [
+          ...heading(),
+          text("spontaneousTitle", "Candidature spontanée — titre", 120),
+          textarea("spontaneousText", "Candidature spontanée — texte", 600),
+        ],
+      },
+    ],
+  },
+  {
+    id: "trainings",
+    label: "Formations",
+    path: "/formations",
+    permission: "content.edit",
+    sections: [
+      pageHero(),
+      {
+        key: "stats",
+        label: "Statistiques",
+        description: "Chiffres des formations (taux d'insertion, apprenant·es formé·es…).",
+        fields: [...heading(), figures(), ...cta()],
+      },
+      { key: "process", label: "Comment candidater", description: "Étapes de candidature.", fields: [...heading(), steps()] },
+      faqHeading(),
+    ],
+  },
+  {
+    id: "intakes",
+    label: "Rentrées",
+    path: "/rentrees",
+    permission: "content.edit",
+    sections: [
+      pageHero(),
+      { key: "open", label: "Candidatures ouvertes", description: "En-tête des rentrées ouvertes.", fields: heading() },
+      { key: "upcoming", label: "Rentrées à venir", description: "En-tête des rentrées à venir.", fields: heading() },
+      {
+        key: "form",
+        label: "Formulaire de candidature",
+        description: "En-tête et message de confirmation du formulaire.",
+        fields: [...heading(), textarea("successMessage", "Message après l'envoi", 400, { required: true })],
+      },
+      faqHeading(),
+    ],
+  },
+  {
+    id: "partnerships",
+    label: "Partenariats",
+    path: "/partenariats",
+    permission: "content.edit",
+    sections: [
+      pageHero(),
+      {
+        key: "network",
+        label: "Réseau d'entreprises",
+        description: "Pourquoi rejoindre le réseau d'entreprises.",
+        fields: [...heading(), image("imageUrl", "Image"), cards("cards", "Cartes", 6)],
+      },
+      {
+        key: "solidarity",
+        label: "Engagement solidaire",
+        description: "Mécénat, taxe d'apprentissage, bénévolat de compétences…",
+        fields: [...heading(), image("imageUrl", "Image"), cards("cards", "Cartes", 6)],
+      },
+      {
+        key: "fabriques",
+        label: "Créer une fabrique",
+        description: "Implanter une fabrique numérique avec Simplon.",
+        fields: [...heading(), image("imageUrl", "Image"), cards("cards", "Cartes", 6)],
+      },
+      {
+        key: "partners",
+        label: "Nos partenaires",
+        description: "En-tête ; les partenaires se gèrent dans « Partenaires ».",
+        fields: heading(),
+      },
+      {
+        key: "form",
+        label: "Formulaire de partenariat",
+        description: "En-tête et message de confirmation du formulaire.",
+        fields: [...heading(), textarea("successMessage", "Message après l'envoi", 400, { required: true })],
+      },
+      faqHeading(),
+    ],
+  },
+  {
+    id: "solutions",
+    label: "Nos solutions",
+    path: "/nos-solutions",
+    permission: "content.edit",
+    sections: [
+      {
+        key: "hero",
+        label: "Bannière",
+        description: "Bandeau d'en-tête de la page.",
+        fields: [...heading(), image("imageUrl", "Image de fond"), ...cta()],
+      },
+      {
+        key: "services",
+        label: "Nos services",
+        description: "Offre de services aux entreprises et institutions.",
+        fields: [
+          ...heading(),
+          list("items", "Services", "Service", 8, [
+            icon(),
+            text("title", "Titre", 100, { required: true }),
+            textarea("text", "Texte", 500),
+            url("linkUrl", "Lien"),
+          ]),
+        ],
+      },
+      {
+        key: "business",
+        label: "Simplon Business",
+        description: "Offre de formation des salarié·es en entreprise.",
+        fields: [
+          ...heading(),
+          image("imageUrl", "Image"),
+          image("logoUrl", "Logo"),
+          ...cta("link", "Lien"),
+          cards("cards", "Cartes", 6),
+        ],
+      },
+      { ...faqHeading(), fields: [...heading(), image("imageUrl", "Image")] },
+    ],
+  },
+  { id: "projects", label: "Projets", path: "/projets", permission: "content.edit", sections: [pageHero()] },
+  { id: "news", label: "Actualités", path: "/actualites", permission: "content.edit", sections: [pageHero()] },
+  { id: "media", label: "Médiathèque", path: "/mediatheque", permission: "content.edit", sections: [pageHero()] },
+  { id: "jobs", label: "Offres d'emploi", path: "/la-fabrique/offres", permission: "content.edit", sections: [pageHero()] },
+  { id: "faq", label: "FAQ", path: "/faq", permission: "content.edit", sections: [pageHero()] },
+  {
+    id: "contact",
+    label: "Contact",
+    path: "/contact",
+    permission: "content.edit",
+    sections: [
+      pageHero(),
+      {
+        key: "form",
+        label: "Formulaire de contact",
+        description: "En-tête, sujets proposés et message de confirmation.",
+        fields: [
+          ...heading(),
+          list("subjects", "Sujets proposés", "Sujet", 10, [text("label", "Sujet", 80, { required: true })]),
+          textarea("successMessage", "Message après l'envoi", 400, { required: true }),
+        ],
+      },
+      {
+        key: "centres",
+        label: "Nos centres",
+        description: "Adresses des centres de formation.",
+        fields: [
+          ...heading({ description: false }),
+          list("items", "Centres", "Centre", 10, [
+            text("name", "Nom", 120, { required: true }),
+            text("address", "Adresse", 200, { required: true }),
+            text("city", "Ville", 80, { required: true }),
+            text("phone", "Téléphone", 30),
+            text("email", "E-mail", 254),
+            text("openingHours", "Horaires", 120),
+            url("mapUrl", "Lien de carte (Google Maps, OpenStreetMap)"),
+          ]),
+        ],
+      },
+    ],
+  },
+  {
+    id: "legal",
+    label: "Pages légales",
+    path: "/mentions-legales",
+    permission: "settings.manage",
+    sections: [
+      {
+        key: "notice",
+        label: "Mentions légales",
+        description: "Éditeur, hébergeur, propriété intellectuelle.",
+        fields: [text("title", "Titre", 160, { required: true }), textarea("content", "Contenu", 20_000, { required: true })],
+      },
+      {
+        key: "privacy",
+        label: "Politique de confidentialité",
+        description: "Données personnelles et cookies.",
+        fields: [text("title", "Titre", 160, { required: true }), textarea("content", "Contenu", 20_000, { required: true })],
+      },
+    ],
+  },
+];
+
+export function findPage(pageId: string): PageBlueprint | undefined {
+  return PAGE_BLUEPRINTS.find((page) => page.id === pageId);
+}
+
+export function findSection(pageId: string, key: string): { page: PageBlueprint; section: SectionBlueprint } | undefined {
+  const page = findPage(pageId);
+  const section = page?.sections.find((candidate) => candidate.key === key);
+  return page && section ? { page, section } : undefined;
+}

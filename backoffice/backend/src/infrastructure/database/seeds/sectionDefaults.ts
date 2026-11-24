@@ -1,0 +1,322 @@
+import type { SectionContent } from "../../../domain/entities/sections/PageSection.js";
+
+/**
+ * Contenu initial de chaque section du catalogue (SectionCatalog.ts), inséré par `npm run db:seed` si la section
+ * n'existe pas encore : un contenu modifié dans le back-office n'est jamais écrasé. Les textes sont des
+ * propositions à relire par l'équipe ; les coordonnées sont à compléter. Le test sectionDefaults.test.ts
+ * vérifie que chaque section du catalogue a un contenu initial valide.
+ */
+export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = {
+  global: {
+    identity: {
+      siteName: "Simplon Mauritanie",
+      tagline: "Des formations numériques inclusives pour révéler les talents de Mauritanie.",
+    },
+    header: { ctaLabel: "Candidater", ctaUrl: "/rentrees" },
+    footer: {
+      description:
+        "Simplon Mauritanie forme gratuitement aux métiers du numérique et accompagne les apprenant·es vers l'emploi.",
+      address: "Nouakchott, Mauritanie",
+      openingHours: "Du lundi au vendredi, de 8 h 30 à 17 h 30",
+      copyright: "© Simplon Mauritanie — Tous droits réservés",
+      socials: [],
+    },
+    newsletter: {
+      title: "Abonnez-vous à notre newsletter",
+      description: "Recevez nos rentrées, nos événements et nos opportunités dans le numérique.",
+      buttonLabel: "Je m'abonne",
+      placeholder: "Votre adresse e-mail",
+    },
+    contactCta: {
+      eyebrow: "Une question ?",
+      title: "Parlons de votre projet",
+      description: "Apprenant·e, entreprise ou institution : notre équipe vous répond.",
+      ctaLabel: "Contactez notre équipe",
+      ctaUrl: "/contact",
+    },
+    cookies: {
+      title: "Simplon Mauritanie utilise des cookies",
+      description:
+        "Nous utilisons des cookies pour mesurer l'audience du site et améliorer votre expérience. Vous pouvez les accepter, les refuser ou choisir.",
+      acceptLabel: "Tout accepter",
+      refuseLabel: "Tout refuser",
+      customizeLabel: "Personnaliser",
+      policyLabel: "Politique de confidentialité",
+      policyUrl: "/politique-de-confidentialite",
+      version: "2026-11",
+    },
+    seo: {
+      defaultTitle: "Simplon Mauritanie — Formations aux métiers du numérique",
+      defaultDescription:
+        "Formations gratuites et inclusives aux métiers du numérique en Mauritanie : développement web, data, cybersécurité.",
+    },
+  },
+
+  home: {
+    hero: {
+      eyebrow: "Fabrique numérique et inclusive",
+      title: "Le numérique, un métier pour toutes et tous",
+      highlight: "toutes et tous",
+      description:
+        "Simplon Mauritanie forme gratuitement les jeunes et les personnes en reconversion aux métiers du numérique, et les accompagne jusqu'à l'emploi.",
+      primaryCtaLabel: "Voir les rentrées",
+      primaryCtaUrl: "/rentrees",
+      secondaryCtaLabel: "Nos formations",
+      secondaryCtaUrl: "/formations",
+      images: [],
+    },
+    about: {
+      eyebrow: "Qui sommes-nous",
+      title: "Une fabrique de talents numériques",
+      description:
+        "Membre du réseau Simplon, présent dans plus de vingt pays, Simplon Mauritanie propose des formations intensives, pratiques et certifiantes.",
+      highlights: [
+        { icon: "graduation-cap", title: "Formations gratuites", text: "Des parcours intensifs ouverts à tous les profils motivés." },
+        { icon: "users", title: "Pédagogie active", text: "On apprend en faisant, en équipe, sur des projets concrets." },
+        { icon: "briefcase", title: "Vers l'emploi", text: "Un accompagnement personnalisé jusqu'à l'insertion professionnelle." },
+      ],
+      ctaLabel: "Découvrir la Fabrique",
+      ctaUrl: "/la-fabrique",
+    },
+    trainings: {
+      eyebrow: "Nos formations",
+      title: "Des parcours pour se former aux métiers qui recrutent",
+      description: "Développement, data, cybersécurité, design : choisissez la formation qui vous ressemble.",
+      ctaLabel: "Toutes les formations",
+      ctaUrl: "/formations",
+    },
+    impact: {
+      eyebrow: "Notre impact",
+      title: "Des chiffres qui parlent",
+      description: "Chiffres à mettre à jour par l'équipe.",
+      figures: [
+        { value: 0, suffix: "+", label: "apprenant·es formé·es", icon: "users" },
+        { value: 0, suffix: "%", label: "de femmes", icon: "heart-handshake" },
+        { value: 0, suffix: "%", label: "de sorties positives", icon: "trending-up" },
+        { value: 0, suffix: "", label: "entreprises partenaires", icon: "building" },
+      ],
+    },
+    recruitment: {
+      eyebrow: "Entreprises",
+      title: "Recrutez nos talents",
+      description: "Nos apprenant·es sont formé·es aux compétences recherchées par les entreprises mauritaniennes.",
+      steps: [
+        { title: "Exprimez votre besoin", text: "Profils, compétences, type de contrat." },
+        { title: "Rencontrez nos talents", text: "Nous vous présentons des candidat·es adapté·es." },
+        { title: "Recrutez", text: "Stage, alternance, CDD ou CDI : nous vous accompagnons." },
+      ],
+      ctaLabel: "Devenir partenaire recruteur",
+      ctaUrl: "/partenariats",
+    },
+    testimonials: {
+      eyebrow: "Témoignages",
+      title: "Ils et elles racontent leur parcours",
+      description: "",
+    },
+    projects: {
+      eyebrow: "Nos projets",
+      title: "Des programmes à impact",
+      description: "Menés avec nos partenaires pour l'inclusion numérique en Mauritanie.",
+      ctaLabel: "Tous les projets",
+      ctaUrl: "/projets",
+    },
+    news: {
+      eyebrow: "Actualités",
+      title: "La vie de la Fabrique",
+      description: "",
+      ctaLabel: "Toutes les actualités",
+      ctaUrl: "/actualites",
+    },
+    media: {
+      eyebrow: "Médiathèque",
+      title: "En images et dans la presse",
+      description: "",
+      ctaLabel: "Voir la médiathèque",
+      ctaUrl: "/mediatheque",
+    },
+    partners: { eyebrow: "Ils nous font confiance", title: "Nos partenaires", description: "" },
+    partnerCta: {
+      eyebrow: "Partenariats",
+      title: "Construisons ensemble le numérique inclusif",
+      description: "Recrutement, mécénat, co-construction de parcours : il existe mille façons de s'engager.",
+      ctaLabel: "Devenir partenaire",
+      ctaUrl: "/partenariats",
+    },
+  },
+
+  fabrique: {
+    hero: {
+      eyebrow: "La Fabrique",
+      title: "Apprendre autrement, réussir ensemble",
+      description: "Une école du numérique ouverte, solidaire et tournée vers l'emploi.",
+      ctaLabel: "Voir les offres d'emploi",
+      ctaUrl: "/la-fabrique/offres",
+    },
+    story: {
+      eyebrow: "Notre histoire",
+      title: "Simplon Mauritanie",
+      description: "Texte de présentation à rédiger par l'équipe.",
+    },
+    pedagogy: {
+      eyebrow: "Notre pédagogie",
+      title: "Apprendre en faisant",
+      description: "Une pédagogie active, par projets, qui place l'apprenant·e au centre.",
+      items: [
+        { icon: "puzzle", title: "Par projets", text: "Des projets concrets, proches des situations professionnelles." },
+        { icon: "users", title: "En équipe", text: "L'entraide et le travail collaboratif au quotidien." },
+        { icon: "target", title: "Par compétences", text: "Des référentiels métiers reconnus et certifiants." },
+      ],
+    },
+    values: {
+      eyebrow: "Nos valeurs",
+      title: "Ce qui nous anime",
+      description: "",
+      items: [
+        { icon: "heart-handshake", title: "Inclusion", text: "Le numérique doit être accessible à toutes et tous." },
+        { icon: "sparkles", title: "Exigence", text: "Des formations de qualité, reconnues par les employeurs." },
+        { icon: "handshake", title: "Solidarité", text: "Une communauté qui s'entraide, avant, pendant et après la formation." },
+      ],
+    },
+    figures: { eyebrow: "En chiffres", title: "La Fabrique aujourd'hui", figures: [] },
+    recruitment: {
+      eyebrow: "Recrutement",
+      title: "Comment rejoindre une formation ?",
+      description: "Aucun diplôme n'est exigé : nous recrutons sur la motivation.",
+      steps: [
+        { title: "Candidature en ligne", text: "Vous remplissez le formulaire de la rentrée qui vous intéresse." },
+        { title: "Tests et ateliers", text: "Vous découvrez le code et la pédagogie lors d'ateliers." },
+        { title: "Entretien de motivation", text: "Nous échangeons sur votre projet professionnel." },
+      ],
+    },
+    jobs: {
+      eyebrow: "Nous rejoindre",
+      title: "Offres d'emploi et de stage",
+      description: "Rejoignez l'équipe de Simplon Mauritanie.",
+      spontaneousTitle: "Aucune offre ne vous correspond ?",
+      spontaneousText: "Envoyez-nous une candidature spontanée : nous la conservons avec soin.",
+    },
+  },
+
+  trainings: {
+    hero: {
+      eyebrow: "Formations",
+      title: "Formez-vous aux métiers du numérique",
+      description: "Des formations intensives, gratuites et certifiantes.",
+    },
+    stats: { eyebrow: "Résultats", title: "Nos formations en chiffres", description: "", figures: [] },
+    process: {
+      eyebrow: "Candidater",
+      title: "Comment candidater ?",
+      description: "",
+      steps: [
+        { title: "Choisissez une rentrée", text: "Consultez les rentrées ouvertes sur la page « Rentrées »." },
+        { title: "Remplissez le formulaire", text: "Quelques minutes suffisent." },
+        { title: "Participez au recrutement", text: "Nous vous contactons pour la suite." },
+      ],
+    },
+    faq: { eyebrow: "FAQ", title: "Vos questions sur les formations", description: "" },
+  },
+
+  intakes: {
+    hero: {
+      eyebrow: "Rentrées",
+      title: "Les prochaines rentrées",
+      description: "Candidatez à une formation : les places sont limitées.",
+    },
+    open: { eyebrow: "En ce moment", title: "Candidatures ouvertes", description: "" },
+    upcoming: { eyebrow: "Bientôt", title: "Rentrées à venir", description: "" },
+    form: {
+      eyebrow: "Candidature",
+      title: "Je candidate",
+      description: "Tous les champs marqués d'un astérisque sont obligatoires.",
+      successMessage: "Votre candidature est bien enregistrée. Vous allez recevoir un e-mail de confirmation.",
+    },
+    faq: { eyebrow: "FAQ", title: "Vos questions sur les rentrées", description: "" },
+  },
+
+  partnerships: {
+    hero: {
+      eyebrow: "Partenariats",
+      title: "Engagez-vous pour un numérique inclusif",
+      description: "Entreprises, institutions, fondations : construisons ensemble.",
+    },
+    network: {
+      eyebrow: "Réseau d'entreprises",
+      title: "Rejoignez notre réseau d'entreprises",
+      description: "",
+      cards: [
+        { icon: "user-check", title: "Recruter", text: "Accédez à des talents formés aux compétences dont vous avez besoin." },
+        { icon: "graduation-cap", title: "Former", text: "Formez vos équipes aux métiers du numérique." },
+      ],
+    },
+    solidarity: { eyebrow: "Engagement solidaire", title: "Soutenez nos programmes", description: "", cards: [] },
+    fabriques: { eyebrow: "Fabriques", title: "Créez une fabrique numérique", description: "", cards: [] },
+    partners: { eyebrow: "Ils nous font confiance", title: "Nos partenaires", description: "" },
+    form: {
+      eyebrow: "Contact",
+      title: "Devenir partenaire",
+      description: "Dites-nous comment vous souhaitez vous engager.",
+      successMessage: "Votre demande est bien enregistrée. Notre équipe partenariats vous contactera rapidement.",
+    },
+    faq: { eyebrow: "FAQ", title: "Vos questions sur les partenariats", description: "" },
+  },
+
+  solutions: {
+    hero: {
+      eyebrow: "Nos solutions",
+      title: "Des solutions numériques pour les organisations",
+      description: "Formation des équipes, accompagnement, projets sur mesure.",
+      ctaLabel: "Nous contacter",
+      ctaUrl: "/contact",
+    },
+    services: { eyebrow: "Services", title: "Ce que nous proposons", description: "", items: [] },
+    business: {
+      eyebrow: "Simplon Business",
+      title: "Formez vos collaborateur·rices",
+      description: "Des parcours de montée en compétences sur mesure pour les entreprises.",
+      linkLabel: "Découvrir Simplon Business",
+      linkUrl: "https://simplonbusiness.co",
+      cards: [],
+    },
+    faq: { eyebrow: "FAQ", title: "Vos questions sur nos solutions", description: "" },
+  },
+
+  projects: { hero: { eyebrow: "Projets", title: "Nos projets", description: "Des programmes à impact menés avec nos partenaires." } },
+  news: { hero: { eyebrow: "Actualités", title: "Actualités", description: "Événements, cérémonies, annonces." } },
+  media: { hero: { eyebrow: "Médiathèque", title: "Médiathèque", description: "Galerie photo et revue de presse." } },
+  jobs: { hero: { eyebrow: "Nous rejoindre", title: "Offres d'emploi", description: "Les postes ouverts à Simplon Mauritanie." } },
+  faq: { hero: { eyebrow: "FAQ", title: "Questions fréquentes", description: "Les réponses à vos questions." } },
+
+  contact: {
+    hero: { eyebrow: "Contact", title: "Contactez-nous", description: "Une question ? Écrivez-nous, nous vous répondons." },
+    form: {
+      eyebrow: "Formulaire",
+      title: "Écrivez-nous",
+      description: "",
+      subjects: [
+        { label: "Formations et rentrées" },
+        { label: "Partenariat" },
+        { label: "Presse" },
+        { label: "Autre demande" },
+      ],
+      successMessage: "Votre message est bien envoyé. Nous vous répondrons dans les meilleurs délais.",
+    },
+    centres: {
+      eyebrow: "Nos centres",
+      title: "Où nous trouver",
+      items: [{ name: "Simplon Mauritanie", address: "Adresse à compléter", city: "Nouakchott" }],
+    },
+  },
+
+  legal: {
+    notice: {
+      title: "Mentions légales",
+      content: "Éditeur du site, directeur de la publication, hébergeur : informations à compléter par l'équipe.",
+    },
+    privacy: {
+      title: "Politique de confidentialité",
+      content:
+        "Les données transmises par les formulaires servent uniquement à traiter votre demande. Vous pouvez demander leur consultation ou leur suppression à tout moment. Texte complet à rédiger avec le référent données personnelles.",
+    },
+  },
+};

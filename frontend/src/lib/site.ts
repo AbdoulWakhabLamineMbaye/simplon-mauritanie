@@ -1,0 +1,40 @@
+// Navigation du site : une seule déclaration, partagée par l'en-tête, le menu mobile, le pied de page et le
+// plan du site. Les pages reprennent l'organisation du site de Simplon Sénégal.
+
+export interface NavLink {
+  to: string;
+  label: string;
+  /** Mis en valeur dans le menu (pulsation), comme « Rentrées » au Sénégal. */
+  highlight?: boolean;
+}
+
+export const MAIN_NAV: NavLink[] = [
+  { to: "/la-fabrique", label: "La Fabrique" },
+  { to: "/formations", label: "Formations" },
+  { to: "/partenariats", label: "Partenariats" },
+  { to: "/nos-solutions", label: "Nos solutions" },
+  { to: "/rentrees", label: "Rentrées", highlight: true },
+];
+
+export const SECONDARY_NAV: NavLink[] = [
+  { to: "/projets", label: "Projets" },
+  { to: "/actualites", label: "Actualités" },
+  { to: "/mediatheque", label: "Médiathèque" },
+  { to: "/la-fabrique/offres", label: "Nous rejoindre" },
+  { to: "/faq", label: "FAQ" },
+];
+
+export const LEGAL_NAV: NavLink[] = [
+  { to: "/mentions-legales", label: "Mentions légales" },
+  { to: "/politique-de-confidentialite", label: "Confidentialité" },
+];
+
+/** Pages fixes publiées dans le plan du site. */
+export const STATIC_PATHS = [
+  "/",
+  ...MAIN_NAV.map((link) => link.to),
+  ...SECONDARY_NAV.map((link) => link.to),
+  "/la-fabrique/candidature-spontanee",
+  "/contact",
+  ...LEGAL_NAV.map((link) => link.to),
+];

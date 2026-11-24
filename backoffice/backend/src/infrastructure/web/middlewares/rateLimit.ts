@@ -1,0 +1,34 @@
+import type { RequestHandler } from "express";
+import { rateLimit } from "express-rate-limit";
+import { HttpError } from "./errorHandler.js";
+
+/**
+ * Limite le nombre de requêtes par adresse IP sur une fenêtre de temps. Chaque appel crée un compteur
+ * distinct : les formulaires, la connexion et la réinitialisation sont freinés séparément.
+ */
+export function limiter(limit: number, windowMinutes = 15): RequestHandler {
+  return rateLimit({
+    windowMs: windowMinutes * 60 * 1000,
+    limit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (_req, _res, next) => {
+      next(new HttpError(429, "TOO_MANY_REQUESTS", "Trop de tentatives. Réessayez dans quelques minutes."));
+    },
+  });
+}
+
+/**
+ * Lectures publiques : courte mise en cache par le navigateur et les proxys. Les contenus changent rarement ;
+ * le site est de toute façon prévenu en direct d'un changement (voir live.route.ts).
+ */
+export const publicCache: RequestHandler = (req, res, next) => {
+  if (req.method === "GET") res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+  next();
+};
+
+/** Réponses du back-office : jamais en cache (données personnelles, contenus en cours de rédaction). */
+export const noStore: RequestHandler = (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+};

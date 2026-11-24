@@ -1,0 +1,99 @@
+import request from "supertest";
+import { PAGE_BLUEPRINTS } from "../domain/entities/sections/SectionCatalog.js";
+import { SECTION_DEFAULTS } from "../infrastructure/database/seeds/sectionDefaults.js";
+import { sectionContentSchema } from "../infrastructure/web/validators/sections/sectionSchemas.js";
+import { API, buildTestApp, loginAs, uploadImage } from "../test-utils/testApp.js";
+
+describe("catalogue des sections", () => {
+  it("donne à chaque section un contenu initial conforme à son modèle", () => {
+    for (const page of PAGE_BLUEPRINTS) {
+      for (const section of page.sections) {
+        const defaults = SECTION_DEFAULTS[page.id]?.[section.key];
+        expect({ section: `${page.id}.${section.key}`, defined: defaults !== undefined }).toEqual({
+          section: `${page.id}.${section.key}`,
+          defined: true,
+        });
+        expect(() => sectionContentSchema(section).parse(defaults)).not.toThrow();
+      }
+    }
+  });
+
+  it("n'a ni page ni section en double", () => {
+    const pages = PAGE_BLUEPRINTS.map((page) => page.id);
+    expect(new Set(pages).size).toBe(pages.length);
+    for (const page of PAGE_BLUEPRINTS) {
+      const keys = page.sections.map((section) => section.key);
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+  });
+});
+
+describe("sections de pages", () => {
+  const hero = {
+    eyebrow: "Fabrique numérique",
+    title: "Le numérique, un métier pour toutes et tous",
+    description: "Formations gratuites.",
+    primaryCtaLabel: "Candidater",
+    primaryCtaUrl: "/rentrees",
+  };
+
+  it("publie une section sur le site et masque une section en brouillon", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+
+    await asEditor.put(`${API}/admin/pages/home/sections/hero`).send({ content: hero, status: "published" }).expect(200);
+    const page = (await request(app).get(`${API}/pages/home`).expect(200)).body;
+    // Les champs facultatifs absents reçoivent leur valeur vide : le site n'a pas à les deviner.
+    expect(page.sections.hero).toMatchObject({ ...hero, highlight: "", images: [], videoUrl: "" });
+
+    await asEditor.put(`${API}/admin/pages/home/sections/hero`).send({ content: hero, status: "draft" }).expect(200);
+    expect((await request(app).get(`${API}/pages/home`).expect(200)).body.sections).toEqual({});
+  });
+
+  it("valide le contenu d'après le modèle : champ obligatoire, champ inconnu, lien, image", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+    const save = (content: object) =>
+      asEditor.put(`${API}/admin/pages/home/sections/hero`).send({ content, status: "published" });
+
+    await save({ ...hero, title: "" }).expect(400);
+    await save({ ...hero, inconnu: "x" }).expect(400);
+    await save({ ...hero, primaryCtaUrl: "javascript:alert(1)" }).expect(400);
+    await save({ ...hero, images: [{ imageUrl: "https://exemple.com/x.png" }] }).expect(400);
+
+    const imageUrl = await uploadImage(asEditor);
+    const saved = await save({ ...hero, images: [{ imageUrl, alt: "Promotion 2026" }] }).expect(200);
+    expect(saved.body.section.content.images[0].imageUrl).toBe(imageUrl);
+  });
+
+  it("répond 404 pour une page ou une section inconnue", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+    await request(app).get(`${API}/pages/inconnue`).expect(404);
+    await asEditor.put(`${API}/admin/pages/home/sections/inconnue`).send({ content: {}, status: "draft" }).expect(404);
+  });
+
+  it("réserve les paramètres du site aux administrateurs", async () => {
+    const { app, editor, admin } = await buildTestApp();
+    const content = { siteName: "Simplon Mauritanie" };
+
+    const asEditor = await loginAs(app, editor.email);
+    await asEditor.put(`${API}/admin/pages/global/sections/identity`).send({ content, status: "published" }).expect(403);
+    const catalog = (await asEditor.get(`${API}/admin/pages`).expect(200)).body.pages as { id: string; editable: boolean }[];
+    expect(catalog.find((page) => page.id === "global")?.editable).toBe(false);
+    expect(catalog.find((page) => page.id === "home")?.editable).toBe(true);
+
+    const asAdmin = await loginAs(app, admin.email);
+    await asAdmin.put(`${API}/admin/pages/global/sections/identity`).send({ content, status: "published" }).expect(200);
+  });
+
+  it("donne au back-office le modèle de la section pour construire son formulaire", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+
+    const { section, icons } = (await asEditor.get(`${API}/admin/pages/home/sections/impact`).expect(200)).body;
+    expect(section).toMatchObject({ page: "home", key: "impact", status: "draft", content: {} });
+    expect(section.fields.find((field: { name: string }) => field.name === "figures")).toMatchObject({ type: "list" });
+    expect(icons).toContain("graduation-cap");
+  });
+});
