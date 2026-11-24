@@ -33,8 +33,8 @@ export function NewsPage({
     cn(
       "rounded-full px-5 py-2 text-sm font-bold transition",
       selected
-        ? "bg-primary text-primary-foreground dark:bg-brand-green dark:text-primary"
-        : "bg-card hover:bg-brand-green-soft",
+        ? "bg-primary text-primary-foreground dark:bg-brand-green dark:text-primary-foreground"
+        : "bg-card hover:bg-brand-accent-soft",
     );
 
   return (

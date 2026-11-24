@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 // Cartes des collections, partagées par l'accueil et les pages de liste (une seule présentation par contenu).
 
 const cardClass =
-  "group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(0,49,60,0.45)]";
+  "group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.45)]";
 
 function Meta({ icon: MetaIcon, children }: { icon: typeof Clock; children: string }) {
   if (!filled(children)) return null;
@@ -251,7 +251,7 @@ export function JobOfferCard({ offer }: { offer: JobOffer }) {
         <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-green-soft text-primary dark:bg-primary/40 dark:text-brand-green">
           <Briefcase aria-hidden="true" className="size-6" />
         </span>
-        <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground dark:bg-brand-green dark:text-primary">
+        <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground dark:bg-brand-green dark:text-primary-foreground">
           {CONTRACT_TYPE_LABELS[offer.contractType]}
         </span>
       </div>

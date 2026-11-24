@@ -34,7 +34,7 @@ export function FloatingActions() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Revenir en haut de la page"
-          className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition animate-in fade-in hover:-translate-y-0.5 dark:bg-brand-green dark:text-primary"
+          className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition animate-in fade-in hover:-translate-y-0.5 dark:bg-brand-green dark:text-primary-foreground"
         >
           <ArrowUp aria-hidden="true" className="size-6" />
         </button>

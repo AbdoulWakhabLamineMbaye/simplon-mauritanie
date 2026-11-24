@@ -11,8 +11,10 @@ import { MAIN_NAV, SECONDARY_NAV } from "@/lib/site";
 import { useSiteSettings } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 
+// Fond blanc, liens noirs ; survol et page active en rouge Simplon. En thème sombre, le rouge manque de
+// contraste sur le noir pour un texte de cette taille : le vert d'eau prend le relais.
 const navLinkClass =
-  "relative whitespace-nowrap py-2 text-sm font-medium text-white transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-green after:transition-transform after:duration-300 after:ease-out hover:text-brand-green hover:after:scale-x-100 focus-visible:outline-none focus-visible:after:scale-x-100 data-[status=active]:text-brand-green data-[status=active]:after:scale-x-100 xl:text-base";
+  "relative whitespace-nowrap py-2 text-sm font-medium text-foreground transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-accent after:transition-transform after:duration-300 after:ease-out hover:text-brand-accent hover:after:scale-x-100 focus-visible:outline-none focus-visible:after:scale-x-100 data-[status=active]:font-semibold data-[status=active]:text-brand-accent data-[status=active]:after:scale-x-100 dark:after:bg-brand-green dark:hover:text-brand-green dark:data-[status=active]:text-brand-green xl:text-base";
 
 /** Bandeau d'annonce facultatif (Paramètres › En-tête) : rentrée ouverte, événement… */
 function AnnouncementBar() {
@@ -43,10 +45,10 @@ export function Header() {
   return (
     <>
       <AnnouncementBar />
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-primary/95 shadow-[0_10px_30px_-18px_rgba(0,49,60,0.9)] backdrop-blur dark:bg-background/95">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 shadow-[0_10px_30px_-22px_rgba(0,0,0,0.35)] backdrop-blur">
         <div className="mx-auto flex h-20 max-w-[90rem] items-center justify-between gap-6 px-5 lg:px-8">
           <Link to="/" aria-label="Accueil" className="shrink-0">
-            <BrandLogo inverse />
+            <BrandLogo className="h-8 lg:h-9" />
           </Link>
 
           <nav
@@ -70,7 +72,7 @@ export function Header() {
             {filled(header.ctaLabel) && filled(header.ctaUrl) && (
               <SmartLink
                 href={header.ctaUrl}
-                className="group/cta ml-2 hidden h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-bold text-primary transition duration-300 hover:-translate-y-0.5 hover:bg-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green lg:inline-flex"
+                className="group/cta ml-2 hidden h-12 items-center gap-2 rounded-xl bg-brand-accent px-6 text-base font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-brand-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 lg:inline-flex"
               >
                 {header.ctaLabel}
                 <ArrowUpRight
@@ -86,7 +88,7 @@ export function Header() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-white hover:bg-white/10 hover:text-white lg:hidden"
+                  className="text-foreground hover:bg-muted hover:text-brand-accent lg:hidden"
                   aria-label="Ouvrir le menu"
                 >
                   <Menu />
@@ -100,13 +102,13 @@ export function Header() {
                       <Link
                         key={item.to}
                         to={item.to}
-                        className="border-b border-border py-4 text-lg font-bold text-primary data-[status=active]:text-brand-accent dark:text-foreground"
+                        className="border-b border-border py-4 text-lg font-bold text-foreground transition-colors hover:text-brand-accent data-[status=active]:text-brand-accent"
                       >
                         {item.label}
                       </Link>
                     ),
                   )}
-                  <LanguageSwitcher className="mt-6 rounded-xl bg-primary" />
+                  <LanguageSwitcher className="mt-6 rounded-xl border border-border" />
                 </nav>
               </SheetContent>
             </Sheet>

@@ -63,6 +63,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-accent-strong: var(--brand-accent-strong);
   --color-brand-green: var(--brand-green);
   --color-brand-green-soft: var(--brand-green-soft);
   --color-ice: var(--ice);
@@ -70,32 +71,37 @@
 }
 
 :root {
+  /*
+   * Charte Simplon 2024 : rouge Simplon #E40046 (actions, survols, éléments actifs), noir (textes, titres,
+   * fonds sombres) et, en touche, le vert d'eau #64CCC9 (décor, accents sur fond sombre).
+   */
   --radius: 0.5rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.289 0.052 217.7);
+  --foreground: oklch(0.178 0 0); /* #111111 */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.289 0.052 217.7);
+  --card-foreground: oklch(0.178 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.289 0.052 217.7);
-  --primary: oklch(0.289 0.052 217.7);
+  --popover-foreground: oklch(0.178 0 0);
+  --primary: oklch(0.178 0 0); /* noir : titres et fonds sombres */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.178 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.475 0 0); /* #5C5C5C, contraste 6,7:1 sur blanc */
   --accent: oklch(0.95 0.03 192.8);
-  --accent-foreground: oklch(0.289 0.052 217.7);
-  --brand-accent: oklch(0.583 0.233 17);
+  --accent-foreground: oklch(0.178 0 0);
+  --brand-accent: oklch(0.583 0.233 17); /* rouge Simplon #E40046 */
   --brand-accent-soft: oklch(0.96 0.035 17);
-  --brand-green: oklch(0.783 0.097 192.8);
+  --brand-accent-strong: oklch(0.517 0.207 16.7); /* #C2003B : survol des boutons rouges */
+  --brand-green: oklch(0.783 0.097 192.8); /* vert d'eau #64CCC9 */
   --brand-green-soft: oklch(0.95 0.03 192.8);
-  --ice: oklch(0.98 0.006 220);
+  --ice: oklch(0.985 0 0);
   --success: oklch(0.55 0.14 155);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.783 0.097 192.8);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.583 0.233 17);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -111,29 +117,29 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
 }
 
-/* Dark theme of the administration: the brand's deep teal, with the brand turquoise as accent. */
+/* Thème sombre : fonds noirs neutres, vert d'eau en accent (lisible sur le noir). */
 .dark {
   /* Native controls and scrollbars follow the dark theme too. */
   color-scheme: dark;
-  --background: oklch(0.165 0.028 217.7);
-  --foreground: oklch(0.97 0.008 200);
-  --card: oklch(0.215 0.038 217.7);
-  --card-foreground: oklch(0.97 0.008 200);
-  --popover: oklch(0.235 0.04 217.7);
-  --popover-foreground: oklch(0.97 0.008 200);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.218 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.24 0 0);
+  --popover-foreground: oklch(0.97 0 0);
   --primary: oklch(0.783 0.097 192.8);
-  --primary-foreground: oklch(0.2 0.04 217.7);
-  --secondary: oklch(0.275 0.045 217.7);
-  --secondary-foreground: oklch(0.97 0.008 200);
-  --muted: oklch(0.275 0.045 217.7);
-  --muted-foreground: oklch(0.76 0.03 210);
-  --accent: oklch(0.275 0.045 217.7);
-  --accent-foreground: oklch(0.97 0.008 200);
+  --primary-foreground: oklch(0.178 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.97 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.76 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.97 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.783 0.097 192.8);
+  --ring: oklch(0.682 0.215 9); /* rouge éclairci, lisible sur fond noir */
   --chart-1: oklch(0.66 0.115 192.8);
   --chart-2: oklch(0.6 0.22 17);
   --chart-3: oklch(0.62 0.16 255);
@@ -354,4 +360,26 @@
   to {
     background-size: 100% 0.12em;
   }
+}
+
+/*
+ * Google Traduction (voir lib/language.ts) : on masque la barre « Traduit en… » qu'il ajoute en haut de la
+ * page, le décalage de 40 px qu'il impose au <body>, et l'infobulle « Texte d'origine » au survol.
+ * Le sélecteur de langue du header suffit pour revenir au français.
+ */
+body > .skiptranslate,
+iframe.skiptranslate,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
 }

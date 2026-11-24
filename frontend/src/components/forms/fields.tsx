@@ -289,7 +289,7 @@ export function AttachmentField({
       ) : (
         <label
           htmlFor={id}
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-6 text-sm font-semibold text-muted-foreground transition hover:border-brand-green hover:text-foreground"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-6 text-sm font-semibold text-muted-foreground transition hover:border-brand-accent hover:text-foreground"
         >
           {uploading ? (
             <Loader2 aria-hidden="true" className="size-5 animate-spin" />
