@@ -3,5 +3,5 @@ dist/
 coverage/
 .env
 # Fichiers envoyés depuis l'administration (publics) et pièces jointes des candidatures (privées)
-uploads/
-storage/
+/uploads/
+/storage/
