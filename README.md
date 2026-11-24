@@ -50,11 +50,11 @@ cp backoffice/frontend/.env.example backoffice/frontend/.env
 npm run db:up
 npm run db:seed
 
-# 4. Les trois applications (trois terminaux)
-npm run dev:api
-npm run dev:site
-npm run dev:admin
+# 4. Base + les trois applications, en une commande (Ctrl+C pour tout arrêter)
+npm run dev
 ```
+
+`npm run dev` démarre la base (Docker), puis l'API, le site et le back-office dans le même terminal, chaque ligne préfixée par son application (`[api]`, `[site]`, `[admin]`). Pour lancer une application seule : `npm run dev:api`, `npm run dev:site` ou `npm run dev:admin`.
 
 Le back-office s'ouvre sur <http://localhost:5174> avec le compte `ADMIN_EMAIL` / `ADMIN_PASSWORD` du fichier `.env` de l'API. Le site s'ouvre sur <http://localhost:5173>.
 
