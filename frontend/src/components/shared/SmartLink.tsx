@@ -36,10 +36,11 @@ export function SmartLink({
 
 const VARIANTS = {
   primary:
-    "bg-brand-accent text-white hover:bg-brand-accent/90 focus-visible:ring-brand-accent shadow-[0_12px_30px_-12px_rgba(228,1,70,0.6)]",
+    "bg-brand-accent text-white hover:bg-brand-accent-strong focus-visible:ring-brand-accent shadow-[0_12px_30px_-12px_rgba(228,1,70,0.6)]",
   secondary:
-    "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary dark:bg-brand-green dark:text-primary",
-  light: "bg-white text-primary hover:bg-brand-green focus-visible:ring-brand-green",
+    "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary dark:bg-brand-green dark:text-primary-foreground",
+  light:
+    "bg-white text-primary hover:bg-brand-accent hover:text-white focus-visible:ring-brand-green",
   outline:
     "border-2 border-current bg-transparent hover:bg-primary hover:text-primary-foreground focus-visible:ring-primary",
 } as const;

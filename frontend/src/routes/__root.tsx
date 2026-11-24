@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: loaderData?.settings.seo.defaultTitle ?? SITE_NAME },
       { name: "description", content: loaderData?.settings.seo.defaultDescription ?? "" },
-      { name: "theme-color", content: "#00313c" },
+      { name: "theme-color", content: "#ffffff" },
       { property: "og:type", content: "website" },
     ],
     links: [

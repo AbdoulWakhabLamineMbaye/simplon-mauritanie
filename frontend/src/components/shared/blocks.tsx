@@ -107,7 +107,7 @@ export function CardGrid({
     <div className={cn("grid gap-6", grid)}>
       {cards.map((card, index) => (
         <Reveal key={index} delay={index * 80}>
-          <article className="group h-full rounded-3xl border border-border bg-card p-7 transition duration-300 hover:-translate-y-1 hover:border-brand-green hover:shadow-[0_24px_50px_-24px_rgba(0,49,60,0.45)]">
+          <article className="group h-full rounded-3xl border border-border bg-card p-7 transition duration-300 hover:-translate-y-1 hover:border-brand-accent hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.3)]">
             <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-green-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-brand-green dark:bg-primary/30 dark:text-brand-green">
               <Icon name={card.icon} className="size-7" />
             </span>

@@ -23,7 +23,7 @@ export function MediaImage({
         role="img"
         aria-label={alt}
         className={cn(
-          "flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,var(--color-brand-green)_0%,transparent_45%),linear-gradient(135deg,var(--color-primary),oklch(0.36_0.07_210))] text-white/40",
+          "flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,var(--color-brand-green)_0%,transparent_45%),linear-gradient(135deg,var(--color-primary),oklch(0.3_0_0))] text-white/40",
           className,
         )}
       >

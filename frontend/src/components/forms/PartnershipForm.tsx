@@ -86,7 +86,7 @@ export function PartnershipForm({ successMessage }: { successMessage: string }) 
           <label
             key={type.value}
             className={cn(
-              "cursor-pointer rounded-2xl border-2 p-5 transition hover:border-brand-green",
+              "cursor-pointer rounded-2xl border-2 p-5 transition hover:border-brand-accent",
               engagement === type.value
                 ? "border-brand-accent bg-brand-accent-soft dark:bg-brand-accent/15"
                 : "border-border",

@@ -55,12 +55,12 @@ export function NewsletterForm({
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         placeholder={placeholder}
-        className="h-14 flex-1 rounded-xl border border-input bg-background px-5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
+        className="h-14 flex-1 rounded-xl border border-input bg-background px-5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <button
         type="submit"
         disabled={sending}
-        className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-primary px-7 font-bold text-primary-foreground transition hover:bg-brand-accent disabled:opacity-70 dark:bg-brand-green dark:text-primary"
+        className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-primary px-7 font-bold text-primary-foreground transition hover:bg-brand-accent disabled:opacity-70 dark:bg-brand-green dark:text-primary-foreground"
       >
         {sending ? (
           <Loader2 aria-hidden="true" className="size-5 animate-spin" />
