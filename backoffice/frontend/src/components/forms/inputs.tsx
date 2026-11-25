@@ -19,7 +19,7 @@ import { errorMessage, uploadFile } from "@/lib/api/client";
 
 // Champs composés du back-office : envoi de fichiers, galeries, listes de textes, corps d'article.
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 function move<T>(items: T[], from: number, to: number): T[] {
   if (to < 0 || to >= items.length) return items;
@@ -68,7 +68,7 @@ function useUpload(kind: "images" | "documents" | "videos") {
   const [uploading, setUploading] = useState(false);
   async function upload(file: File): Promise<string | null> {
     if (kind === "images" && file.size > MAX_IMAGE_BYTES) {
-      toast.error("L’image dépasse 5 Mo : réduisez-la avant de l’envoyer.");
+      toast.error("L’image dépasse 20 Mo : réduisez-la avant de l’envoyer.");
       return null;
     }
     setUploading(true);

@@ -171,6 +171,24 @@ describe("règles propres à certaines collections", () => {
     expect(titles).toEqual(["En cours"]);
   });
 
+  it("accepte une vidéo YouTube sur une diapositive et refuse les autres sites", async () => {
+    const { app, admin } = await buildTestApp();
+    const asAdmin = await loginAs(app, admin.email);
+    const youtube = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+    await asAdmin
+      .post(`${API}/admin/promotions`)
+      .send({ title: "Bannière", kind: "slide", status: "published", videoUrl: youtube })
+      .expect(201);
+    await asAdmin
+      .post(`${API}/admin/promotions`)
+      .send({ title: "Piège", kind: "slide", videoUrl: "https://exemple.com/video.mp4" })
+      .expect(400);
+
+    const [slide] = (await request(app).get(`${API}/promotions`).expect(200)).body as { videoUrl: string | null }[];
+    expect(slide?.videoUrl).toBe(youtube);
+  });
+
   it("refuse de supprimer une catégorie encore utilisée par une formation", async () => {
     const { app, admin } = await buildTestApp();
     const asAdmin = await loginAs(app, admin.email);
