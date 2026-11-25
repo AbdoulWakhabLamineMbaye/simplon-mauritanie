@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 
 import {
   ConfirmButton,
@@ -101,6 +102,11 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-6">
+         <Breadcrumb
+        items={[
+          { label: "categories" },
+        ]}
+      />
       <PageHeader
         title="Catégories de formations"
         description="Elles servent de filtres sur la page Formations du site."
