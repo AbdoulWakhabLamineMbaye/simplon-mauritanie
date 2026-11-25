@@ -8,18 +8,21 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "vite --port 5174 --strictPort",
-    "build": "vite build",
-    "preview": "vite preview --port 5174",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
+  "dev": "vite --port 5174 --strictPort",
+  "build": "vite build",
+  "preview": "vite preview --port 5174",
+  "typecheck": "tsc --noEmit",
+  "lint": "eslint .",
+  "format": "prettier --write .",
+  "test": "vitest run",
+  "test:watch": "vitest",
+  "check": "npm run typecheck && npm run lint && npm run test"
+},
+  
   "overrides": {
     "rolldown": "1.2.1"
-  },
+  }
+,
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-accordion": "^1.2.12",
