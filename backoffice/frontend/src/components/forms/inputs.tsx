@@ -21,14 +21,6 @@ import { errorMessage, uploadFile } from "@/lib/api/client";
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
-function move<T>(items: T[], from: number, to: number): T[] {
-  if (to < 0 || to >= items.length) return items;
-  const copy = [...items];
-  const [item] = copy.splice(from, 1);
-  copy.splice(to, 0, item!);
-  return copy;
-}
-
 export function ReorderButtons({
   index,
   count,
@@ -369,4 +361,4 @@ export function RichBlocksInput({
   );
 }
 
-export { move };
+import { move } from "./input-utils";
