@@ -36,6 +36,14 @@ import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/f
 import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
 import { displayName, useCan } from "@/lib/session";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 function cellValue(
   collection: CollectionDefinition,
   column: CollectionDefinition["columns"][number],
@@ -112,16 +120,23 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
               aria-label="Rechercher"
             />
           </div>
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value as typeof status)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-            aria-label="Filtrer par statut"
-          >
-            <option value="all">Tous les statuts</option>
-            <option value="published">Publiés</option>
-            <option value="draft">Brouillons</option>
-          </select>
+        <Select
+  value={status}
+  onValueChange={(value) => setStatus(value as typeof status)}
+>
+  <SelectTrigger
+    className="h-10 w-[180px]"
+    aria-label="Filtrer par statut"
+  >
+    <SelectValue placeholder="Tous les statuts" />
+  </SelectTrigger>
+
+  <SelectContent>
+    <SelectItem value="all">Tous les statuts</SelectItem>
+    <SelectItem value="published">Publiés</SelectItem>
+    <SelectItem value="draft">Brouillons</SelectItem>
+  </SelectContent>
+</Select>
         </div>
         {items.isPending && <Loading />}
         {items.isError && (
