@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Download, Mail, Plus, Save, Send, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 
 import { MediaInput } from "@/components/forms/inputs";
 import {
@@ -381,6 +382,11 @@ export function TeamPage() {
   const users = useQuery({ queryKey: ["users"], queryFn: usersApi.list });
   return (
     <div className="space-y-6">
+       <Breadcrumb
+                  items={[
+                    { label: "equipe" },
+                  ]}
+                />
       <PageHeader
         title="Équipe"
         description="Comptes du back-office. Super administrateur : tout ; administrateur : tout sauf les comptes super administrateur ; éditeur : contenus du site."
@@ -436,6 +442,11 @@ export function ActivityPage() {
 
   return (
     <div className="space-y-6">
+       <Breadcrumb
+                  items={[
+                    { label: "activity" },
+                  ]}
+                />
       <PageHeader
         title="Journal d’activité"
         description="Qui a fait quoi, et quand : modifications des contenus, connexions et déconnexions."
@@ -585,6 +596,11 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
+       <Breadcrumb
+                  items={[
+                    { label: "profil" },
+                  ]}
+                />
       <PageHeader
         title="Mon profil"
         description={`${profile.data.email} · ${ROLE_LABELS[profile.data.role]}`}

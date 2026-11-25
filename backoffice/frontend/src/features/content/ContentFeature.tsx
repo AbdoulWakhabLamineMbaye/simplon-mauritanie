@@ -30,6 +30,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
+
 import type { ContentItem, PublicationStatus } from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
@@ -86,7 +88,7 @@ export function CollectionList({
 
   // État de pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 1;
+  const pageSize = 10;
 
   // Filtrage des données
   const visible = useMemo(
@@ -120,6 +122,11 @@ export function CollectionList({
 
   return (
     <div className="space-y-6">
+    <Breadcrumb
+  items={[
+    { label: collection.label },
+  ]}
+/>
       <PageHeader
         title={collection.label}
         description={collection.description}
