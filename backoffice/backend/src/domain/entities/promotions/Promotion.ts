@@ -21,6 +21,8 @@ export interface PromotionFields {
   text: string;
   ctaLabel: string;
   ctaUrl: string | null;
+  /** Vidéo facultative d'une diapositive : fichier envoyé ou lien YouTube / Vimeo. */
+  videoUrl: string | null;
   /** Fenêtre de diffusion ; sans date, la diffusion n'est pas limitée de ce côté. */
   startsAt: Date | null;
   endsAt: Date | null;

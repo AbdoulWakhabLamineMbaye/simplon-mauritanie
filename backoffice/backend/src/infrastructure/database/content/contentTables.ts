@@ -216,6 +216,7 @@ export const PROMOTIONS: ContentTable<PromotionFields> = {
     text: "text",
     ctaLabel: "cta_label",
     ctaUrl: "cta_url",
+    videoUrl: "video_url",
     startsAt: "starts_at",
     endsAt: "ends_at",
     countdownTo: "countdown_to",

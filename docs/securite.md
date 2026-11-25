@@ -17,7 +17,7 @@
 
 - **CORS** limité aux origines du site et du back-office ; **CSRF** : une requête qui modifie des données doit venir d'une origine autorisée, et les routes `/admin`, `/auth`, `/me` n'acceptent que l'origine du back-office.
 - En-têtes de sécurité sur toutes les réponses de l'API (`nosniff`, `DENY`, CSP restrictive, HSTS en production). Réponses du back-office jamais en cache.
-- Corps JSON limité à 256 ko ; fichiers limités par type (images 5 Mo, PDF 30 Mo, vidéos 100 Mo, pièces jointes 2 Mo).
+- Corps JSON limité à 256 ko ; fichiers limités par type (images 20 Mo, PDF 30 Mo, vidéos 100 Mo, pièces jointes 2 Mo).
 
 ## Entrées
 

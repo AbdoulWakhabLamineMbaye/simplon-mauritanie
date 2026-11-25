@@ -37,7 +37,8 @@ import {
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-import { PromotionPopup, PromotionSlideshow } from "./promotions";
+import { HomeBanner } from "./HomeBanner";
+import { PromotionPopup } from "./promotions";
 
 export interface HomeData {
   page: PublicPage | null;
@@ -219,8 +220,12 @@ export function HomePage({ data }: { data: HomeData }) {
 
   return (
     <SiteLayout contactCta={false}>
-      {slides.length > 0 && <PromotionSlideshow slides={slides} />}
-      <HomeHero hero={sectionOf<HeroSection>(page, "hero")} />
+      {/* Bannière : le diaporama du back-office ; la section « hero » ne sert que s'il n'y a aucune diapositive. */}
+      {slides.length > 0 ? (
+        <HomeBanner slides={slides} />
+      ) : (
+        <HomeHero hero={sectionOf<HeroSection>(page, "hero")} />
+      )}
 
       <SplitSection section={about} imageUrl={about?.imageUrl}>
         <div className="mt-8">
