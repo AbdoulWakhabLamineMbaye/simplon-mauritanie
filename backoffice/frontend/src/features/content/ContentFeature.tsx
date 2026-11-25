@@ -4,6 +4,17 @@ import { ArrowLeft, Check, ExternalLink, Plus, Save, Search, Trash2 } from "luci
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+} from "@/components/ui/table";
+
 import { FieldsForm } from "@/components/forms/FieldsForm";
 import {
   ConfirmButton,
@@ -123,50 +134,56 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
           />
         )}
         {visible.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-2 pr-4 font-medium">Titre</th>
-                  {collection.columns.map((column) => (
-                    <th key={column.field} className="py-2 pr-4 font-medium">
-                      {column.label}
-                    </th>
-                  ))}
-                  <th className="py-2 pr-4 font-medium">Statut</th>
-                  <th className="py-2 font-medium">Modifié</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="border-b border-border last:border-0 hover:bg-muted/50"
-                  >
-                    <td className="py-3 pr-4 font-semibold">
-                      <Link
-                        to="/contenus/$collection/$id"
-                        params={{ collection: collection.key, id: item.id }}
-                        className="hover:underline"
-                      >
-                        {String(item[collection.titleField] ?? "Sans titre")}
-                      </Link>
-                    </td>
-                    {collection.columns.map((column) => (
-                      <td key={column.field} className="py-3 pr-4">
-                        {cellValue(collection, column, item)}
-                      </td>
-                    ))}
-                    <td className="py-3 pr-4">
-                      <PublicationBadge status={item.status} />
-                    </td>
-                    <td className="py-3 text-muted-foreground">{formatDate(item.updatedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+  <Table>
+    <TableHeader>
+      <TableRow className="text-muted-foreground">
+        <TableHead>Titre</TableHead>
+
+        {collection.columns.map((column) => (
+          <TableHead key={column.field}>
+            {column.label}
+          </TableHead>
+        ))}
+
+        <TableHead>Statut</TableHead>
+        <TableHead>Modifié</TableHead>
+      </TableRow>
+    </TableHeader>
+
+    <TableBody>
+      {visible.map((item) => (
+        <TableRow key={item.id}>
+          <TableCell className="font-semibold">
+            <Link
+              to="/contenus/$collection/$id"
+              params={{
+                collection: collection.key,
+                id: item.id,
+              }}
+              className="hover:underline"
+            >
+              {String(item[collection.titleField] ?? "Sans titre")}
+            </Link>
+          </TableCell>
+
+          {collection.columns.map((column) => (
+            <TableCell key={column.field}>
+              {cellValue(collection, column, item)}
+            </TableCell>
+          ))}
+
+          <TableCell>
+            <PublicationBadge status={item.status} />
+          </TableCell>
+
+          <TableCell className="text-muted-foreground">
+            {formatDate(item.updatedAt)}
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>
+)}
       </Panel>
     </div>
   );
