@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, ExternalLink, Plus, Save, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
+import { Pagination } from "@/components/shared/pagination";
 import {
   Table,
   TableHeader,
@@ -69,14 +69,26 @@ function cellValue(
 }
 
 /** Liste d'une collection : recherche, statut, accès à l'édition. Identique pour toutes les collections. */
-export function CollectionList({ collection }: { collection: CollectionDefinition }) {
+
+export function CollectionList({
+  collection,
+}: {
+  collection: CollectionDefinition;
+}) {
   const items = useQuery({
     queryKey: ["content", collection.key],
     queryFn: () => contentApi.list(collection.path, collection.many),
   });
+
+  // États des filtres
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"all" | PublicationStatus>("all");
 
+  // État de pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 1;
+
+  // Filtrage des données
   const visible = useMemo(
     () =>
       (items.data ?? []).filter(
@@ -89,120 +101,178 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
     [items.data, search, status, collection.titleField],
   );
 
+  // Calcul du nombre total de pages
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+
+  // Récupération des éléments de la page actuelle
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+
+    return visible.slice(startIndex, startIndex + pageSize);
+  }, [visible, currentPage]);
+
+  // Revenir à une page valide si les résultats diminuent
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
   return (
     <div className="space-y-6">
       <PageHeader
         title={collection.label}
         description={collection.description}
         actions={
-          <Button asChild className="bg-brand-accent text-white hover:bg-brand-accent/90">
+          <Button
+            asChild
+            className="bg-brand-accent text-white hover:bg-brand-accent/90"
+          >
             <Link
               to="/contenus/$collection/$id"
               params={{ collection: collection.key, id: "nouveau" }}
             >
-              <Plus className="size-4" /> Ajouter {collection.article} {collection.singular}
+              <Plus className="size-4" />
+              Ajouter {collection.article} {collection.singular}
             </Link>
           </Button>
         }
       />
+
       <Panel>
+        {/* Barre de recherche et filtre */}
         <div className="mb-4 flex flex-wrap gap-3">
           <div className="relative min-w-60 flex-1">
             <Search
               className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
+
             <Input
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Rechercher…"
               className="pl-9"
               aria-label="Rechercher"
             />
           </div>
-        <Select
-  value={status}
-  onValueChange={(value) => setStatus(value as typeof status)}
->
-  <SelectTrigger
-    className="h-10 w-[180px]"
-    aria-label="Filtrer par statut"
-  >
-    <SelectValue placeholder="Tous les statuts" />
-  </SelectTrigger>
 
-  <SelectContent>
-    <SelectItem value="all">Tous les statuts</SelectItem>
-    <SelectItem value="published">Publiés</SelectItem>
-    <SelectItem value="draft">Brouillons</SelectItem>
-  </SelectContent>
-</Select>
+          <Select
+            value={status}
+            onValueChange={(value) => {
+              setStatus(value as typeof status);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger
+              className="h-10 w-[180px]"
+              aria-label="Filtrer par statut"
+            >
+              <SelectValue placeholder="Tous les statuts" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              <SelectItem value="published">Publiés</SelectItem>
+              <SelectItem value="draft">Brouillons</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
+
+        {/* Chargement */}
         {items.isPending && <Loading />}
+
+        {/* Erreur */}
         {items.isError && (
-          <ErrorState message={errorMessage(items.error)} onRetry={() => void items.refetch()} />
+          <ErrorState
+            message={errorMessage(items.error)}
+            onRetry={() => void items.refetch()}
+          />
         )}
+
+        {/* Aucun résultat */}
         {items.data && visible.length === 0 && (
           <EmptyState
-            title={items.data.length === 0 ? "Rien pour le moment" : "Aucun résultat"}
+            title={
+              items.data.length === 0
+                ? "Rien pour le moment"
+                : "Aucun résultat"
+            }
             description={collection.description}
           />
         )}
+
+        {/* Tableau */}
         {visible.length > 0 && (
-  <Table>
-    <TableHeader>
-      <TableRow className="text-muted-foreground">
-        <TableHead>Titre</TableHead>
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow className="text-muted-foreground">
+                  <TableHead>Titre</TableHead>
 
-        {collection.columns.map((column) => (
-          <TableHead key={column.field}>
-            {column.label}
-          </TableHead>
-        ))}
+                  {collection.columns.map((column) => (
+                    <TableHead key={column.field}>
+                      {column.label}
+                    </TableHead>
+                  ))}
 
-        <TableHead>Statut</TableHead>
-        <TableHead>Modifié</TableHead>
-      </TableRow>
-    </TableHeader>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Modifié</TableHead>
+                </TableRow>
+              </TableHeader>
 
-    <TableBody>
-      {visible.map((item) => (
-        <TableRow key={item.id}>
-          <TableCell className="font-semibold">
-            <Link
-              to="/contenus/$collection/$id"
-              params={{
-                collection: collection.key,
-                id: item.id,
-              }}
-              className="hover:underline"
-            >
-              {String(item[collection.titleField] ?? "Sans titre")}
-            </Link>
-          </TableCell>
+              <TableBody>
+                {paginatedItems.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-semibold">
+                      <Link
+                        to="/contenus/$collection/$id"
+                        params={{
+                          collection: collection.key,
+                          id: item.id,
+                        }}
+                        className="hover:underline"
+                      >
+                        {String(
+                          item[collection.titleField] ?? "Sans titre",
+                        )}
+                      </Link>
+                    </TableCell>
 
-          {collection.columns.map((column) => (
-            <TableCell key={column.field}>
-              {cellValue(collection, column, item)}
-            </TableCell>
-          ))}
+                    {collection.columns.map((column) => (
+                      <TableCell key={column.field}>
+                        {cellValue(collection, column, item)}
+                      </TableCell>
+                    ))}
 
-          <TableCell>
-            <PublicationBadge status={item.status} />
-          </TableCell>
+                    <TableCell>
+                      <PublicationBadge status={item.status} />
+                    </TableCell>
 
-          <TableCell className="text-muted-foreground">
-            {formatDate(item.updatedAt)}
-          </TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  </Table>
-)}
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(item.updatedAt)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+
+            {/* Pagination mutualisée */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </>
+        )}
       </Panel>
     </div>
   );
 }
+
 
 /** Création (`id` = « nouveau ») ou modification d'un élément d'une collection. */
 export function CollectionEditor({
