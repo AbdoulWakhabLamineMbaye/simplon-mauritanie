@@ -1,4 +1,3 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Breadcrumb } from "./breadcrumb";
 
@@ -36,11 +35,7 @@ export const MultipleLevels: Story = {
 // Certains éléments ne sont pas cliquables
 export const WithoutLinks: Story = {
   args: {
-    items: [
-      { label: "Administration" },
-      { label: "Utilisateurs" },
-      { label: "Profil" },
-    ],
+    items: [{ label: "Administration" }, { label: "Utilisateurs" }, { label: "Profil" }],
   },
 };
 

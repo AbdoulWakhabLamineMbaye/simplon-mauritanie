@@ -1,6 +1,5 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Panel } from   "@/components/shared/ui-kit";
+import { Panel } from "@/components/shared/ui-kit";
 import { Button } from "@/components/shared/ui-kit";
 import { Badge } from "@/components/shared/ui-kit";
 
@@ -20,11 +19,7 @@ type Story = StoryObj<typeof meta>;
 // Panel avec contenu uniquement
 export const Simple: Story = {
   args: {
-    children: (
-      <p className="text-sm text-muted-foreground">
-        Voici le contenu de ce panneau.
-      </p>
-    ),
+    children: <p className="text-sm text-muted-foreground">Voici le contenu de ce panneau.</p>,
   },
 };
 
@@ -33,9 +28,7 @@ export const WithTitle: Story = {
   args: {
     title: "Informations générales",
     children: (
-      <p className="text-sm text-muted-foreground">
-        Retrouvez ici les informations principales.
-      </p>
+      <p className="text-sm text-muted-foreground">Retrouvez ici les informations principales.</p>
     ),
   },
 };
@@ -46,9 +39,7 @@ export const WithActions: Story = {
     title: "Gestion des utilisateurs",
     actions: <Button size="sm">Ajouter</Button>,
     children: (
-      <p className="text-sm text-muted-foreground">
-        Gérez les utilisateurs de votre plateforme.
-      </p>
+      <p className="text-sm text-muted-foreground">Gérez les utilisateurs de votre plateforme.</p>
     ),
   },
 };
@@ -69,24 +60,28 @@ export const WithoutTitle: Story = {
 export const WithRichContent: Story = {
   args: {
     title: "État des publications",
-    actions: <Button variant="outline" size="sm">Consulter</Button>,
+    actions: (
+      <Button variant="outline" size="sm">
+        Consulter
+      </Button>
+    ),
     children: (
-  <div className="space-y-4">
-    <div className="flex items-center justify-between">
-      <span className="text-sm">Articles publiés</span>
-      <Badge tone="positive">24 publiés</Badge>
-    </div>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <span className="text-sm">Articles publiés</span>
+          <Badge tone="positive">24 publiés</Badge>
+        </div>
 
-    <div className="flex items-center justify-between">
-      <span className="text-sm">Articles en brouillon</span>
-      <Badge tone="neutral">8 brouillons</Badge>
-    </div>
+        <div className="flex items-center justify-between">
+          <span className="text-sm">Articles en brouillon</span>
+          <Badge tone="neutral">8 brouillons</Badge>
+        </div>
 
-    <div className="flex items-center justify-between">
-      <span className="text-sm">Articles supprimés</span>
-      <Badge tone="pending">2 supprimés</Badge>
-    </div>
-  </div>
-),
+        <div className="flex items-center justify-between">
+          <span className="text-sm">Articles supprimés</span>
+          <Badge tone="pending">2 supprimés</Badge>
+        </div>
+      </div>
+    ),
   },
 };

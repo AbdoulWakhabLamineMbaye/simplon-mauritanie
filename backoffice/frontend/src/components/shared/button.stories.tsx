@@ -1,6 +1,5 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button } from "@/components/shared/ui-kit"
+import { Button } from "@/components/shared/ui-kit";
 import { Plus, Trash2, Download, Settings } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
@@ -14,14 +13,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: [
-        "default",
-        "secondary",
-        "destructive",
-        "outline",
-        "ghost",
-        "link",
-      ],
+      options: ["default", "secondary", "destructive", "outline", "ghost", "link"],
     },
     size: {
       control: "select",
