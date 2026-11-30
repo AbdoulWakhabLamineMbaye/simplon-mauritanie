@@ -1,4 +1,3 @@
-
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Home } from "lucide-react";
 
@@ -13,15 +12,10 @@ interface BreadcrumbProps {
 
 export function Breadcrumb({ items }: BreadcrumbProps) {
   return (
-    <nav 
-  aria-label="Fil d'Ariane"
-> 
+    <nav aria-label="Fil d'Ariane">
       <ol className="flex flex-wrap items-center gap-2 text-sm">
         <li>
-          <Link
-            to="/"
-            className="flex items-center text-muted-foreground hover:text-primary"
-          >
+          <Link to="/" className="flex items-center text-muted-foreground hover:text-primary">
             <Home className="size-4" />
             <span className="sr-only">Accueil</span>
           </Link>
@@ -35,10 +29,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
               <ChevronRight className="size-4 text-muted-foreground" />
 
               {item.href && !isLast ? (
-                <Link
-                  to={item.href}
-                  className="text-muted-foreground hover:text-primary"
-                >
+                <Link to={item.href} className="text-muted-foreground hover:text-primary">
                   {item.label}
                 </Link>
               ) : (

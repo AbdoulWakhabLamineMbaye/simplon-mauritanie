@@ -102,11 +102,7 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-         <Breadcrumb
-        items={[
-          { label: "categories" },
-        ]}
-      />
+      <Breadcrumb items={[{ label: "categories" }]} />
       <PageHeader
         title="Catégories de formations"
         description="Elles servent de filtres sur la page Formations du site."

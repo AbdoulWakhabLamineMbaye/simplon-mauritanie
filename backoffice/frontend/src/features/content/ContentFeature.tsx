@@ -72,11 +72,7 @@ function cellValue(
 
 /** Liste d'une collection : recherche, statut, accès à l'édition. Identique pour toutes les collections. */
 
-export function CollectionList({
-  collection,
-}: {
-  collection: CollectionDefinition;
-}) {
+export function CollectionList({ collection }: { collection: CollectionDefinition }) {
   const items = useQuery({
     queryKey: ["content", collection.key],
     queryFn: () => contentApi.list(collection.path, collection.many),
@@ -122,19 +118,12 @@ export function CollectionList({
 
   return (
     <div className="space-y-6">
-    <Breadcrumb
-  items={[
-    { label: collection.label },
-  ]}
-/>
+      <Breadcrumb items={[{ label: collection.label }]} />
       <PageHeader
         title={collection.label}
         description={collection.description}
         actions={
-          <Button
-            asChild
-            className="bg-brand-accent text-white hover:bg-brand-accent/90"
-          >
+          <Button asChild className="bg-brand-accent text-white hover:bg-brand-accent/90">
             <Link
               to="/contenus/$collection/$id"
               params={{ collection: collection.key, id: "nouveau" }}
@@ -174,10 +163,7 @@ export function CollectionList({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger
-              className="h-10 w-[180px]"
-              aria-label="Filtrer par statut"
-            >
+            <SelectTrigger className="h-10 w-[180px]" aria-label="Filtrer par statut">
               <SelectValue placeholder="Tous les statuts" />
             </SelectTrigger>
 
@@ -194,20 +180,13 @@ export function CollectionList({
 
         {/* Erreur */}
         {items.isError && (
-          <ErrorState
-            message={errorMessage(items.error)}
-            onRetry={() => void items.refetch()}
-          />
+          <ErrorState message={errorMessage(items.error)} onRetry={() => void items.refetch()} />
         )}
 
         {/* Aucun résultat */}
         {items.data && visible.length === 0 && (
           <EmptyState
-            title={
-              items.data.length === 0
-                ? "Rien pour le moment"
-                : "Aucun résultat"
-            }
+            title={items.data.length === 0 ? "Rien pour le moment" : "Aucun résultat"}
             description={collection.description}
           />
         )}
@@ -221,9 +200,7 @@ export function CollectionList({
                   <TableHead>Titre</TableHead>
 
                   {collection.columns.map((column) => (
-                    <TableHead key={column.field}>
-                      {column.label}
-                    </TableHead>
+                    <TableHead key={column.field}>{column.label}</TableHead>
                   ))}
 
                   <TableHead>Statut</TableHead>
@@ -243,9 +220,7 @@ export function CollectionList({
                         }}
                         className="hover:underline"
                       >
-                        {String(
-                          item[collection.titleField] ?? "Sans titre",
-                        )}
+                        {String(item[collection.titleField] ?? "Sans titre")}
                       </Link>
                     </TableCell>
 
@@ -279,7 +254,6 @@ export function CollectionList({
     </div>
   );
 }
-
 
 /** Création (`id` = « nouveau ») ou modification d'un élément d'une collection. */
 export function CollectionEditor({
