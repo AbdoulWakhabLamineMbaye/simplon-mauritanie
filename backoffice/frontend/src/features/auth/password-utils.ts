@@ -1,4 +1,5 @@
-/** Règle des mots de passe, la même que l'API. */
+/** Règle des mots de passe, la même que l'API (domain/entities/users/Password.ts). */
+
 export const PASSWORD_RULE =
   "8 caractères minimum, avec au moins une majuscule, un chiffre et un caractère spécial";
 
