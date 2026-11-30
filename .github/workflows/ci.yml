@@ -5,6 +5,8 @@ on:
   push:
     branches: [main, develop]
   pull_request:
+  # Lancement à la main depuis l'onglet Actions ou `gh workflow run ci.yml`, par exemple pour vérifier une branche.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
