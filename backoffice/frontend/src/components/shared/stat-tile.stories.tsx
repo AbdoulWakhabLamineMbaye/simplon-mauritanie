@@ -1,12 +1,6 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StatTile } from "@/components/shared/ui-kit";
-import {
-  Users,
-  FileText,
-  Eye,
-  TrendingUp,
-} from "lucide-react";
+import { Users, FileText, Eye, TrendingUp } from "lucide-react";
 
 const meta = {
   title: "UI/StatTile",
@@ -80,33 +74,13 @@ export const Minimal: Story = {
 export const DashboardOverview: Story = {
   render: () => (
     <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <StatTile
-        label="Utilisateurs"
-        value={1250}
-        detail="Comptes enregistrés"
-        Icon={Users}
-      />
+      <StatTile label="Utilisateurs" value={1250} detail="Comptes enregistrés" Icon={Users} />
 
-      <StatTile
-        label="Articles publiés"
-        value={48}
-        detail="12 ce mois-ci"
-        Icon={FileText}
-      />
+      <StatTile label="Articles publiés" value={48} detail="12 ce mois-ci" Icon={FileText} />
 
-      <StatTile
-        label="Visites"
-        value="125 450"
-        detail="Visites totales"
-        Icon={Eye}
-      />
+      <StatTile label="Visites" value="125 450" detail="Visites totales" Icon={Eye} />
 
-      <StatTile
-        label="Croissance"
-        value="24%"
-        detail="+8% ce mois-ci"
-        Icon={TrendingUp}
-      />
+      <StatTile label="Croissance" value="24%" detail="+8% ce mois-ci" Icon={TrendingUp} />
     </div>
   ),
   args: {

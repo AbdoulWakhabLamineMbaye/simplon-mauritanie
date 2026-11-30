@@ -1,4 +1,3 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ConfirmButton } from "@/components/shared/ui-kit";
 import { fn } from "storybook/test";
@@ -33,8 +32,7 @@ type Story = StoryObj<typeof meta>;
 export const Delete: Story = {
   args: {
     title: "Supprimer cet article ?",
-    description:
-      "Cette action est irréversible. Voulez-vous vraiment supprimer cet article ?",
+    description: "Cette action est irréversible. Voulez-vous vraiment supprimer cet article ?",
     confirmLabel: "Supprimer",
     children: "Supprimer",
     variant: "destructive",
@@ -45,8 +43,7 @@ export const Delete: Story = {
 export const Publish: Story = {
   args: {
     title: "Publier cet article ?",
-    description:
-      "Cet article sera visible par les visiteurs de votre site.",
+    description: "Cet article sera visible par les visiteurs de votre site.",
     confirmLabel: "Publier",
     children: "Publier",
     variant: "outline",

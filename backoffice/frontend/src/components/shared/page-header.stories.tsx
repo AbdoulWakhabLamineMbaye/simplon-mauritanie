@@ -1,6 +1,5 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { PageHeader } from  "@/components/shared/ui-kit";
+import { PageHeader } from "@/components/shared/ui-kit";
 import { Button } from "@/components/shared/ui-kit";
 
 const meta = {

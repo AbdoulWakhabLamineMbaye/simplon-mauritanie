@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
@@ -17,18 +16,11 @@ function InteractiveFieldsForm({
 
   return (
     <div className="max-w-3xl">
-      <FieldsForm
-        fields={fields}
-        values={values}
-        onChange={setValues}
-        compact={compact}
-      />
+      <FieldsForm fields={fields} values={values} onChange={setValues} compact={compact} />
 
       <div className="mt-6 rounded-lg border bg-muted/30 p-4">
         <p className="mb-2 text-sm font-bold">Valeurs du formulaire</p>
-        <pre className="overflow-auto text-xs">
-          {JSON.stringify(values, null, 2)}
-        </pre>
+        <pre className="overflow-auto text-xs">{JSON.stringify(values, null, 2)}</pre>
       </div>
     </div>
   );
@@ -238,7 +230,5 @@ export const CompactLayout: Story = {
     onChange: fn(),
     compact: true,
   },
-  render: ({ fields, compact }) => (
-    <InteractiveFieldsForm fields={fields} compact={compact} />
-  ),
+  render: ({ fields, compact }) => <InteractiveFieldsForm fields={fields} compact={compact} />,
 };

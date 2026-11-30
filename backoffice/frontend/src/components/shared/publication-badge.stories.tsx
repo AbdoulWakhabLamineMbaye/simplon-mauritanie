@@ -1,4 +1,3 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PublicationBadge } from "@/components/shared/ui-kit";
 

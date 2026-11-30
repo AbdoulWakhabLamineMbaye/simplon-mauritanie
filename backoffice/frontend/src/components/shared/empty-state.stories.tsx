@@ -1,4 +1,3 @@
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EmptyState } from "@/components/shared/ui-kit";
 import { Button } from "@/components/shared/ui-kit";
@@ -57,8 +56,7 @@ export const Complete: Story = {
 export const NoSearchResults: Story = {
   args: {
     title: "Aucun résultat trouvé",
-    description:
-      "Essayez de modifier vos critères de recherche pour trouver ce que vous cherchez.",
+    description: "Essayez de modifier vos critères de recherche pour trouver ce que vous cherchez.",
     action: <Button variant="outline">Réinitialiser les filtres</Button>,
   },
 };
