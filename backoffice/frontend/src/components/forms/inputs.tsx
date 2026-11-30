@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, uploadFile } from "@/lib/api/client";
+import { move } from "./input-utils";
 
 // Champs composés du back-office : envoi de fichiers, galeries, listes de textes, corps d'article.
 
@@ -361,4 +362,3 @@ export function RichBlocksInput({
   );
 }
 
-import { move } from "./input-utils";

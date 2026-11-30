@@ -1,21 +1,40 @@
+
+import { createElement, useEffect } from "react";
 import type { Preview } from "@storybook/tanstack-react";
 
+import "../src/styles.css";
+
 const preview: Preview = {
-  parameters: {
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i,
+  initialGlobals: {
+    theme: "light",
+  },
+
+  globalTypes: {
+    theme: {
+      name: "Thème",
+      description: "Basculer entre le thème clair et sombre",
+      toolbar: {
+        icon: "circlehollow",
+        items: [
+          { value: "light", title: "Clair" },
+          { value: "dark", title: "Sombre" },
+        ],
+        dynamicTitle: true,
       },
     },
-
-    a11y: {
-      // 'todo' - show a11y violations in the test UI only
-      // 'error' - fail CI on a11y violations
-      // 'off' - skip a11y checks entirely
-      test: "todo",
-    },
   },
+
+  decorators: [
+    (Story, context) => {
+      const isDark = context.globals.theme === "dark";
+
+      useEffect(() => {
+        document.documentElement.classList.toggle("dark", isDark);
+      }, [isDark]);
+
+      return createElement(Story);
+    },
+  ],
 };
 
 export default preview;
