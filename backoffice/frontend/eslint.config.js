@@ -43,5 +43,5 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
-  storybook.configs["flat/recommended"]
+  storybook.configs["flat/recommended"],
 );

@@ -31,13 +31,8 @@ export function PagesCatalog() {
     return <ErrorState message={errorMessage(pages.error)} onRetry={() => void pages.refetch()} />;
 
   return (
-     
     <div className="space-y-8">
-       <Breadcrumb
-            items={[
-              { label: "pages"},
-            ]}
-          />
+      <Breadcrumb items={[{ label: "pages" }]} />
       <PageHeader
         title="Pages et sections"
         description="Chaque page du site est une suite de sections. Modifiez une section, enregistrez : le site est mis à jour aussitôt."
