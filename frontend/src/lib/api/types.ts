@@ -165,6 +165,7 @@ export interface Promotion extends Published {
   text: string;
   ctaLabel: string;
   ctaUrl: string | null;
+  videoUrl: string | null;
   startsAt: string | null;
   endsAt: string | null;
   countdownTo: string | null;

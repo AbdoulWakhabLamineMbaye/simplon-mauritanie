@@ -362,6 +362,27 @@
   }
 }
 
+/* Bannière de l'accueil : logo et formes qui flottent, onde du bouton vidéo. */
+@keyframes banner-float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -18px;
+  }
+}
+
+@keyframes banner-pulse {
+  from {
+    scale: 1;
+    opacity: 0.6;
+  }
+  to {
+    scale: 1.5;
+    opacity: 0;
+  }
+}
+
 /*
  * Google Traduction (voir lib/language.ts) : on masque la barre « Traduit en… » qu'il ajoute en haut de la
  * page, le décalage de 40 px qu'il impose au <body>, et l'infobulle « Texte d'origine » au survol.
