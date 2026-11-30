@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
-import { isValidPassword, PASSWORD_RULE } from "@/features/auth/password-utils";
+import { isValidPassword, PASSWORD_RULE } from "@/lib/password";
 
 import { downloadFile, errorMessage } from "@/lib/api/client";
 import {
