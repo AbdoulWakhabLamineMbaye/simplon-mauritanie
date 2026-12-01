@@ -14,7 +14,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Un seul niveau après l'accueil
+// Un seul niveau de navigation
 export const Simple: Story = {
   args: {
     items: [{ label: "Tableau de bord" }],
@@ -25,24 +25,20 @@ export const Simple: Story = {
 export const MultipleLevels: Story = {
   args: {
     items: [
-      { label: "Contenus", href: "/" },
-      { label: "Presse", href: "/" },
+      { label: "Contenus", href: "/contenus" },
+      { label: "Presse", href: "/contenus/presse" },
       { label: "Articles" },
     ],
   },
 };
 
-// Certains éléments ne sont pas cliquables
-export const WithoutLinks: Story = {
+// Écran de modification d'une formation
+export const EditFormation: Story = {
   args: {
-    items: [{ label: "Administration" }, { label: "Utilisateurs" }, { label: "Profil" }],
-  },
-};
-
-// Cas avec un seul élément
-export const SingleItem: Story = {
-  args: {
-    items: [{ label: "Paramètres" }],
+    items: [
+      { label: "Formations", href: "/contenus/formations" },
+      { label: "Modifier « Développeur web »" },
+    ],
   },
 };
 

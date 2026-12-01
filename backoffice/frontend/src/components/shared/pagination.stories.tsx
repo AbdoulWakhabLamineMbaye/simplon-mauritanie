@@ -1,69 +1,50 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { fn } from "storybook/test";
-
-import { Pagination } from "./pagination";
+import { Breadcrumb } from "./breadcrumb";
 
 const meta = {
-  title: "UI/Pagination",
-  component: Pagination,
+  title: "UI/Breadcrumb",
+  component: Breadcrumb,
   tags: ["autodocs"],
   parameters: {
     layout: "padded",
   },
-  args: {
-    onPageChange: fn(),
-    currentPage: 1,
-    totalPages: 5,
-  },
-  argTypes: {
-    currentPage: {
-      control: { type: "number", min: 1 },
-    },
-    totalPages: {
-      control: { type: "number", min: 0 },
-    },
-    onPageChange: {
-      control: false,
-    },
-  },
-} satisfies Meta<typeof Pagination>;
+} satisfies Meta<typeof Breadcrumb>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
-
-export const FirstPage: Story = {
+// Un seul niveau de navigation
+export const Simple: Story = {
   args: {
-    currentPage: 1,
-    totalPages: 5,
+    items: [{ label: "Tableau de bord" }],
   },
 };
 
-export const MiddlePage: Story = {
+// Plusieurs niveaux de navigation
+export const MultipleLevels: Story = {
   args: {
-    currentPage: 3,
-    totalPages: 5,
+    items: [
+      { label: "Contenus", href: "/contenus" },
+      { label: "Presse", href: "/contenus/presse" },
+      { label: "Articles" },
+    ],
   },
 };
 
-export const LastPage: Story = {
+// Écran de modification d'une formation
+export const EditFormation: Story = {
   args: {
-    currentPage: 5,
-    totalPages: 5,
+    items: [
+      { label: "Formations", href: "/contenus/formations" },
+      { label: "Modifier « Développeur web »" },
+    ],
   },
 };
 
-export const TwoPages: Story = {
+// Aucun élément après l'accueil
+export const Empty: Story = {
   args: {
-    currentPage: 1,
-    totalPages: 2,
-  },
-};
-
-export const SinglePage: Story = {
-  args: {
-    currentPage: 1,
-    totalPages: 1,
+    items: [],
   },
 };
