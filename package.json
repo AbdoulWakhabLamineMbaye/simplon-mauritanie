@@ -19,5 +19,8 @@
     "build": "npm run build --prefix backoffice/backend && npm run build --prefix frontend && npm run build --prefix backoffice/frontend",
     "typecheck": "npm run typecheck --prefix backoffice/backend && npm run typecheck --prefix frontend && npm run typecheck --prefix backoffice/frontend",
     "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
   }
 }
