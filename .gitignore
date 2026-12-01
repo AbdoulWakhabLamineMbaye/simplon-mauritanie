@@ -23,3 +23,6 @@ backoffice/backend/storage/
 .DS_Store
 Thumbs.db
 *.log
+
+# Storybook
+storybook-static/
