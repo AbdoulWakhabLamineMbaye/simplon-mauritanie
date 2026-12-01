@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { Button } from "@/components/shared/ui-kit";
+import { Button } from "@/components/ui/button";
 import { Plus, Trash2, Download, Settings } from "lucide-react";
 
 const meta = {
