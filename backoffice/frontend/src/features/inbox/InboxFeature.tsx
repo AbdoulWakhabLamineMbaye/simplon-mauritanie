@@ -302,18 +302,12 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
             ))}
           </ul>
         )}
-        {list.data && pageCount > 1 && (
-          <div className="mt-4 flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">
-              {list.data.total} demande(s) · page {list.data.page} / {pageCount}
-            </span>
-
-            <Pagination
-              currentPage={list.data.page}
-              totalPages={pageCount}
-              onPageChange={(page) => setFilters({ page })}
-            />
-          </div>
+        {list.data && (
+          <Pagination
+            currentPage={list.data.page}
+            totalPages={pageCount}
+            onPageChange={(page) => setFilters({ page })}
+          />
         )}
       </Panel>
     </div>
