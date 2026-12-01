@@ -220,5 +220,3 @@ export function StatTile({
     </div>
   );
 }
-
-export { Button };
