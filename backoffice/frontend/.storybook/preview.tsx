@@ -31,7 +31,7 @@ const preview: Preview = {
         document.documentElement.classList.toggle("dark", isDark);
       }, [isDark]);
 
-      return createElement(Story);
+      return <Story />;
     },
   ],
 };
