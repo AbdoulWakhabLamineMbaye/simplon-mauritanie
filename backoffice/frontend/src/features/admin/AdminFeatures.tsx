@@ -43,6 +43,8 @@ import type { Role, TeamUser } from "@/lib/api/types";
 import { formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { displayName, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 
+const PAGE_SIZE = 50;
+
 const download = (path: string, name: string) =>
   void downloadFile(path, name).catch((cause: unknown) => toast.error(errorMessage(cause)));
 
@@ -518,15 +520,15 @@ export function ActivityPage() {
                   size="sm"
                   variant="outline"
                   disabled={offset === 0}
-                  onClick={() => setOffset(Math.max(0, offset - 50))}
+                  onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
                 >
                   Précédentes
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={offset + 50 >= entries.data.total}
-                  onClick={() => setOffset(offset + 50)}
+                  disabled={offset + PAGE_SIZE >= entries.data.total}
+                  onClick={() => setOffset(offset + PAGE_SIZE)}
                 >
                   Suivantes
                 </Button>
