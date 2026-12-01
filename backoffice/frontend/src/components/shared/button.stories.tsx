@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { Button } from "@/components/shared/ui-kit";
 import { Plus, Trash2, Download, Settings } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 
 const meta = {
   title: "UI/Button",

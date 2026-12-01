@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { EmptyState } from "@/components/shared/ui-kit";
 import { Button } from "@/components/shared/ui-kit";
 

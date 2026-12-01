@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { fn } from "storybook/test";
 
 import { FieldsForm } from "@/components/forms/FieldsForm";

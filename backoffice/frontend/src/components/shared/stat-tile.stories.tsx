@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { StatTile } from "@/components/shared/ui-kit";
 import { Users, FileText, Eye, TrendingUp } from "lucide-react";
 

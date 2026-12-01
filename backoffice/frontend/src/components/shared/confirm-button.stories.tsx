@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { ConfirmButton } from "@/components/shared/ui-kit";
 import { fn } from "storybook/test";
 
