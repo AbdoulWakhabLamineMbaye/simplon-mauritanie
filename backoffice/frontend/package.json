@@ -91,7 +91,6 @@
     "@storybook/addon-docs": "^10.6.9",
     "@storybook/addon-mcp": "^10.6.9",
     "@storybook/addon-vitest": "^10.6.9",
-    "@storybook/react-vite": "^10.6.9",
     "@storybook/tanstack-react": "^10.6.9",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.6.0",
@@ -108,6 +107,7 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "eslint-plugin-storybook": "^10.6.9",
     "globals": "^15.15.0",
+    "husky": "^9.0.0",
     "jsdom": "^20.0.3",
     "lint-staged": "^16.4.0",
     "playwright": "^1.65.1",
@@ -116,7 +116,6 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
     "vite": "8.1.5",
-    "vitest": "^4.1.12",
-    "husky": "^9.0.0"
+    "vitest": "^4.1.12"
   }
 }
