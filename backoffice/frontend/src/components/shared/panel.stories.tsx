@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { Panel } from "@/components/shared/ui-kit";
-import { Button } from "@/components/shared/ui-kit";
-import { Badge } from "@/components/shared/ui-kit";
+import { Badge, Panel } from "@/components/shared/ui-kit";
+import { Button } from "@/components/ui/button";
 
 const meta = {
   title: "UI/Panel",

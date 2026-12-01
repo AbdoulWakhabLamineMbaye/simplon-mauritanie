@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { EmptyState } from "@/components/shared/ui-kit";
-import { Button } from "@/components/shared/ui-kit";
+import { Button } from "@/components/ui/button";
 
 const meta = {
   title: "UI/EmptyState",
