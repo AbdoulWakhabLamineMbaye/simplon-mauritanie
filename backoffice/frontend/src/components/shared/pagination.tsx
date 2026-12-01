@@ -18,25 +18,27 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
       </p>
 
       <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={currentPage === 1}
-          onClick={() => onPageChange(currentPage - 1)}
-        >
-          <ChevronLeft className="mr-1 size-4" />
-          Précédent
-        </Button>
+        <nav aria-label="Pagination" className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage === 1}
+            onClick={() => onPageChange(currentPage - 1)}
+          >
+            <ChevronLeft className="mr-1 size-4" />
+            Précédent
+          </Button>
 
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={currentPage === totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
-        >
-          Suivant
-          <ChevronRight className="ml-1 size-4" />
-        </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage === totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+          >
+            Suivant
+            <ChevronRight className="ml-1 size-4" />
+          </Button>
+        </nav>
       </div>
     </div>
   );
