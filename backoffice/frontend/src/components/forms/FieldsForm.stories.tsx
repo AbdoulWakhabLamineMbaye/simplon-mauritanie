@@ -8,15 +8,22 @@ import { emptyValues, type FormField, type FormValues } from "@/lib/fields";
 function InteractiveFieldsForm({
   fields,
   compact = false,
+  onChange,
 }: {
   fields: FormField[];
   compact?: boolean | undefined;
+  onChange: (values: FormValues) => void;
 }) {
   const [values, setValues] = useState<FormValues>(() => emptyValues(fields));
 
+  const handleChange = (newValues: FormValues) => {
+    setValues(newValues);
+    onChange(newValues);
+  };
+
   return (
     <div className="max-w-3xl">
-      <FieldsForm fields={fields} values={values} onChange={setValues} compact={compact} />
+      <FieldsForm fields={fields} values={values} onChange={handleChange} compact={compact} />
 
       <div className="mt-6 rounded-lg border bg-muted/30 p-4">
         <p className="mb-2 text-sm font-bold">Valeurs du formulaire</p>
@@ -25,6 +32,7 @@ function InteractiveFieldsForm({
     </div>
   );
 }
+
 const meta = {
   title: "Forms/FieldsForm",
   component: FieldsForm,
@@ -35,6 +43,7 @@ const meta = {
 } satisfies Meta<typeof FieldsForm>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 const basicFields: FormField[] = [
@@ -175,7 +184,9 @@ export const BasicFields: Story = {
     values: {},
     onChange: fn(),
   },
-  render: ({ fields }) => <InteractiveFieldsForm fields={fields} />,
+  render: ({ fields, compact, onChange }) => (
+    <InteractiveFieldsForm fields={fields} compact={compact} onChange={onChange} />
+  ),
 };
 
 export const DateFields: Story = {
@@ -184,7 +195,9 @@ export const DateFields: Story = {
     values: {},
     onChange: fn(),
   },
-  render: ({ fields }) => <InteractiveFieldsForm fields={fields} />,
+  render: ({ fields, compact, onChange }) => (
+    <InteractiveFieldsForm fields={fields} compact={compact} onChange={onChange} />
+  ),
 };
 
 export const SelectionFields: Story = {
@@ -193,7 +206,9 @@ export const SelectionFields: Story = {
     values: {},
     onChange: fn(),
   },
-  render: ({ fields }) => <InteractiveFieldsForm fields={fields} />,
+  render: ({ fields, compact, onChange }) => (
+    <InteractiveFieldsForm fields={fields} compact={compact} onChange={onChange} />
+  ),
 };
 
 export const MediaFields: Story = {
@@ -202,7 +217,9 @@ export const MediaFields: Story = {
     values: {},
     onChange: fn(),
   },
-  render: ({ fields }) => <InteractiveFieldsForm fields={fields} />,
+  render: ({ fields, compact, onChange }) => (
+    <InteractiveFieldsForm fields={fields} compact={compact} onChange={onChange} />
+  ),
 };
 
 export const StructuredFields: Story = {
@@ -211,7 +228,9 @@ export const StructuredFields: Story = {
     values: {},
     onChange: fn(),
   },
-  render: ({ fields }) => <InteractiveFieldsForm fields={fields} />,
+  render: ({ fields, compact, onChange }) => (
+    <InteractiveFieldsForm fields={fields} compact={compact} onChange={onChange} />
+  ),
 };
 
 export const ListFields: Story = {
@@ -220,7 +239,9 @@ export const ListFields: Story = {
     values: {},
     onChange: fn(),
   },
-  render: ({ fields }) => <InteractiveFieldsForm fields={fields} />,
+  render: ({ fields, compact, onChange }) => (
+    <InteractiveFieldsForm fields={fields} compact={compact} onChange={onChange} />
+  ),
 };
 
 export const CompactLayout: Story = {
@@ -230,5 +251,7 @@ export const CompactLayout: Story = {
     onChange: fn(),
     compact: true,
   },
-  render: ({ fields, compact }) => <InteractiveFieldsForm fields={fields} compact={compact} />,
+  render: ({ fields, compact, onChange }) => (
+    <InteractiveFieldsForm fields={fields} compact={compact} onChange={onChange} />
+  ),
 };
