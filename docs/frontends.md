@@ -6,7 +6,7 @@ Les deux frontends partagent la stack et la charte de Simplon Africa : React 19,
 
 TanStack Start avec rendu serveur (Nitro, `node .output/server/index.mjs` en production).
 
-```
+````text
 src/
 ├── routes/              Une route par page : chargement des données (loader) et balises SEO (head)
 ├── features/<page>/     L'interface de chaque page (accueil, formations, rentrées, partenariats…)
@@ -22,7 +22,7 @@ src/
     ├── site-settings.ts Paramètres communs (page « global » du back-office)
     ├── seo.ts           Balises titre, description, canonique, Open Graph
     └── …                Cookies, thème, langue, reCAPTCHA, mises à jour en direct
-```
+````
 
 Principes :
 
@@ -33,26 +33,25 @@ Principes :
 - **Thème sombre** et **choix de la langue** (traduction automatique FR → AR / EN, comme au Sénégal, chargée seulement à la demande).
 - `robots.txt` et `sitemap.xml` sont produits par le serveur ; données structurées (`EducationalOrganization`, `FAQPage`).
 
-
 ## Back-office (`backoffice/frontend`)
 
 Application monopage (Vite + TanStack Router à routes fichiers), sans rendu serveur.
 
-```text
+````text
 src/
-├── routes/              Une route par page : chargement des données (loader) et balises SEO (head)
-├── features/     L'interface de chaque page (accueil, formations, rentrées, partenariats…)
+├── routes/              _app.* : espace connecté (garde de session) ; connexion, activation, réinitialisation
+├── features/            Écrans : tableau de bord, pages, contenus, demandes, audience, équipe, journal, profil
 ├── components/
-│   ├── layout/          En-tête, pied de page, bandeaux, bandeau cookies, boutons flottants
-│   ├── forms/           Formulaires publics (contact, candidatures, partenariat, newsletter)
-│   ├── shared/          Briques réutilisables (titres de section, chiffres, cartes, FAQ, galerie)
+│   ├── forms/           Moteur de formulaires (FieldsForm) et champs composés (images, listes, articles)
+│   ├── layout/          Coquille (menu, notifications, compte), garde de permission
+│   └── shared/          Briques d'écran (en-têtes, panneaux, badges, confirmations)
 └── lib/
-    ├── api/          Client HTTP (cookie de session) et points d'accès par domaine
-    ├── collections.ts    Description déclarative des onze collections (champs, colonnes)
-    ├── fields.ts         Modèle des champs et conversions (dates, nombres)
-    ├── navigation.ts     Menu, filtré par les permissions de la session
-    └── session.ts        Session (TanStack Query), permissions, libellés des rôles
-```
+    ├── api/             Client HTTP (cookie de session) et points d'accès par domaine
+    ├── collections.ts   Description déclarative des onze collections (champs, colonnes)
+    ├── fields.ts        Modèle des champs et conversions (dates, nombres)
+    ├── navigation.ts    Menu, filtré par les permissions de la session
+    └── session.ts       Session (TanStack Query), permissions, libellés des rôles
+````
 
 Principes :
 
@@ -75,9 +74,9 @@ Depuis `backoffice/frontend` :
 
 Avant la première exécution de `test:stories`, installer le navigateur Chromium :
 
-```bash
+````bash
 npx playwright install chromium
-```
+````
 
 ## Variables d'environnement
 

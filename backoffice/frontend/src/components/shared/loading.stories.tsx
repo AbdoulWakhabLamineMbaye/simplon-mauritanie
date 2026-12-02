@@ -1,8 +1,7 @@
-import { Meta, StoryObj } from "@storybook/tanstack-react";
-import { Loading } from "./ui-kit";
-
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { Loading } from "@/components/shared/ui-kit";
 const meta = {
-  title: "Partagé/Chargement",
+  title: "UI/Loading",
   component: Loading,
   tags: ["autodocs"],
   argTypes: {
@@ -12,20 +11,19 @@ const meta = {
     },
   },
 } satisfies Meta<typeof Loading>;
-
 export default meta;
-
 type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
+export const Default: Story = {
+  name: "Libellé par défaut",
+};
 export const CustomLabel: Story = {
+  name: "Libellé personnalisé",
   args: {
     label: "Chargement des données...",
   },
 };
-
 export const ShortLabel: Story = {
+  name: "Libellé court",
   args: {
     label: "Veuillez patienter...",
   },
