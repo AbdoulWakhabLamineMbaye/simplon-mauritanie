@@ -30,6 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 // Bouton par défaut
 export const Default: Story = {
+  name: "Par défaut",
   args: {
     children: "Enregistrer",
     variant: "default",
@@ -39,6 +40,7 @@ export const Default: Story = {
 
 // Variantes disponibles
 export const AllVariants: Story = {
+  name: "Toutes les variantes",
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="default">Default</Button>
@@ -53,6 +55,7 @@ export const AllVariants: Story = {
 
 // Tailles disponibles
 export const AllSizes: Story = {
+  name: "Toutes les tailles",
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button size="sm">Small</Button>
@@ -64,6 +67,7 @@ export const AllSizes: Story = {
 
 // Boutons désactivés
 export const Disabled: Story = {
+  name: "Désactivés",
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button disabled>Default</Button>
@@ -79,6 +83,7 @@ export const Disabled: Story = {
 
 // Boutons avec icônes
 export const WithIcons: Story = {
+  name: "Avec icônes",
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button>
@@ -106,6 +111,7 @@ export const WithIcons: Story = {
 
 // Bouton icône seul
 export const IconOnly: Story = {
+  name: "Icône seule",
   render: () => (
     <div className="flex items-center gap-3">
       <Button size="icon" aria-label="Paramètres">
@@ -121,6 +127,7 @@ export const IconOnly: Story = {
 
 // Utilisation de asChild
 export const AsChild: Story = {
+  name: "Rendu en lien (asChild)",
   render: () => (
     <Button asChild>
       <a href="https://example.com" target="_blank" rel="noreferrer">

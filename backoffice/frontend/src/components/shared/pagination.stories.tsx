@@ -32,7 +32,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Configuration par défaut : première page sur cinq
-export const Default: Story = {};
+export const Default: Story = {
+  name: "Par défaut",
+};
 
 export const MiddlePage: Story = {
   name: "Page intermédiaire",
@@ -43,7 +45,7 @@ export const MiddlePage: Story = {
 
 // Dernière page
 export const LastPage: Story = {
-  name: "Derniere Page",
+  name: "Dernière page",
   args: {
     currentPage: 5,
   },
@@ -51,7 +53,7 @@ export const LastPage: Story = {
 
 // Pagination avec deux pages
 export const TwoPages: Story = {
-  name: "Deux Pages",
+  name: "Deux pages",
   args: {
     totalPages: 2,
   },

@@ -179,6 +179,7 @@ const listFields: FormField[] = [
 ];
 
 export const BasicFields: Story = {
+  name: "Champs de base",
   args: {
     fields: basicFields,
     values: {},
@@ -190,6 +191,7 @@ export const BasicFields: Story = {
 };
 
 export const DateFields: Story = {
+  name: "Dates",
   args: {
     fields: dateFields,
     values: {},
@@ -201,6 +203,7 @@ export const DateFields: Story = {
 };
 
 export const SelectionFields: Story = {
+  name: "Choix dans une liste",
   args: {
     fields: selectionFields,
     values: {},
@@ -212,6 +215,7 @@ export const SelectionFields: Story = {
 };
 
 export const MediaFields: Story = {
+  name: "Images, documents et vidéos",
   args: {
     fields: mediaFields,
     values: {},
@@ -223,6 +227,7 @@ export const MediaFields: Story = {
 };
 
 export const StructuredFields: Story = {
+  name: "Liste de textes et article",
   args: {
     fields: structuredFields,
     values: {},
@@ -234,6 +239,7 @@ export const StructuredFields: Story = {
 };
 
 export const ListFields: Story = {
+  name: "Liste d'éléments",
   args: {
     fields: listFields,
     values: {},
@@ -245,6 +251,7 @@ export const ListFields: Story = {
 };
 
 export const CompactLayout: Story = {
+  name: "Disposition compacte",
   args: {
     fields: basicFields,
     values: {},
