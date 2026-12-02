@@ -23,6 +23,6 @@ Connexion avec le compte créé par `npm run db:seed` dans l'API.
 
 ```bash
 npx playwright install chromium
+```
 
 Ajouter une collection : une entrée dans `src/lib/collections.ts` (voir [docs/backend.md](../../docs/backend.md)). Structure : [docs/frontends.md](../../docs/frontends.md).
-```
