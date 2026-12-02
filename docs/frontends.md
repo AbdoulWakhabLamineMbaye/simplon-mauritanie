@@ -40,14 +40,14 @@ Application monopage (Vite + TanStack Router à routes fichiers), sans rendu ser
 
 ```text
 src/
-├── routes/              _app.* : espace connecté (garde de session) ; connexion, activation, réinitialisation
-├── features/            Écrans : tableau de bord, pages, contenus, demandes, audience, équipe, journal, profil
+├── routes/              Une route par page : chargement des données (loader) et balises SEO (head)
+├── features/     L'interface de chaque page (accueil, formations, rentrées, partenariats…)
 ├── components/
-│   ├── forms/           Moteur de formulaires (FieldsForm) et champs composés (images, listes, articles)
-│   ├── layout/          Coquille (menu, notifications, compte), garde de permission
-│   └── shared/           Briques d'écran (en-têtes, panneaux, badges, confirmations)
+│   ├── layout/          En-tête, pied de page, bandeaux, bandeau cookies, boutons flottants
+│   ├── forms/           Formulaires publics (contact, candidatures, partenariat, newsletter)
+│   ├── shared/          Briques réutilisables (titres de section, chiffres, cartes, FAQ, galerie)
 └── lib/
-    ├── api/              Client HTTP (cookie de session) et points d'accès par domaine
+    ├── api/          Client HTTP (cookie de session) et points d'accès par domaine
     ├── collections.ts    Description déclarative des onze collections (champs, colonnes)
     ├── fields.ts         Modèle des champs et conversions (dates, nombres)
     ├── navigation.ts     Menu, filtré par les permissions de la session
