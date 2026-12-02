@@ -3,6 +3,7 @@ import { Download, Mail, Plus, Save, Send, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { Pagination } from "@/components/shared/pagination";
 
 import { MediaInput } from "@/components/forms/inputs";
 import {
@@ -513,27 +514,11 @@ export function ActivityPage() {
                 ))}
               </tbody>
             </table>
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">{entries.data.total} entrée(s)</span>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={offset === 0}
-                  onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-                >
-                  Précédentes
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={offset + PAGE_SIZE >= entries.data.total}
-                  onClick={() => setOffset(offset + PAGE_SIZE)}
-                >
-                  Suivantes
-                </Button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={offset / PAGE_SIZE + 1}
+              totalPages={Math.ceil(entries.data.total / PAGE_SIZE)}
+              onPageChange={(page) => setOffset((page - 1) * PAGE_SIZE)}
+            />
           </>
         )}
       </Panel>
