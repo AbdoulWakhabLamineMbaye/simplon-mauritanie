@@ -33,24 +33,25 @@ Principes :
 - **Thème sombre** et **choix de la langue** (traduction automatique FR → AR / EN, comme au Sénégal, chargée seulement à la demande).
 - `robots.txt` et `sitemap.xml` sont produits par le serveur ; données structurées (`EducationalOrganization`, `FAQPage`).
 
+
 ## Back-office (`backoffice/frontend`)
 
 Application monopage (Vite + TanStack Router à routes fichiers), sans rendu serveur.
 
-```
+```text
 src/
 ├── routes/              _app.* : espace connecté (garde de session) ; connexion, activation, réinitialisation
 ├── features/            Écrans : tableau de bord, pages, contenus, demandes, audience, équipe, journal, profil
 ├── components/
 │   ├── forms/           Moteur de formulaires (FieldsForm) et champs composés (images, listes, articles)
 │   ├── layout/          Coquille (menu, notifications, compte), garde de permission
-│   └── shared/          Briques d'écran (en-têtes, panneaux, badges, confirmations)
+│   └── shared/           Briques d'écran (en-têtes, panneaux, badges, confirmations)
 └── lib/
-    ├── api/             Client HTTP (cookie de session) et points d'accès par domaine
-    ├── collections.ts   Description déclarative des onze collections (champs, colonnes)
-    ├── fields.ts        Modèle des champs et conversions (dates, nombres)
-    ├── navigation.ts    Menu, filtré par les permissions de la session
-    └── session.ts       Session (TanStack Query), permissions, libellés des rôles
+    ├── api/              Client HTTP (cookie de session) et points d'accès par domaine
+    ├── collections.ts    Description déclarative des onze collections (champs, colonnes)
+    ├── fields.ts         Modèle des champs et conversions (dates, nombres)
+    ├── navigation.ts     Menu, filtré par les permissions de la session
+    └── session.ts        Session (TanStack Query), permissions, libellés des rôles
 ```
 
 Principes :
@@ -59,6 +60,24 @@ Principes :
 - **Les permissions de la session** (renvoyées par l'API) masquent menus et actions ; l'API refuse de toute façon ce qui n'est pas permis.
 - Session expirée : retour à la connexion, puis à la page en cours.
 - Données mises en cache et invalidées par TanStack Query après chaque modification.
+
+### Commandes
+
+Depuis `backoffice/frontend` :
+
+| Commande | Description |
+|---|---|
+| `npm run storybook` | Lance Storybook en mode développement pour explorer les composants et leurs variantes. |
+| `npm run build-storybook` | Génère la version statique de Storybook. |
+| `npm run test:stories` | Exécute les tests des stories Storybook. |
+
+**Prérequis pour les tests Storybook :**
+
+Avant la première exécution de `test:stories`, installer le navigateur Chromium :
+
+```bash
+npx playwright install chromium
+```
 
 ## Variables d'environnement
 
