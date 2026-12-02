@@ -17,6 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 // Panel avec contenu uniquement
 export const Simple: Story = {
+  name: "Panneau simple",
   args: {
     children: <p className="text-sm text-muted-foreground">Voici le contenu de ce panneau.</p>,
   },
@@ -24,6 +25,7 @@ export const Simple: Story = {
 
 // Panel avec titre
 export const WithTitle: Story = {
+  name: "Panneau avec titre",
   args: {
     title: "Informations générales",
     children: (
@@ -34,6 +36,7 @@ export const WithTitle: Story = {
 
 // Panel avec titre et actions
 export const WithActions: Story = {
+  name: "Panneau avec actions",
   args: {
     title: "Gestion des utilisateurs",
     actions: <Button size="sm">Ajouter</Button>,
@@ -45,6 +48,7 @@ export const WithActions: Story = {
 
 // Panel avec actions sans titre
 export const WithoutTitle: Story = {
+  name: "Panneau sans titre",
   args: {
     actions: <Button size="sm">Voir tout</Button>,
     children: (
@@ -57,6 +61,7 @@ export const WithoutTitle: Story = {
 
 // Panel avec contenu plus riche
 export const WithRichContent: Story = {
+  name: "Panneau avec contenu détaillé",
   args: {
     title: "État des publications",
     actions: (

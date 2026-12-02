@@ -21,6 +21,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: "Par défaut",
   args: {
     children: "Statut",
     tone: "neutral",
@@ -28,6 +29,7 @@ export const Default: Story = {
 };
 
 export const Positive: Story = {
+  name: "Positif",
   args: {
     children: "Publié",
     tone: "positive",
@@ -35,6 +37,7 @@ export const Positive: Story = {
 };
 
 export const Pending: Story = {
+  name: "En attente",
   args: {
     children: "En attente",
     tone: "pending",
@@ -42,6 +45,7 @@ export const Pending: Story = {
 };
 
 export const Accent: Story = {
+  name: "Accent",
   args: {
     children: "À la une",
     tone: "accent",
@@ -49,6 +53,7 @@ export const Accent: Story = {
 };
 
 export const AllTones: Story = {
+  name: "Toutes les variantes",
   args: {
     children: "Aperçu des statuts",
   },

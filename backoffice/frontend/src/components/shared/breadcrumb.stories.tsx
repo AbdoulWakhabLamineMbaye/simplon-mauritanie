@@ -16,6 +16,7 @@ type Story = StoryObj<typeof meta>;
 
 // Un seul niveau de navigation
 export const Simple: Story = {
+  name: "Navigation simple",
   args: {
     items: [{ label: "Tableau de bord" }],
   },
@@ -23,6 +24,7 @@ export const Simple: Story = {
 
 // Plusieurs niveaux de navigation
 export const MultipleLevels: Story = {
+  name: "Plusieurs niveaux",
   args: {
     items: [
       { label: "Contenus", href: "/contenus" },
@@ -34,6 +36,7 @@ export const MultipleLevels: Story = {
 
 // Écran de modification d'une formation
 export const EditFormation: Story = {
+  name: "Modification d'une formation",
   args: {
     items: [
       { label: "Formations", href: "/contenus/formations" },
@@ -44,6 +47,7 @@ export const EditFormation: Story = {
 
 // Aucun élément après l'accueil
 export const Empty: Story = {
+  name: "Sans élément",
   args: {
     items: [],
   },

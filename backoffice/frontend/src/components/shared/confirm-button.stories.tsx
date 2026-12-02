@@ -30,6 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 // Confirmation de suppression
 export const Delete: Story = {
+  name: "Confirmation de suppression",
   args: {
     title: "Supprimer cet article ?",
     description: "Cette action est irréversible. Voulez-vous vraiment supprimer cet article ?",
@@ -41,6 +42,7 @@ export const Delete: Story = {
 
 // Confirmation de publication
 export const Publish: Story = {
+  name: "Confirmation de publication",
   args: {
     title: "Publier cet article ?",
     description: "Cet article sera visible par les visiteurs de votre site.",
@@ -52,6 +54,7 @@ export const Publish: Story = {
 
 // Bouton discret
 export const Ghost: Story = {
+  name: "Variante discrète",
   args: {
     title: "Archiver cet élément ?",
     description: "Cet élément sera déplacé vers les archives.",
@@ -63,6 +66,7 @@ export const Ghost: Story = {
 
 // Taille normale
 export const DefaultSize: Story = {
+  name: "Taille normale",
   args: {
     title: "Confirmer l'action",
     description: "Voulez-vous continuer ?",

@@ -36,6 +36,7 @@ export const Default: Story = {};
 
 // Page intermédiaire
 export const MiddlePage: Story = {
+  name: "Page intermédiaire",
   args: {
     currentPage: 3,
   },
@@ -43,6 +44,7 @@ export const MiddlePage: Story = {
 
 // Dernière page
 export const LastPage: Story = {
+  name: "Derniere Page",
   args: {
     currentPage: 5,
   },
@@ -50,6 +52,7 @@ export const LastPage: Story = {
 
 // Pagination avec deux pages
 export const TwoPages: Story = {
+  name: "Deux Pages",
   args: {
     totalPages: 2,
   },
@@ -57,6 +60,7 @@ export const TwoPages: Story = {
 
 // Une seule page
 export const SinglePage: Story = {
+  name: "Page unique",
   args: {
     totalPages: 1,
   },

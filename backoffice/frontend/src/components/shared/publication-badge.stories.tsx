@@ -21,18 +21,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Published: Story = {
+  name: "Publié",
   args: {
     status: "published",
   },
 };
 
 export const Draft: Story = {
+  name: "Brouillon",
   args: {
     status: "draft",
   },
 };
 
 export const NeverEntered: Story = {
+  name: "Jamais renseigné",
   args: {
     status: null,
   },

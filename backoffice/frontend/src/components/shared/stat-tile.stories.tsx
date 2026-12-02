@@ -17,6 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 // Carte statistique simple
 export const Simple: Story = {
+  name: "Statistique simple",
   args: {
     label: "Utilisateurs",
     value: 1250,
@@ -25,6 +26,7 @@ export const Simple: Story = {
 
 // Avec une icône
 export const WithIcon: Story = {
+  name: "Avec icône",
   args: {
     label: "Utilisateurs",
     value: 1250,
@@ -34,6 +36,7 @@ export const WithIcon: Story = {
 
 // Avec une information complémentaire
 export const WithDetail: Story = {
+  name: "Avec information complémentaire",
   args: {
     label: "Articles publiés",
     value: 48,
@@ -44,6 +47,7 @@ export const WithDetail: Story = {
 
 // Avec une grande valeur
 export const LargeValue: Story = {
+  name: "Avec grande valeur",
   args: {
     label: "Visites totales",
     value: "125 450",
@@ -54,6 +58,7 @@ export const LargeValue: Story = {
 
 // Avec une évolution
 export const WithTrend: Story = {
+  name: "Avec indicateur d'évolution",
   args: {
     label: "Croissance mensuelle",
     value: "24%",
@@ -64,6 +69,7 @@ export const WithTrend: Story = {
 
 // Sans icône ni détail
 export const Minimal: Story = {
+  name: "Affichage minimal",
   args: {
     label: "Soumissions en attente",
     value: 18,
@@ -72,6 +78,7 @@ export const Minimal: Story = {
 
 // Plusieurs cartes sur un dashboard
 export const DashboardOverview: Story = {
+  name: "Aperçu du tableau de bord",
   render: () => (
     <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatTile label="Utilisateurs" value={1250} detail="Comptes enregistrés" Icon={Users} />

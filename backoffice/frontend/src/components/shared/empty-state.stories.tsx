@@ -26,12 +26,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: "État vide par défaut",
   args: {
     title: "Aucun résultat",
   },
 };
 
 export const WithDescription: Story = {
+  name: "Avec description",
   args: {
     title: "Aucun contenu disponible",
     description: "Les contenus que vous ajouterez apparaîtront ici.",
@@ -39,6 +41,7 @@ export const WithDescription: Story = {
 };
 
 export const WithAction: Story = {
+  name: "Avec action",
   args: {
     title: "Aucun contenu",
     action: <Button>Ajouter un contenu</Button>,
@@ -46,6 +49,7 @@ export const WithAction: Story = {
 };
 
 export const Complete: Story = {
+  name: "État vide complet",
   args: {
     title: "Aucune notification",
     description: "Vous n'avez pas encore reçu de notification.",
@@ -54,6 +58,7 @@ export const Complete: Story = {
 };
 
 export const NoSearchResults: Story = {
+  name: "Aucun résultat de recherche",
   args: {
     title: "Aucun résultat trouvé",
     description: "Essayez de modifier vos critères de recherche pour trouver ce que vous cherchez.",

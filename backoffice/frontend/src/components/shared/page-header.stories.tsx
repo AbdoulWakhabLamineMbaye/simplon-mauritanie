@@ -17,6 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 // Titre uniquement
 export const Simple: Story = {
+  name: "Titre uniquement",
   args: {
     title: "Tableau de bord",
   },
@@ -24,6 +25,7 @@ export const Simple: Story = {
 
 // Titre avec description
 export const WithDescription: Story = {
+  name: "Titre avec description",
   args: {
     title: "Gestion des contenus",
     description: "Consultez et gérez les contenus publiés sur votre plateforme.",
@@ -32,6 +34,7 @@ export const WithDescription: Story = {
 
 // Titre avec actions
 export const WithActions: Story = {
+  name: "Titre avec actions",
   args: {
     title: "Gestion des utilisateurs",
     description: "Gérez les comptes et les permissions des utilisateurs.",
@@ -46,6 +49,7 @@ export const WithActions: Story = {
 
 // Titre avec une description longue et plusieurs actions
 export const Complete: Story = {
+  name: "En-tête complet",
   args: {
     title: "Gestion des soumissions",
     description:
