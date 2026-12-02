@@ -34,7 +34,6 @@ type Story = StoryObj<typeof meta>;
 // Configuration par défaut : première page sur cinq
 export const Default: Story = {};
 
-// Page intermédiaire
 export const MiddlePage: Story = {
   name: "Page intermédiaire",
   args: {
