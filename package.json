@@ -17,10 +17,6 @@
     "test": "npm test --prefix backoffice/backend && npm test --prefix frontend && npm test --prefix backoffice/frontend",
     "lint": "npm run lint --prefix frontend && npm run lint --prefix backoffice/frontend",
     "build": "npm run build --prefix backoffice/backend && npm run build --prefix frontend && npm run build --prefix backoffice/frontend",
-    "typecheck": "npm run typecheck --prefix backoffice/backend && npm run typecheck --prefix frontend && npm run typecheck --prefix backoffice/frontend",
-    "prepare": "husky"
-  },
-  "devDependencies": {
-    "husky": "^9.1.7"
+    "typecheck": "npm run typecheck --prefix backoffice/backend && npm run typecheck --prefix frontend && npm run typecheck --prefix backoffice/frontend"
   }
 }
