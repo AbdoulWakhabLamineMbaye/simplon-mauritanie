@@ -1,9 +1,11 @@
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { ChevronRight, Home } from "lucide-react";
 
 export interface BreadcrumbItem {
   label: string;
-  href?: string;
+  /** Construit avec `linkOptions(...)` : route et paramètres vérifiés à la compilation.
+   *  Absent : élément non cliquable (niveau sans écran, comme « Accueil » dans Pages › Accueil › Bannière). */
+  link?: LinkProps;
 }
 
 interface BreadcrumbProps {
@@ -12,12 +14,12 @@ interface BreadcrumbProps {
 
 export function Breadcrumb({ items }: BreadcrumbProps) {
   return (
-    <nav aria-label="Fil d'Ariane">
+    <nav aria-label="Fil d’Ariane">
       <ol className="flex flex-wrap items-center gap-2 text-sm">
         <li>
           <Link to="/" className="flex items-center text-muted-foreground hover:text-primary">
             <Home className="size-4" />
-            <span className="sr-only">Accueil</span>
+            <span className="sr-only">Tableau de bord</span>
           </Link>
         </li>
 
@@ -26,10 +28,10 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
 
           return (
             <li key={`${item.label}-${index}`} className="flex items-center gap-2">
-              <ChevronRight className="size-4 text-muted-foreground" />
+              <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
 
-              {item.href && !isLast ? (
-                <Link to={item.href} className="text-muted-foreground hover:text-primary">
+              {item.link && !isLast ? (
+                <Link {...item.link} className="text-muted-foreground hover:text-primary">
                   {item.label}
                 </Link>
               ) : (
