@@ -1,20 +1,11 @@
-import { Pagination } from "@/components/shared/pagination";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, ExternalLink, Plus, Save, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
 import { FieldsForm } from "@/components/forms/FieldsForm";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { Pagination } from "@/components/shared/pagination";
 import {
   ConfirmButton,
   EmptyState,
@@ -26,16 +17,6 @@ import {
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { errorMessage } from "@/lib/api/client";
-import { contentApi } from "@/lib/api/endpoints";
-
-import type { ContentItem, PublicationStatus } from "@/lib/api/types";
-import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
-import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
-import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
-import { displayName, useCan } from "@/lib/session";
-
 import {
   Select,
   SelectContent,
@@ -43,6 +24,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { errorMessage } from "@/lib/api/client";
+import { contentApi } from "@/lib/api/endpoints";
+import type { ContentItem, PublicationStatus } from "@/lib/api/types";
+import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
+import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
+import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
+import { displayName, useCan } from "@/lib/session";
 
 function cellValue(
   collection: CollectionDefinition,
