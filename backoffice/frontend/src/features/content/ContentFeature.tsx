@@ -96,20 +96,14 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
 
   // Calcul du nombre total de pages
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  const page = Math.min(currentPage, totalPages);
 
   // Récupération des éléments de la page actuelle
   const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
+    const startIndex = (page - 1) * pageSize;
 
     return visible.slice(startIndex, startIndex + pageSize);
-  }, [visible, currentPage]);
-
-  // Revenir à une page valide si les résultats diminuent
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
+  }, [visible, page]);
 
   return (
     <div className="space-y-6">
@@ -238,11 +232,7 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
             </Table>
 
             {/* Pagination mutualisée */}
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={setCurrentPage}
-            />
+            <Pagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} />
           </>
         )}
       </Panel>
