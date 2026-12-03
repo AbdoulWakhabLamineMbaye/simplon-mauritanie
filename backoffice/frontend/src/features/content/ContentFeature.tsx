@@ -73,15 +73,11 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
     queryFn: () => contentApi.list(collection.path, collection.many),
   });
 
-  // États des filtres
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"all" | PublicationStatus>("all");
-
-  // État de pagination
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  // Filtrage des données
   const visible = useMemo(
     () =>
       (items.data ?? []).filter(
@@ -94,11 +90,9 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
     [items.data, search, status, collection.titleField],
   );
 
-  // Calcul du nombre total de pages
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
   const page = Math.min(currentPage, totalPages);
 
-  // Récupération des éléments de la page actuelle
   const paginatedItems = useMemo(() => {
     const startIndex = (page - 1) * pageSize;
 
@@ -125,7 +119,6 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
       />
 
       <Panel>
-        {/* Barre de recherche et filtre */}
         <div className="mb-4 flex flex-wrap gap-3">
           <div className="relative min-w-60 flex-1">
             <Search
@@ -164,15 +157,12 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
           </Select>
         </div>
 
-        {/* Chargement */}
         {items.isPending && <Loading />}
 
-        {/* Erreur */}
         {items.isError && (
           <ErrorState message={errorMessage(items.error)} onRetry={() => void items.refetch()} />
         )}
 
-        {/* Aucun résultat */}
         {items.data && visible.length === 0 && (
           <EmptyState
             title={items.data.length === 0 ? "Rien pour le moment" : "Aucun résultat"}
@@ -180,7 +170,6 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
           />
         )}
 
-        {/* Tableau */}
         {visible.length > 0 && (
           <>
             <Table>
@@ -231,7 +220,6 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
               </TableBody>
             </Table>
 
-            {/* Pagination mutualisée */}
             <Pagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} />
           </>
         )}
