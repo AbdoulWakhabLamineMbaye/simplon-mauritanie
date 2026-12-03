@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, Lock, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Breadcrumb } from "@/components/shared/breadcrumb";
 
 import { FieldsForm } from "@/components/forms/FieldsForm";
 import {
@@ -32,7 +31,6 @@ export function PagesCatalog() {
 
   return (
     <div className="space-y-8">
-      <Breadcrumb items={[{ label: "pages" }]} />
       <PageHeader
         title="Pages et sections"
         description="Chaque page du site est une suite de sections. Modifiez une section, enregistrez : le site est mis à jour aussitôt."

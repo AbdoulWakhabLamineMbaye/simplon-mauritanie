@@ -4,7 +4,6 @@ import { ArrowLeft, Check, ExternalLink, Plus, Save, Search, Trash2 } from "luci
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { FieldsForm } from "@/components/forms/FieldsForm";
-import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { Pagination } from "@/components/shared/pagination";
 import {
   ConfirmButton,
@@ -101,7 +100,6 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
 
   return (
     <div className="space-y-6">
-      <Breadcrumb items={[{ label: collection.label }]} />
       <PageHeader
         title={collection.label}
         description={collection.description}
