@@ -3,8 +3,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, ExternalLink, Plus, Save, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
 import { FieldsForm } from "@/components/forms/FieldsForm";
+import { Pagination } from "@/components/shared/pagination";
 import {
   ConfirmButton,
   EmptyState,
@@ -16,7 +16,22 @@ import {
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 import type { ContentItem, PublicationStatus } from "@/lib/api/types";
@@ -50,13 +65,17 @@ function cellValue(
 }
 
 /** Liste d'une collection : recherche, statut, accès à l'édition. Identique pour toutes les collections. */
+
 export function CollectionList({ collection }: { collection: CollectionDefinition }) {
   const items = useQuery({
     queryKey: ["content", collection.key],
     queryFn: () => contentApi.list(collection.path, collection.many),
   });
+
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"all" | PublicationStatus>("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
 
   const visible = useMemo(
     () =>
@@ -70,6 +89,15 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
     [items.data, search, status, collection.titleField],
   );
 
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  const page = Math.min(currentPage, totalPages);
+
+  const paginatedItems = useMemo(() => {
+    const startIndex = (page - 1) * pageSize;
+
+    return visible.slice(startIndex, startIndex + pageSize);
+  }, [visible, page]);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -81,11 +109,13 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
               to="/contenus/$collection/$id"
               params={{ collection: collection.key, id: "nouveau" }}
             >
-              <Plus className="size-4" /> Ajouter {collection.article} {collection.singular}
+              <Plus className="size-4" />
+              Ajouter {collection.article} {collection.singular}
             </Link>
           </Button>
         }
       />
+
       <Panel>
         <div className="mb-4 flex flex-wrap gap-3">
           <div className="relative min-w-60 flex-1">
@@ -93,79 +123,103 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
               className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
+
             <Input
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Rechercher…"
               className="pl-9"
               aria-label="Rechercher"
             />
           </div>
-          <select
+
+          <Select
             value={status}
-            onChange={(event) => setStatus(event.target.value as typeof status)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-            aria-label="Filtrer par statut"
+            onValueChange={(value) => {
+              setStatus(value as typeof status);
+              setCurrentPage(1);
+            }}
           >
-            <option value="all">Tous les statuts</option>
-            <option value="published">Publiés</option>
-            <option value="draft">Brouillons</option>
-          </select>
+            <SelectTrigger className="h-10 w-[180px]" aria-label="Filtrer par statut">
+              <SelectValue placeholder="Tous les statuts" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              <SelectItem value="published">Publiés</SelectItem>
+              <SelectItem value="draft">Brouillons</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
+
         {items.isPending && <Loading />}
+
         {items.isError && (
           <ErrorState message={errorMessage(items.error)} onRetry={() => void items.refetch()} />
         )}
+
         {items.data && visible.length === 0 && (
           <EmptyState
             title={items.data.length === 0 ? "Rien pour le moment" : "Aucun résultat"}
             description={collection.description}
           />
         )}
+
         {visible.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-2 pr-4 font-medium">Titre</th>
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow className="text-muted-foreground">
+                  <TableHead>Titre</TableHead>
+
                   {collection.columns.map((column) => (
-                    <th key={column.field} className="py-2 pr-4 font-medium">
-                      {column.label}
-                    </th>
+                    <TableHead key={column.field}>{column.label}</TableHead>
                   ))}
-                  <th className="py-2 pr-4 font-medium">Statut</th>
-                  <th className="py-2 font-medium">Modifié</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="border-b border-border last:border-0 hover:bg-muted/50"
-                  >
-                    <td className="py-3 pr-4 font-semibold">
+
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Modifié</TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {paginatedItems.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-semibold">
                       <Link
                         to="/contenus/$collection/$id"
-                        params={{ collection: collection.key, id: item.id }}
+                        params={{
+                          collection: collection.key,
+                          id: item.id,
+                        }}
                         className="hover:underline"
                       >
                         {String(item[collection.titleField] ?? "Sans titre")}
                       </Link>
-                    </td>
+                    </TableCell>
+
                     {collection.columns.map((column) => (
-                      <td key={column.field} className="py-3 pr-4">
+                      <TableCell key={column.field}>
                         {cellValue(collection, column, item)}
-                      </td>
+                      </TableCell>
                     ))}
-                    <td className="py-3 pr-4">
+
+                    <TableCell>
                       <PublicationBadge status={item.status} />
-                    </td>
-                    <td className="py-3 text-muted-foreground">{formatDate(item.updatedAt)}</td>
-                  </tr>
+                    </TableCell>
+
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(item.updatedAt)}
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+
+            <Pagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} />
+          </>
         )}
       </Panel>
     </div>

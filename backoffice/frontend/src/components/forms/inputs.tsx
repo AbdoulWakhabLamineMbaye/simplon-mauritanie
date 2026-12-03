@@ -16,18 +16,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, uploadFile } from "@/lib/api/client";
+import { move } from "./input-utils";
 
 // Champs composés du back-office : envoi de fichiers, galeries, listes de textes, corps d'article.
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
-
-function move<T>(items: T[], from: number, to: number): T[] {
-  if (to < 0 || to >= items.length) return items;
-  const copy = [...items];
-  const [item] = copy.splice(from, 1);
-  copy.splice(to, 0, item!);
-  return copy;
-}
 
 export function ReorderButtons({
   index,
@@ -368,5 +361,3 @@ export function RichBlocksInput({
     </div>
   );
 }
-
-export { move };

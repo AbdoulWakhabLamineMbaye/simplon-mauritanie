@@ -1,0 +1,2 @@
+cd backoffice/frontend
+npx lint-staged

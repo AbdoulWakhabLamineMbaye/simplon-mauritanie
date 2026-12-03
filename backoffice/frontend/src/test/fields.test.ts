@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isValidPassword } from "@/features/auth/AuthPages";
+import { isValidPassword } from "@/lib/password";
+
 import type { SessionUser } from "@/lib/api/types";
 import { COLLECTIONS, findCollection } from "@/lib/collections";
 import {

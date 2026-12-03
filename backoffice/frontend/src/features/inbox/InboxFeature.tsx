@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Pagination } from "@/components/shared/pagination";
 import {
   ArrowLeft,
   Download,
@@ -301,30 +302,12 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
             ))}
           </ul>
         )}
-        {list.data && pageCount > 1 && (
-          <div className="mt-4 flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">
-              {list.data.total} demande(s) · page {list.data.page} / {pageCount}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={list.data.page <= 1}
-                onClick={() => setFilters({ page: list.data.page - 1 })}
-              >
-                Précédente
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={list.data.page >= pageCount}
-                onClick={() => setFilters({ page: list.data.page + 1 })}
-              >
-                Suivante
-              </Button>
-            </div>
-          </div>
+        {list.data && (
+          <Pagination
+            currentPage={list.data.page}
+            totalPages={pageCount}
+            onPageChange={(page) => setFilters({ page })}
+          />
         )}
       </Panel>
     </div>

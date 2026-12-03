@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { useId } from "react";
 
+import { move } from "./input-utils";
 import {
   ImagesInput,
   MediaInput,
-  move,
   ReorderButtons,
   RichBlocksInput,
   StringsInput,
