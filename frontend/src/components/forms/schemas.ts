@@ -26,10 +26,17 @@ export const consentField = z
   .boolean()
   .refine((value) => value, "Votre accord est nécessaire pour envoyer ce formulaire.");
 
+/** Formulaire de contact du site : prénom et nom séparés (réunis en `fullName` pour l'API), indicatif pays. */
 export const contactSchema = z.object({
-  fullName: required("Le nom", 120),
+  firstName: required("Le prénom", 60),
+  lastName: required("Le nom", 60),
   email: emailField,
-  phone: z.string().trim().max(30),
+  dialCode: z.string(),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^[\d\s.-]*$/, "Le numéro ne peut contenir que des chiffres et des espaces."),
   subject: required("Le sujet", 120),
   message: required("Le message", 5000),
   consent: consentField,

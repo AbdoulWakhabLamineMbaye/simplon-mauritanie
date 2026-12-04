@@ -1,8 +1,6 @@
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useState } from "react";
 
 import { AlbumCard, PressCard } from "@/components/cards";
-import { ContactForm } from "@/components/forms/ContactForm";
 import { PageHero, type HeroContent } from "@/components/layout/PageHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { EmptyState } from "@/components/shared/blocks";
@@ -12,7 +10,7 @@ import { Lightbox } from "@/components/shared/PhotoGallery";
 import { Paragraphs } from "@/components/shared/Prose";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import type { Album, Faq, FaqScope, PressArticle, PublicPage } from "@/lib/api/types";
-import { filled, sectionOf, type Heading } from "@/lib/content";
+import { filled, sectionOf } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 /** Médiathèque : albums photo (filtrables par rubrique, visionneuse) et revue de presse. */
@@ -137,111 +135,6 @@ export function FaqPage({ page, faqs }: { page: PublicPage | null; faqs: Faq[] }
             title="Aucune question publiée pour le moment"
             text="Une question ? Écrivez-nous depuis la page Contact."
           />
-        )}
-      </Container>
-    </SiteLayout>
-  );
-}
-
-interface Centre {
-  name: string;
-  address: string;
-  city: string;
-  phone?: string;
-  email?: string;
-  openingHours?: string;
-  mapUrl?: string;
-}
-
-/** Contact : formulaire (sujets du back-office) et adresses des centres. */
-export function ContactPage({ page }: { page: PublicPage | null }) {
-  const form = sectionOf<Heading & { subjects?: { label: string }[]; successMessage?: string }>(
-    page,
-    "form",
-  );
-  const centres = sectionOf<Heading & { items?: Centre[] }>(page, "centres");
-  return (
-    <SiteLayout contactCta={false}>
-      <PageHero hero={sectionOf<HeroContent>(page, "hero")} fallbackTitle="Contact" />
-      <Container className="grid gap-12 py-16 lg:grid-cols-[1.2fr_0.8fr]">
-        <div>
-          <SectionHeading heading={form ?? { title: "Écrivez-nous" }} />
-          <div className="mt-8 rounded-3xl border border-border bg-card p-6 sm:p-8">
-            <ContactForm
-              subjects={(form?.subjects ?? []).map((subject) => subject.label)}
-              successMessage={form?.successMessage || "Votre message est bien envoyé."}
-            />
-          </div>
-        </div>
-        {centres && (
-          <aside>
-            <SectionHeading heading={centres} />
-            <ul className="mt-8 space-y-5">
-              {(centres.items ?? []).map((centre) => (
-                <li
-                  key={centre.name + centre.city}
-                  className="rounded-3xl border border-border bg-card p-6"
-                >
-                  <h3 className="text-lg font-bold text-primary dark:text-foreground">
-                    {centre.name}
-                  </h3>
-                  <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                    <li className="flex gap-2">
-                      <MapPin
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-brand-accent"
-                      />
-                      {centre.address}, {centre.city}
-                    </li>
-                    {filled(centre.phone) && (
-                      <li className="flex gap-2">
-                        <Phone
-                          aria-hidden="true"
-                          className="mt-0.5 size-4 shrink-0 text-brand-accent"
-                        />
-                        <a
-                          href={`tel:${centre.phone.replace(/\s/g, "")}`}
-                          className="hover:underline"
-                        >
-                          {centre.phone}
-                        </a>
-                      </li>
-                    )}
-                    {filled(centre.email) && (
-                      <li className="flex gap-2">
-                        <Mail
-                          aria-hidden="true"
-                          className="mt-0.5 size-4 shrink-0 text-brand-accent"
-                        />
-                        <a href={`mailto:${centre.email}`} className="hover:underline">
-                          {centre.email}
-                        </a>
-                      </li>
-                    )}
-                    {filled(centre.openingHours) && (
-                      <li className="flex gap-2">
-                        <Clock
-                          aria-hidden="true"
-                          className="mt-0.5 size-4 shrink-0 text-brand-accent"
-                        />
-                        {centre.openingHours}
-                      </li>
-                    )}
-                  </ul>
-                  {filled(centre.mapUrl) && (
-                    <a
-                      href={centre.mapUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex text-sm font-bold text-primary underline-offset-4 hover:underline dark:text-brand-green"
-                    >
-                      Voir sur la carte
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </aside>
         )}
       </Container>
     </SiteLayout>

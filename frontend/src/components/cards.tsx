@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  ArrowUpRight,
   Briefcase,
   CalendarDays,
   Clock,
   ExternalLink,
   MapPin,
   Quote,
-  Users,
 } from "lucide-react";
 
 import { Icon } from "@/components/shared/Icon";
@@ -15,7 +15,6 @@ import { MediaImage } from "@/components/shared/MediaImage";
 import type {
   Album,
   Article,
-  Intake,
   JobOffer,
   Partner,
   PressArticle,
@@ -89,79 +88,54 @@ export function TrainingCard({
   );
 }
 
-const PHASE_LABELS = {
-  open: "Candidatures ouvertes",
-  upcoming: "Bientôt",
-  closed: "Clôturée",
-} as const;
-
-export function IntakeCard({
-  intake,
-  onApply,
-}: {
-  intake: Intake;
-  onApply?: (intake: Intake) => void;
-}) {
-  const open = intake.phase === "open";
+/**
+ * Carte « vitrine » d'une formation (carrousel de l'accueil) : grande photo, panneau blanc incrusté en bas
+ * avec le titre et le résumé, pastille rouge ↗ à cheval sur son coin. Toute la carte est cliquable.
+ */
+export function TrainingSpotlightCard({ training }: { training: Training }) {
   return (
-    <article className={cn(cardClass, "relative")}>
-      <MediaImage src={intake.imageUrl} alt="" className="aspect-[16/9] w-full" />
-      <div className="flex flex-1 flex-col p-6">
-        <span
-          className={cn(
-            "w-fit rounded-full px-3 py-1 text-xs font-bold",
-            open
-              ? "bg-success/15 text-success"
-              : "bg-brand-green-soft text-primary dark:bg-primary/40 dark:text-brand-green",
-          )}
-        >
-          {PHASE_LABELS[intake.phase]}
+    <article className="group relative h-[22rem] overflow-hidden rounded-3xl bg-primary shadow-[0_24px_50px_-28px_rgba(0,0,0,0.5)] sm:h-[24rem]">
+      <MediaImage
+        src={training.imageUrl}
+        alt=""
+        className="absolute inset-0 size-full transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+      {filled(training.tag) && (
+        <span className="absolute left-4 top-4 rounded-full bg-brand-accent px-3 py-1 text-xs font-bold text-white">
+          {training.tag}
         </span>
-        <h3 className="mt-3 text-xl font-bold text-primary dark:text-foreground">{intake.title}</h3>
-        {filled(intake.description) && (
-          <p className="mt-3 leading-7 text-muted-foreground">{intake.description}</p>
-        )}
-        <div className="mt-4 flex flex-col gap-2">
-          <Meta icon={CalendarDays}>
-            {intake.startsAt ? `Début le ${formatDate(intake.startsAt)}` : ""}
-          </Meta>
-          <Meta icon={Clock}>{intake.duration}</Meta>
-          <Meta icon={MapPin}>{intake.campus}</Meta>
-          <Meta icon={Users}>{intake.seats ? `${intake.seats} places` : ""}</Meta>
-          {intake.applicationClosesAt && open && (
-            <Meta
-              icon={CalendarDays}
-            >{`Candidatures jusqu'au ${formatDate(intake.applicationClosesAt)}`}</Meta>
-          )}
-          {intake.applicationOpensAt && !open && (
-            <Meta
-              icon={CalendarDays}
-            >{`Ouverture des candidatures le ${formatDate(intake.applicationOpensAt)}`}</Meta>
-          )}
-        </div>
-        {open && (
-          <div className="mt-auto pt-6">
-            {filled(intake.applyUrl) ? (
-              <a
-                href={intake.applyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-accent px-5 font-bold text-white hover:bg-brand-accent/90"
-              >
-                Je candidate <ExternalLink aria-hidden="true" className="size-4" />
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onApply?.(intake)}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-accent px-5 font-bold text-white hover:bg-brand-accent/90"
-              >
-                Je candidate <ArrowRight aria-hidden="true" className="size-4" />
-              </button>
-            )}
-          </div>
+      )}
+      <div className="absolute inset-x-4 bottom-4 min-h-[9.5rem] rounded-2xl bg-card p-5 shadow-lg transition-transform duration-300 group-hover:-translate-y-1 sm:inset-x-5 sm:bottom-5 sm:min-h-[10.75rem] sm:p-6">
+        <span
+          aria-hidden="true"
+          className="absolute -right-2 -top-6 flex size-12 items-center justify-center rounded-full bg-brand-accent text-white shadow-[0_10px_24px_-8px_rgba(228,0,70,0.7)] transition-transform duration-300 group-hover:rotate-45 sm:-right-3"
+        >
+          <ArrowUpRight className="size-5" strokeWidth={2.5} />
+        </span>
+        <h3 className="pr-8 font-heading text-lg font-bold text-primary dark:text-foreground sm:text-xl">
+          <Link
+            to="/formations/$slug"
+            params={{ slug: training.slug }}
+            title={training.title}
+            className="line-clamp-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
+          >
+            {training.title}
+          </Link>
+        </h3>
+        {filled(training.summary) && (
+          <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
+            {training.summary}
+          </p>
         )}
       </div>
+      {/* Toute la carte mène à la formation ; le titre reste le lien annoncé et atteint au clavier. */}
+      <Link
+        to="/formations/$slug"
+        params={{ slug: training.slug }}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="absolute inset-0 z-[1]"
+      />
     </article>
   );
 }
