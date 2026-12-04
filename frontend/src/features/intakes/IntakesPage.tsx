@@ -1,6 +1,5 @@
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SlantedHero } from "@/components/layout/SlantedHero";
-import { IntakesSection } from "./IntakesSection";
 import { EmptyState } from "@/components/shared/blocks";
 import { FaqList } from "@/components/shared/FaqList";
 import { Section } from "@/components/shared/layout";
@@ -8,6 +7,8 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import type { Faq, Intake, PublicPage, Training } from "@/lib/api/types";
 import { filled, sectionOf, type Heading } from "@/lib/content";
 import { splitIntakes } from "@/lib/intakes";
+
+import { IntakesSection } from "./IntakesSection";
 
 export interface IntakesData {
   page: PublicPage | null;

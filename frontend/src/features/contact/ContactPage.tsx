@@ -1,6 +1,5 @@
 import { Clock } from "lucide-react";
 
-import { ContactInfoCards, ContactMap } from "./components";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { SimplonLogo } from "@/components/layout/SimplonLogo";
 import { SiteLayout } from "@/components/layout/SiteLayout";
@@ -10,6 +9,8 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import type { PublicPage } from "@/lib/api/types";
 import { filled, sectionOf, type Heading } from "@/lib/content";
 import { useSiteSettings } from "@/lib/site-settings";
+
+import { ContactInfoCards, ContactMap } from "./components";
 
 interface Centre {
   name: string;

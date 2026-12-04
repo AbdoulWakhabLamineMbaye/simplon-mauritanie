@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 
-import { ApplyAside, type ApplyAsideContent } from "./ApplyAside";
 import { TrainingApplicationForm } from "@/components/forms/TrainingApplicationForm";
 import { FocusLayout } from "@/components/layout/FocusLayout";
 import type { Intake, PublicPage, Training } from "@/lib/api/types";
 import { applicationTargets, preselectedTarget } from "@/lib/applications";
 import { filled, sectionOf, type Heading } from "@/lib/content";
+
+import { ApplyAside, type ApplyAsideContent } from "./ApplyAside";
 
 /** Repli des introductions d'étapes si le back-office ne les renseigne pas. */
 const FALLBACK_STEP_INTROS = [

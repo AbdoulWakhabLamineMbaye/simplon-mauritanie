@@ -1,14 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CircleCheck, Clock, MapPin } from "lucide-react";
 
-import {
-  ApplicationSteps,
-  MoreTrainings,
-  TrainingDetailHero,
-  TrainingSidebar,
-  TrainingsCatalog,
-  TrainingsStats,
-} from "./components";
 import { IntakeSessionCard } from "@/components/cards";
 import { MissingContent } from "@/components/layout/DetailHero";
 import { PageHero, type HeroContent } from "@/components/layout/PageHero";
@@ -22,6 +14,15 @@ import type { Faq, Intake, PublicPage, Training, TrainingCategory } from "@/lib/
 import { categorySlug } from "@/lib/categories";
 import { filled, sectionOf } from "@/lib/content";
 import { TRAINING_FORMAT_LABELS } from "@/lib/format";
+
+import {
+  ApplicationSteps,
+  MoreTrainings,
+  TrainingDetailHero,
+  TrainingSidebar,
+  TrainingsCatalog,
+  TrainingsStats,
+} from "./components";
 
 export interface TrainingsData {
   page: PublicPage | null;
