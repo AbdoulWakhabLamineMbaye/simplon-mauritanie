@@ -1,14 +1,14 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { HomeBanner } from "@/features/home/HomeBanner";
+import { PromotionPopup } from "@/features/home/promotions";
 import {
-  HomeBanner,
   HomeHero,
   ImpactSection,
   PartnerCtaSection,
-  PromotionPopup,
   TrainingsSection,
-} from "@/components/home";
+} from "@/features/home/sections";
 import type { Promotion, PublicPage } from "@/lib/api/types";
 
 import { makeTraining, renderWithRouter } from "./render";

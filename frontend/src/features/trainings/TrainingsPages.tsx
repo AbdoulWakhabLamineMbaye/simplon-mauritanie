@@ -8,11 +8,11 @@ import {
   TrainingSidebar,
   TrainingsCatalog,
   TrainingsStats,
-} from "@/components/formations";
+} from "./components";
+import { IntakeSessionCard } from "@/components/cards";
 import { MissingContent } from "@/components/layout/DetailHero";
 import { PageHero, type HeroContent } from "@/components/layout/PageHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { IntakeSessionCard } from "@/components/rentrees";
 import { FaqList } from "@/components/shared/FaqList";
 import { Container, Section } from "@/components/shared/layout";
 import { BulletList, RichText } from "@/components/shared/Prose";

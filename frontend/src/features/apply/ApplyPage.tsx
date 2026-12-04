@@ -1,11 +1,18 @@
 import { Link } from "@tanstack/react-router";
 
-import { ApplyAside } from "@/components/candidater/ApplyAside";
+import { ApplyAside, type ApplyAsideContent } from "./ApplyAside";
 import { TrainingApplicationForm } from "@/components/forms/TrainingApplicationForm";
 import { FocusLayout } from "@/components/layout/FocusLayout";
 import type { Intake, PublicPage, Training } from "@/lib/api/types";
 import { applicationTargets, preselectedTarget } from "@/lib/applications";
 import { filled, sectionOf, type Heading } from "@/lib/content";
+
+/** Repli des introductions d'étapes si le back-office ne les renseigne pas. */
+const FALLBACK_STEP_INTROS = [
+  "La formation visée et vos coordonnées, pour que nous puissions vous recontacter.",
+  "Votre situation actuelle, votre parcours et votre disponibilité.",
+  "Ce qui vous motive et votre projet après la formation.",
+];
 
 export interface ApplyData {
   /** Page « Rentrées » : son bloc « Formulaire de candidature » fournit titre, texte et message de succès. */
@@ -15,7 +22,7 @@ export interface ApplyData {
 }
 
 /**
- * Page Candidater (bouton « Candidater » de l'en-tête, « Je candidate » des fiches formation) : formulaire de
+ * Page Candidater (« S'inscrire maintenant » des rentrées, ou bouton de l'en-tête s'il y mène) : formulaire de
  * candidature en pleine page. `?rentree=<id>` ou `?formation=<slug>` présélectionne le choix.
  */
 export function ApplyPage({
@@ -27,7 +34,17 @@ export function ApplyPage({
   rentree?: string | undefined;
   formation?: string | undefined;
 }) {
-  const form = sectionOf<Heading & { successMessage?: string }>(data.page, "form");
+  const form = sectionOf<
+    Heading & {
+      successMessage?: string;
+      stepIntro1?: string;
+      stepIntro2?: string;
+      stepIntro3?: string;
+    }
+  >(data.page, "form");
+  const stepIntros = [form?.stepIntro1, form?.stepIntro2, form?.stepIntro3].map((intro, index) =>
+    filled(intro) ? intro : FALLBACK_STEP_INTROS[index]!,
+  );
   const targets = applicationTargets(data.intakes, data.trainings);
   const defaultTarget = preselectedTarget(targets, data.intakes, data.trainings, {
     rentree,
@@ -35,7 +52,7 @@ export function ApplyPage({
   });
 
   return (
-    <FocusLayout aside={<ApplyAside />}>
+    <FocusLayout aside={<ApplyAside content={sectionOf<ApplyAsideContent>(data.page, "apply")} />}>
       <div className="mx-auto max-w-3xl">
         <h2 className="text-3xl font-extrabold tracking-tight text-primary dark:text-foreground sm:text-4xl">
           {filled(form?.title) ? form.title : "Je candidate"}
@@ -52,7 +69,7 @@ export function ApplyPage({
               targets={targets}
               defaultTarget={defaultTarget}
               successMessage={form?.successMessage || "Votre candidature est bien enregistrée."}
-              showStepIntro
+              stepIntros={stepIntros}
             />
           ) : (
             <div className="rounded-2xl bg-ice p-8 text-center ring-1 ring-border/70 dark:bg-muted">

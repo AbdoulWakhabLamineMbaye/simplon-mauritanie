@@ -36,7 +36,10 @@ export const contactSchema = z.object({
     .string()
     .trim()
     .max(20)
-    .regex(/^[\d\s.-]*$/, "Le numéro ne peut contenir que des chiffres et des espaces."),
+    .regex(
+      /^[\d\s.-]*$/,
+      "Le numéro ne peut contenir que des chiffres, des espaces, des points ou des tirets.",
+    ),
   subject: required("Le sujet", 120),
   message: required("Le message", 5000),
   consent: consentField,

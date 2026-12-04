@@ -31,13 +31,6 @@ export type { ApplicationTarget } from "@/lib/applications";
 
 const STEPS = ["Informations personnelles", "Profil et parcours", "Motivation et projet"] as const;
 
-/** Phrase d'introduction de chaque étape (encadré affiché avec `showStepIntro`). */
-const STEP_INTROS = [
-  "La formation visée et vos coordonnées, pour que nous puissions vous recontacter.",
-  "Votre situation actuelle, votre parcours et votre disponibilité.",
-  "Ce qui vous motive et votre projet après la formation.",
-] as const;
-
 const STEP_FIELDS: FieldPath<TrainingApplicationValues>[][] = [
   ["target", "civility", "firstName", "lastName", "birthDate", "email", "phone", "city", "country"],
   [
@@ -60,13 +53,16 @@ export function TrainingApplicationForm({
   targets,
   defaultTarget = "",
   successMessage,
-  showStepIntro = false,
+  stepIntros,
 }: {
   targets: ApplicationTarget[];
   defaultTarget?: string;
   successMessage: string;
-  /** Encadré « titre + phrase » au-dessus des champs de chaque étape (page Candidater). */
-  showStepIntro?: boolean;
+  /**
+   * Phrase d'introduction de chaque étape (back-office : Rentrées › Formulaire de candidature). Fournie,
+   * elle affiche un encadré « titre + phrase » au-dessus des champs (page Candidater).
+   */
+  stepIntros?: readonly string[] | undefined;
 }) {
   const [step, setStep] = useState(0);
   const { state, submit, reset } = useFormSubmission("candidature-formation");
@@ -128,7 +124,7 @@ export function TrainingApplicationForm({
     <form noValidate onSubmit={(event) => void onSubmit(event)} className="relative">
       <HoneypotField {...form.register("website")} />
       <Stepper steps={STEPS} current={step} />
-      {showStepIntro && (
+      {stepIntros && (
         <div className="mb-8 rounded-2xl bg-ice px-6 py-5 text-center ring-1 ring-border/70 dark:bg-muted">
           <p className="font-heading text-lg font-bold text-primary dark:text-foreground sm:text-xl">
             {STEPS[step]}
@@ -137,7 +133,9 @@ export function TrainingApplicationForm({
             aria-hidden="true"
             className="mx-auto mt-2 block h-0.5 w-12 rounded-full bg-brand-accent"
           />
-          <p className="mt-3 text-sm text-muted-foreground">{STEP_INTROS[step]}</p>
+          {stepIntros[step] && (
+            <p className="mt-3 text-sm text-muted-foreground">{stepIntros[step]}</p>
+          )}
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ApplyAside } from "@/components/candidater/ApplyAside";
+import { ApplyAside } from "@/features/apply/ApplyAside";
 import { DEFAULT_SETTINGS } from "@/lib/site-settings";
 import { ApplyPage } from "@/features/apply/ApplyPage";
 
@@ -60,5 +60,42 @@ describe("ApplyPage", () => {
       "href",
       "/rentrees",
     );
+  });
+});
+
+describe("Textes de la page Candidater (back-office)", () => {
+  it("le panneau affiche l'accroche et les étapes de la section « apply »", async () => {
+    await renderWithRouter(
+      <ApplyAside
+        content={{
+          eyebrow: "Inscriptions",
+          title: "Rejoignez la promotion 2027",
+          description: "",
+          steps: [{ title: "Choisir" }, { title: "Postuler", text: "En 5 minutes." }],
+        }}
+      />,
+    );
+    expect(screen.getByText("Inscriptions")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Rejoignez la promotion 2027",
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByText("En 5 minutes.")).toBeInTheDocument();
+  });
+
+  it("le formulaire affiche l'introduction d'étape saisie dans le back-office", async () => {
+    await renderWithRouter(
+      <ApplyPage
+        data={{
+          page: {
+            page: "intakes",
+            sections: { form: { title: "Je candidate", stepIntro1: "Commençons par vous." } },
+          },
+          intakes: [makeIntake()],
+          trainings: [],
+        }}
+      />,
+    );
+    expect(screen.getByText("Commençons par vous.")).toBeInTheDocument();
   });
 });

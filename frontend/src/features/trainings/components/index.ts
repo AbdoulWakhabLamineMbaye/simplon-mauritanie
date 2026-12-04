@@ -1,4 +1,4 @@
-// Composants des pages Formations (catalogue puis fiche détaillée), voir features/trainings/TrainingsPages.tsx.
+// Composants des pages Formations (catalogue puis fiche détaillée), voir ../TrainingsPages.tsx.
 export { TrainingsStats } from "./TrainingsStats";
 export { ApplicationSteps } from "./ApplicationSteps";
 export { TrainingsCatalog } from "./TrainingsCatalog";

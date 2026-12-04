@@ -1,6 +1,4 @@
-// Composants de la page d'accueil : ses sections, dans l'ordre où elles s'affichent (voir features/home/HomePage.tsx),
-// puis le pop-up.
-export { HomeBanner } from "./HomeBanner";
+// Sections de la page d'accueil, dans l'ordre où elles s'affichent (voir ../HomePage.tsx).
 export { HomeHero } from "./HomeHero";
 export { TrainingsSection } from "./TrainingsSection";
 export { AboutSection } from "./AboutSection";
@@ -12,4 +10,3 @@ export { NewsSection } from "./NewsSection";
 export { MediaSection } from "./MediaSection";
 export { PartnersSection } from "./PartnersSection";
 export { PartnerCtaSection } from "./PartnerCtaSection";
-export { PromotionPopup } from "./promotions";

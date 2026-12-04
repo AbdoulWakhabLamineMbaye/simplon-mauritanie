@@ -9,7 +9,7 @@ import {
   TrainingsCatalog,
   TrainingsStats,
   TrainingTile,
-} from "@/components/formations";
+} from "@/features/trainings/components";
 import type { PublicPage } from "@/lib/api/types";
 
 import { makeCategory, makeTraining, renderWithRouter } from "./render";

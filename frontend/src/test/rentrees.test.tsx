@@ -1,7 +1,9 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { IntakeSessionCard, IntakesSection } from "@/components/rentrees";
+import { IntakeSessionCard } from "@/components/cards";
+import { IntakesSection } from "@/features/intakes/IntakesSection";
+import { IntakesPage } from "@/features/intakes/IntakesPage";
 
 import { makeIntake, makeTraining, renderWithRouter } from "./render";
 
@@ -100,5 +102,35 @@ describe("IntakesSection", () => {
       <IntakesSection id="en-cours" heading={heading} intakes={[]} trainings={[]} />,
     );
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  });
+});
+
+describe("IntakesPage", () => {
+  it("prend les en-têtes des deux blocs dans le back-office", async () => {
+    await renderWithRouter(
+      <IntakesPage
+        data={{
+          page: {
+            page: "intakes",
+            sections: {
+              open: { title: "Formations à venir" },
+              ongoing: { eyebrow: "Nos sessions", title: "Promotions en cours" },
+            },
+          },
+          intakes: [
+            makeIntake(),
+            makeIntake({ id: "i-2", title: "Data", startsAt: "2026-10-06T08:00:00.000Z" }),
+          ],
+          trainings: [],
+          faqs: [],
+        }}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Formations à venir" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Promotions en cours" }),
+    ).toBeInTheDocument();
   });
 });

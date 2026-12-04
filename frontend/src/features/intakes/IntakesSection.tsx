@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 
+import { IntakeSessionCard } from "@/components/cards";
 import { Section } from "@/components/shared/layout";
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import type { Intake, Training } from "@/lib/api/types";
 import type { Heading } from "@/lib/content";
-
-import { IntakeSessionCard } from "./IntakeSessionCard";
 
 /**
  * Bloc de la page Rentrées : en-tête centré (back-office) puis grille de cartes. Sans rentrée, `empty`

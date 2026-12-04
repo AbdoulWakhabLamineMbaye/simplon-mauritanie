@@ -1,6 +1,6 @@
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SlantedHero } from "@/components/layout/SlantedHero";
-import { IntakesSection } from "@/components/rentrees";
+import { IntakesSection } from "./IntakesSection";
 import { EmptyState } from "@/components/shared/blocks";
 import { FaqList } from "@/components/shared/FaqList";
 import { Section } from "@/components/shared/layout";
@@ -35,7 +35,7 @@ export function IntakesPage({ data }: { data: IntakesData }) {
         badge={hero?.eyebrow}
       />
 
-      {/* Back-office : bloc « Candidatures ouvertes » = titre des formations à venir. */}
+      {/* Back-office : Rentrées › Formations à venir. */}
       <IntakesSection
         id="a-venir"
         heading={sectionOf<Heading>(page, "open") ?? { title: "Formations à venir" }}
@@ -49,14 +49,10 @@ export function IntakesPage({ data }: { data: IntakesData }) {
         }
       />
 
-      {/* Le back-office n'a pas de bloc « Sessions en cours » : en-tête fixe, comme sur la maquette. */}
+      {/* Back-office : Rentrées › Sessions en cours. */}
       <IntakesSection
         id="en-cours"
-        heading={{
-          eyebrow: "Nos sessions",
-          title: "Sessions en cours",
-          description: "Découvrez nos formations actuelles.",
-        }}
+        heading={sectionOf<Heading>(page, "ongoing") ?? { title: "Sessions en cours" }}
         intakes={ongoing}
         trainings={data.trainings}
       />

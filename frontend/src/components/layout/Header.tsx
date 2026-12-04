@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Megaphone, Menu } from "lucide-react";
+import { ArrowUpRight, Megaphone, Menu } from "lucide-react";
 
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { LanguageSwitcher, ThemeToggle } from "@/components/layout/Preferences";
@@ -40,6 +40,8 @@ function AnnouncementBar() {
 }
 
 export function Header() {
+  const { header } = useSiteSettings();
+
   return (
     <>
       <AnnouncementBar />
@@ -67,18 +69,20 @@ export function Header() {
           <div className="flex items-center gap-1">
             <LanguageSwitcher className="hidden md:inline-flex" />
             <ThemeToggle />
-            {/* Bouton d'appel de l'en-tête : la page Contact (comme sur le site du Sénégal). */}
-            <Link
-              to="/contact"
-              className="group/cta ml-2 hidden h-12 items-center gap-2 rounded-xl bg-brand-accent px-6 text-base font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-brand-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 data-[status=active]:bg-brand-accent-strong lg:inline-flex"
-            >
-              Contact
-              <ArrowRight
-                aria-hidden="true"
-                className="size-5 transition-transform group-hover/cta:translate-x-0.5"
-                strokeWidth={2.5}
-              />
-            </Link>
+            {/* Bouton d'appel : libellé et lien réglés dans le back-office (Paramètres › En-tête). */}
+            {filled(header.ctaLabel) && filled(header.ctaUrl) && (
+              <SmartLink
+                href={header.ctaUrl}
+                className="group/cta ml-2 hidden h-12 items-center gap-2 rounded-xl bg-brand-accent px-6 text-base font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-brand-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 lg:inline-flex"
+              >
+                {header.ctaLabel}
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-5 transition-transform group-hover/cta:-translate-y-0.5"
+                  strokeWidth={2.5}
+                />
+              </SmartLink>
+            )}
 
             <Sheet>
               <SheetTrigger asChild>

@@ -1,9 +1,11 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ContactInfoCards, ContactMap } from "@/components/contact";
+import { ContactInfoCards, ContactMap } from "@/features/contact/components";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { submitForm } from "@/lib/api/public";
+import { ContactPage } from "@/features/contact/ContactPage";
+import { DEFAULT_SETTINGS } from "@/lib/site-settings";
 
 import { renderWithRouter } from "./render";
 
@@ -103,5 +105,63 @@ describe("ContactForm", () => {
       }),
     ]);
     expect(await screen.findByText("Merci !")).toBeInTheDocument();
+  });
+});
+
+describe("ContactPage", () => {
+  it("n'affiche qu'une fois un numéro saisi dans les réglages et pour le centre", async () => {
+    await renderWithRouter(
+      <ContactPage
+        page={{
+          page: "contact",
+          sections: {
+            centres: {
+              items: [
+                { name: "Centre", address: "Rue 1", city: "Nouakchott", phone: "+222 36 12 34 56" },
+              ],
+            },
+          },
+        }}
+      />,
+      { settings: { footer: { ...DEFAULT_SETTINGS.footer, phone: "+222 36 12 34 56" } } },
+    );
+    // Le pied de page affiche aussi le numéro : on ne compte que les cartes de la page.
+    expect(
+      within(screen.getByRole("main")).getAllByRole("link", { name: "+222 36 12 34 56" }),
+    ).toHaveLength(1);
+  });
+});
+
+describe("ContactForm › téléphone", () => {
+  it("indique les caractères acceptés pour le numéro", async () => {
+    await renderWithRouter(<ContactForm subjects={["Partenariat"]} successMessage="Merci" />);
+    fireEvent.change(screen.getByLabelText(/^Téléphone/), { target: { value: "36 12 ab" } });
+    fireEvent.click(screen.getByRole("button", { name: /Envoyer/ }));
+    expect(
+      await screen.findByText(
+        "Le numéro ne peut contenir que des chiffres, des espaces, des points ou des tirets.",
+      ),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("ContactPage › textes du back-office", () => {
+  it("affiche le titre du formulaire et la phrase du visuel saisis dans le back-office", async () => {
+    await renderWithRouter(
+      <ContactPage
+        page={{
+          page: "contact",
+          sections: {
+            form: {
+              title: "Écrivez-nous",
+              formTitle: "Parlons de votre projet",
+              visualText: "À votre écoute.",
+            },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Parlons de votre projet" })).toBeInTheDocument();
+    expect(screen.getByText("À votre écoute.")).toBeInTheDocument();
   });
 });

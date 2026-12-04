@@ -11,9 +11,10 @@ import type {
   Training,
 } from "@/lib/api/types";
 
+import { HomeBanner } from "./HomeBanner";
+import { PromotionPopup } from "./promotions";
 import {
   AboutSection,
-  HomeBanner,
   HomeHero,
   ImpactSection,
   MediaSection,
@@ -21,11 +22,10 @@ import {
   PartnerCtaSection,
   PartnersSection,
   ProjectsSection,
-  PromotionPopup,
   RecruitmentSection,
   TestimonialsSection,
   TrainingsSection,
-} from "@/components/home";
+} from "./sections";
 
 export interface HomeData {
   page: PublicPage | null;
@@ -40,7 +40,7 @@ export interface HomeData {
 }
 
 /**
- * Page d'accueil : assemble les sections (une par fichier dans src/components/home). Chaque section lit son contenu
+ * Page d'accueil : assemble les sections (une par fichier dans ./sections). Chaque section lit son contenu
  * dans le back-office (Pages › Accueil) et ne s'affiche que si elle a de quoi s'afficher.
  */
 export function HomePage({ data }: { data: HomeData }) {

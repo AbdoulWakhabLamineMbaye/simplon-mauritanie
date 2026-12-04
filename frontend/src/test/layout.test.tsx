@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Stepper } from "@/components/forms/Stepper";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { FocusLayout } from "@/components/layout/FocusLayout";
+import { Header } from "@/components/layout/Header";
 import { PageHero } from "@/components/layout/PageHero";
 import { SlantedHero } from "@/components/layout/SlantedHero";
 import { CarouselNav } from "@/components/shared/CarouselNav";
@@ -126,5 +127,23 @@ describe("CarouselNav", () => {
   it("ne s'affiche pas tant que le carrousel n'est pas prêt", async () => {
     await renderWithRouter(<CarouselNav api={undefined} label="formations" />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+describe("Header", () => {
+  it("affiche le bouton d'appel réglé dans le back-office (Paramètres › En-tête)", async () => {
+    await renderWithRouter(<Header />, {
+      settings: {
+        header: { ...DEFAULT_SETTINGS.header, ctaLabel: "Candidater", ctaUrl: "/candidater" },
+      },
+    });
+    expect(screen.getByRole("link", { name: /Candidater/ })).toHaveAttribute("href", "/candidater");
+  });
+
+  it("n'affiche pas de bouton sans libellé ou sans lien", async () => {
+    await renderWithRouter(<Header />, {
+      settings: { header: { ...DEFAULT_SETTINGS.header, ctaLabel: "", ctaUrl: "" } },
+    });
+    expect(screen.queryByRole("link", { name: /Candidater/ })).not.toBeInTheDocument();
   });
 });

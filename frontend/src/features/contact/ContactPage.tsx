@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 
-import { ContactInfoCards, ContactMap } from "@/components/contact";
+import { ContactInfoCards, ContactMap } from "./components";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { SimplonLogo } from "@/components/layout/SimplonLogo";
 import { SiteLayout } from "@/components/layout/SiteLayout";
@@ -29,10 +29,14 @@ interface Centre {
 export function ContactPage({ page }: { page: PublicPage | null }) {
   const { footer, identity } = useSiteSettings();
   const hero = sectionOf<Heading & { imageUrl?: string }>(page, "hero");
-  const form = sectionOf<Heading & { subjects?: { label: string }[]; successMessage?: string }>(
-    page,
-    "form",
-  );
+  const form = sectionOf<
+    Heading & {
+      formTitle?: string;
+      visualText?: string;
+      subjects?: { label: string }[];
+      successMessage?: string;
+    }
+  >(page, "form");
   const centre = sectionOf<Heading & { items?: Centre[] }>(page, "centres")?.items?.[0];
 
   const address = filled(footer.address)
@@ -57,7 +61,7 @@ export function ContactPage({ page }: { page: PublicPage | null }) {
         <ContactInfoCards
           details={{
             address: address || "",
-            phones: [footer.phone, footer.phoneSecondary, centre?.phone ?? ""],
+            phones: [...new Set([footer.phone, footer.phoneSecondary, centre?.phone ?? ""])],
             email: filled(footer.email) ? footer.email : (centre?.email ?? ""),
           }}
         />
@@ -83,7 +87,9 @@ export function ContactPage({ page }: { page: PublicPage | null }) {
               <SimplonLogo variant="white" title={identity.siteName} className="h-12 w-fit" />
               <div>
                 <p className="font-heading text-2xl font-extrabold leading-tight sm:text-3xl">
-                  Une équipe à votre écoute, pour vos projets numériques.
+                  {filled(form?.visualText)
+                    ? form.visualText
+                    : "Une équipe à votre écoute, pour vos projets numériques."}
                 </p>
                 {filled(openingHours) && (
                   <p className="mt-5 flex items-center gap-2 text-sm text-white/80">
@@ -97,7 +103,7 @@ export function ContactPage({ page }: { page: PublicPage | null }) {
 
           <div className="rounded-3xl bg-ice p-6 ring-1 ring-border/70 dark:bg-card sm:p-8">
             <h3 className="mb-6 font-heading text-xl font-bold text-primary dark:text-foreground sm:text-2xl">
-              Contactez-nous selon votre besoin
+              {filled(form?.formTitle) ? form.formTitle : "Contactez-nous selon votre besoin"}
             </h3>
             <ContactForm
               subjects={(form?.subjects ?? []).map((subject) => subject.label)}

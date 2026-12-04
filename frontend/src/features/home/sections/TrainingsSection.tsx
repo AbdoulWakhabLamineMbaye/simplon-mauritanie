@@ -59,7 +59,8 @@ export function TrainingsSection({
         </CarouselContent>
       </Carousel>
 
-      {/* Sur mobile, les flèches passent sous le carrousel (l'en-tête n'a pas la place). */}
+      {/* Pas de bouton « Toutes les formations » (maquette) : le menu « Formations » y mène. Sur mobile, les
+          flèches passent sous le carrousel. */}
       <CarouselNav api={api} label="formations" className="mt-8 sm:hidden" />
     </Section>
   );
