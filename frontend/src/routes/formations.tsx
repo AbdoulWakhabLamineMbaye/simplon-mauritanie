@@ -6,8 +6,15 @@ import { settle, settleOrNull } from "@/lib/content";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/formations")({
-  validateSearch: (search: Record<string, unknown>): { categorie?: string } =>
-    typeof search["categorie"] === "string" ? { categorie: search["categorie"] } : {},
+  // `categorie` : slug de la catégorie filtrée ; `recherche` : mots cherchés (colonne « Rechercher » des fiches).
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { categorie?: string; recherche?: string } => ({
+    ...(typeof search["categorie"] === "string" ? { categorie: search["categorie"] } : {}),
+    ...(typeof search["recherche"] === "string" && search["recherche"].trim()
+      ? { recherche: search["recherche"].trim().slice(0, 100) }
+      : {}),
+  }),
   loader: async () => {
     const [page, trainings, categories, faqs] = await Promise.all([
       settleOrNull(publicApi.page("trainings")),
@@ -24,7 +31,7 @@ export const Route = createFileRoute("/formations")({
       path: "/formations",
     }),
   component: function TrainingsRoute() {
-    const { categorie } = Route.useSearch();
-    return <TrainingsPage data={Route.useLoaderData()} category={categorie} />;
+    const { categorie, recherche } = Route.useSearch();
+    return <TrainingsPage data={Route.useLoaderData()} category={categorie} query={recherche} />;
   },
 });

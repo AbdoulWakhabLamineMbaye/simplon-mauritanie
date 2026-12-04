@@ -7,11 +7,14 @@ import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/formations_/$slug")({
   loader: async ({ params }) => {
-    const [training, intakes] = await Promise.all([
+    // Formations et catégories : colonne « Catégories » et bloc « Voir plus de formations ».
+    const [training, intakes, trainings, categories] = await Promise.all([
       settleOrNull(publicApi.training(params.slug)),
       settle(publicApi.intakes(), []),
+      settle(publicApi.trainings(), []),
+      settle(publicApi.trainingCategories(), []),
     ]);
-    return { training, intakes };
+    return { training, intakes, trainings, categories };
   },
   head: ({ loaderData, params }) =>
     seo({
@@ -23,7 +26,14 @@ export const Route = createFileRoute("/formations_/$slug")({
       noindex: !loaderData?.training,
     }),
   component: function TrainingDetailRoute() {
-    const { training, intakes } = Route.useLoaderData();
-    return <TrainingDetailPage training={training} intakes={intakes} />;
+    const { training, intakes, trainings, categories } = Route.useLoaderData();
+    return (
+      <TrainingDetailPage
+        training={training}
+        intakes={intakes}
+        trainings={trainings}
+        categories={categories}
+      />
+    );
   },
 });

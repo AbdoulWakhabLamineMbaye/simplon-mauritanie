@@ -9,11 +9,14 @@ TanStack Start avec rendu serveur (Nitro, `node .output/server/index.mjs` en pro
 ```
 src/
 ├── routes/              Une route par page : chargement des données (loader) et balises SEO (head)
-├── features/<page>/     L'interface de chaque page (accueil, formations, rentrées, partenariats…)
-├── components/
-│   ├── layout/          En-tête, pied de page, bandeaux, bandeau cookies, boutons flottants
+├── features/<page>/     L'interface de chaque page (accueil, formations, rentrées, partenariats…) :
+│                        la page (`…Page.tsx`) et ses composants propres, dans `sections/` (accueil)
+│                        ou `components/` (formations, contact) quand ils sont nombreux
+├── components/          Briques utilisées par plusieurs pages
+│   ├── layout/          En-tête, pied de page, bandeaux (dont le bandeau incliné), gabarit plein écran,
+│   │                    bandeau cookies, boutons flottants
 │   ├── forms/           Formulaires publics (contact, candidatures, partenariat, newsletter)
-│   ├── shared/          Briques réutilisables (titres de section, chiffres, cartes, FAQ, galerie)
+│   ├── shared/          Briques réutilisables (titres de section, chiffres, FAQ, galerie, flèches de carrousel)
 │   ├── cards.tsx        Cartes des collections (une présentation par type de contenu)
 │   └── ui/              Composants shadcn/ui
 └── lib/

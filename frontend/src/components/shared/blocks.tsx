@@ -9,7 +9,7 @@ import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Nombre qui compte jusqu'à sa valeur quand il apparaît (valeur finale rendue dès le serveur). */
-function CountUp({ value }: { value: number }) {
+export function CountUp({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [display, setDisplay] = useState(value);
 
