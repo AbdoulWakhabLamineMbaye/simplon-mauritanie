@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActualitesRouteImport } from './routes/actualites'
+import { Route as CandidaterRouteImport } from './routes/candidater'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FormationsRouteImport } from './routes/formations'
@@ -40,6 +41,11 @@ const IndexRoute = IndexRouteImport.update({
 const ActualitesRoute = ActualitesRouteImport.update({
   id: '/actualites',
   path: '/actualites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CandidaterRoute = CandidaterRouteImport.update({
+  id: '/candidater',
+  path: '/candidater',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -149,6 +155,7 @@ const LaFabriqueOffresSlugRoute = LaFabriqueOffresSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/candidater': typeof CandidaterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/formations': typeof FormationsRoute
@@ -173,6 +180,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/candidater': typeof CandidaterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/formations': typeof FormationsRoute
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/candidater': typeof CandidaterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/formations': typeof FormationsRoute
@@ -224,6 +233,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/actualites'
+    | '/candidater'
     | '/contact'
     | '/faq'
     | '/formations'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/actualites'
+    | '/candidater'
     | '/contact'
     | '/faq'
     | '/formations'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/actualites'
+    | '/candidater'
     | '/contact'
     | '/faq'
     | '/formations'
@@ -297,6 +309,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActualitesRoute: typeof ActualitesRoute
+  CandidaterRoute: typeof CandidaterRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   FormationsRoute: typeof FormationsRoute
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/actualites'
       fullPath: '/actualites'
       preLoaderRoute: typeof ActualitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/candidater': {
+      id: '/candidater'
+      path: '/candidater'
+      fullPath: '/candidater'
+      preLoaderRoute: typeof CandidaterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -481,6 +501,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActualitesRoute: ActualitesRoute,
+  CandidaterRoute: CandidaterRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   FormationsRoute: FormationsRoute,

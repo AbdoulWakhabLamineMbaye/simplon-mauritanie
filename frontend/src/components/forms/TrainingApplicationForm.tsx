@@ -25,12 +25,9 @@ import {
 import { Stepper } from "@/components/forms/Stepper";
 import { useFormSubmission } from "@/components/forms/useFormSubmission";
 import { Button } from "@/components/ui/button";
+import type { ApplicationTarget } from "@/lib/applications";
 
-/** Rentrée ou formation que l'on peut viser : `intake:<id>` ou `training:<id>`. */
-export interface ApplicationTarget {
-  value: string;
-  label: string;
-}
+export type { ApplicationTarget } from "@/lib/applications";
 
 const STEPS = ["Informations personnelles", "Profil et parcours", "Motivation et projet"] as const;
 
@@ -56,10 +53,16 @@ export function TrainingApplicationForm({
   targets,
   defaultTarget = "",
   successMessage,
+  stepIntros,
 }: {
   targets: ApplicationTarget[];
   defaultTarget?: string;
   successMessage: string;
+  /**
+   * Phrase d'introduction de chaque étape (back-office : Rentrées › Formulaire de candidature). Fournie,
+   * elle affiche un encadré « titre + phrase » au-dessus des champs (page Candidater).
+   */
+  stepIntros?: readonly string[] | undefined;
 }) {
   const [step, setStep] = useState(0);
   const { state, submit, reset } = useFormSubmission("candidature-formation");
@@ -121,6 +124,20 @@ export function TrainingApplicationForm({
     <form noValidate onSubmit={(event) => void onSubmit(event)} className="relative">
       <HoneypotField {...form.register("website")} />
       <Stepper steps={STEPS} current={step} />
+      {stepIntros && (
+        <div className="mb-8 rounded-2xl bg-ice px-6 py-5 text-center ring-1 ring-border/70 dark:bg-muted">
+          <p className="font-heading text-lg font-bold text-primary dark:text-foreground sm:text-xl">
+            {STEPS[step]}
+          </p>
+          <span
+            aria-hidden="true"
+            className="mx-auto mt-2 block h-0.5 w-12 rounded-full bg-brand-accent"
+          />
+          {stepIntros[step] && (
+            <p className="mt-3 text-sm text-muted-foreground">{stepIntros[step]}</p>
+          )}
+        </div>
+      )}
 
       <fieldset hidden={step !== 0} className="grid gap-5 sm:grid-cols-2">
         <legend className="sr-only">{STEPS[0]}</legend>
@@ -272,7 +289,11 @@ export function TrainingApplicationForm({
           Précédent
         </Button>
         {step < STEPS.length - 1 ? (
-          <Button type="button" className="h-12 rounded-xl px-8" onClick={() => void next()}>
+          <Button
+            type="button"
+            className="h-12 rounded-xl bg-brand-accent px-8 text-white hover:bg-brand-accent-strong"
+            onClick={() => void next()}
+          >
             Suivant
           </Button>
         ) : (

@@ -170,6 +170,14 @@
   html {
     scroll-behavior: smooth;
   }
+
+  /* Tailwind 4 ne met plus la main sur les boutons : on la rétablit partout (onglets, flèches, pagination…). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
   h1,
   h2,
   h3,
@@ -381,6 +389,14 @@
     scale: 1.5;
     opacity: 0;
   }
+}
+
+/* Zone qui défile sans barre de défilement visible (colonnes de la page Candidater). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /*
