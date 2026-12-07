@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
-import { FileText, Mail, MapPin, Phone, Send, UserRound, X } from "lucide-react";
+import { Briefcase, FileText, Mail, MapPin, Phone, Send, UserRound, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -25,7 +25,8 @@ import { useFormSubmission } from "@/components/forms/useFormSubmission";
 import type { UploadedAttachment } from "@/lib/api/public";
 
 /**
- * Candidature spontanée (maquette) : « Informations personnelles » (nom, e-mail, téléphone, adresse), puis
+ * Candidature spontanée (maquette) : « Informations personnelles » (nom, e-mail, téléphone, adresse, poste
+ * souhaité facultatif), puis
  * « CV » (PDF à glisser-déposer), consentement, « Annuler » (retour à La Fabrique) et envoi.
  */
 export function SpontaneousApplicationForm({ successMessage }: { successMessage: string }) {
@@ -39,6 +40,7 @@ export function SpontaneousApplicationForm({ successMessage }: { successMessage:
       email: "",
       phone: "",
       address: "",
+      desiredPosition: "",
       consent: false,
       website: "",
     },
@@ -112,6 +114,15 @@ export function SpontaneousApplicationForm({ successMessage }: { successMessage:
             placeholder="Ex. : Nouakchott, Mauritanie"
             error={errors.address?.message}
             {...form.register("address")}
+          />
+          {/* Facultatif : sert de sujet à la demande dans la boîte de réception du back-office. */}
+          <TextField
+            label="Poste souhaité"
+            icon={Briefcase}
+            placeholder="Ex. : Formateur·rice développement web"
+            containerClassName="sm:col-span-2"
+            error={errors.desiredPosition?.message}
+            {...form.register("desiredPosition")}
           />
         </div>
       </FormGroup>

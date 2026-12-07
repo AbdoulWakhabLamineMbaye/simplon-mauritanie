@@ -5,7 +5,6 @@ import { ApplicantForm } from "@/components/forms/ApplicantForm";
 import { MissingContent } from "@/components/layout/DetailHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SlantedHero } from "@/components/layout/SlantedHero";
-import { EmptyState } from "@/components/shared/blocks";
 import { Container, Section } from "@/components/shared/layout";
 import { MediaImage } from "@/components/shared/MediaImage";
 import { BulletList, Paragraphs } from "@/components/shared/Prose";
@@ -43,7 +42,10 @@ export function JobsPage({ page, offers }: { page: PublicPage | null; offers: Jo
   );
 }
 
-/** Aucune offre publiée : icône, titre et texte (Pages › Offres d'emploi › Aucune offre). */
+/**
+ * Aucune offre publiée : icône, titre et texte (Pages › Offres d'emploi › Aucune offre), puis le lien vers la
+ * candidature spontanée.
+ */
 function NoOffers({ content }: { content: Heading | undefined }) {
   return (
     <div className="flex flex-col items-center py-8 text-center">
@@ -54,6 +56,12 @@ function NoOffers({ content }: { content: Heading | undefined }) {
       {filled(content?.description) && (
         <p className="mt-1 text-sm text-muted-foreground">{content.description}</p>
       )}
+      {/* Sans offre, la candidature spontanée reste possible. */}
+      <CtaButton
+        label="Envoyer une candidature spontanée"
+        href="/la-fabrique/candidature-spontanee"
+        className="mt-6"
+      />
     </div>
   );
 }

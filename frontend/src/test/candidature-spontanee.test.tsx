@@ -84,6 +84,7 @@ describe("SpontaneousApplicationForm", () => {
     fill(/^E-mail/, "aicha@exemple.com");
     fill(/^Téléphone/, "+222 36 12 34 56");
     fill(/^Adresse/, "Nouakchott");
+    fill(/^Poste souhaité/, "Formatrice data");
     // Glisser-déposer du CV sur la zone.
     fireEvent.drop(screen.getByText(/glissez-déposez-le ici/), {
       dataTransfer: { files: [pdf()] },
@@ -98,11 +99,29 @@ describe("SpontaneousApplicationForm", () => {
       expect.objectContaining({
         fullName: "Aïcha Ba",
         address: "Nouakchott",
+        desiredPosition: "Formatrice data",
         cvAttachmentId: "cv-1",
         consent: true,
       }),
     ]);
     expect(await screen.findByText("Merci !")).toBeInTheDocument();
+  });
+
+  it("laisse « Poste souhaité » facultatif : la candidature part sans", async () => {
+    vi.mocked(uploadAttachment).mockResolvedValue({ id: "cv-1", fileName: "cv.pdf" } as never);
+    vi.mocked(submitForm).mockResolvedValue({ reference: "CS-2026-0002" } as never);
+    await renderWithRouter(<SpontaneousApplicationForm successMessage="Merci !" />);
+    fill(/^Nom complet/, "Aïcha Ba");
+    fill(/^E-mail/, "aicha@exemple.com");
+    fill(/^Téléphone/, "+222 36 12 34 56");
+    fill(/^Adresse/, "Nouakchott");
+    expect(screen.getByLabelText(/^Poste souhaité/)).not.toBeRequired();
+    fireEvent.change(screen.getByLabelText(/^Votre CV/), { target: { files: [pdf()] } });
+    expect(await screen.findByText("cv.pdf")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: /Envoyer ma candidature/ }));
+    await waitFor(() => expect(submitForm).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(submitForm).mock.calls[0]?.[1]).toMatchObject({ desiredPosition: "" });
   });
 
   it("refuse un fichier qui n'est pas un PDF", async () => {

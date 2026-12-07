@@ -55,6 +55,11 @@ describe("JobsPage", () => {
     expect(
       screen.getByText("Il n'y a actuellement aucune offre d'emploi active."),
     ).toBeInTheDocument();
+    // Sans offre, on peut toujours envoyer une candidature spontanée.
+    expect(screen.getByRole("link", { name: /Envoyer une candidature spontanée/ })).toHaveAttribute(
+      "href",
+      "/la-fabrique/candidature-spontanee",
+    );
     // Pas de bloc « Parlons de votre projet » (maquette).
     expect(screen.queryByText(/Parlons de votre projet/)).not.toBeInTheDocument();
   });

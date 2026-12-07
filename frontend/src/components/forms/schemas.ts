@@ -165,6 +165,7 @@ export const spontaneousApplicationSchema = z.object({
   email: emailField,
   phone: phoneField,
   address: required("L’adresse", 300),
+  desiredPosition: z.string().trim().max(160),
   consent: consentField,
   website: z.string(),
 });

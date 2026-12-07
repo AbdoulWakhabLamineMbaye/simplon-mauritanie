@@ -145,6 +145,13 @@ const cards = (name = "items", label = "Cartes", max = 8) =>
 const steps = () =>
   list("steps", "Étapes", "Étape", 8, [text("title", "Titre", 100, { required: true }), textarea("text", "Texte", 400)]);
 
+/** Aide des champs conservés dans le back-office mais pas (ou plus) affichés sur le site. */
+const NOT_SHOWN = "Pas affiché sur le site pour l'instant.";
+
+/** Copie de `fields` où l'aide des champs nommés est remplacée : dire ce qui s'affiche, sans retirer de champ. */
+const withHelp = (fields: readonly ScalarField[], help: Record<string, string>): ScalarField[] =>
+  fields.map((field) => (field.name in help ? { ...field, help: help[field.name]! } : field));
+
 /** Bandeau d'en-tête des pages intérieures. */
 const pageHero = (): SectionBlueprint => ({
   key: "hero",
@@ -355,14 +362,20 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       {
         key: "hero",
         label: "Bannière",
-        description: "Bandeau d'en-tête de la page.",
-        fields: [...heading(), image("imageUrl", "Image de fond"), ...cta()],
+        description:
+          "Photo plein cadre, titre, texte et bouton facultatif. Sans image de fond, le site reprend l'image de « Notre histoire ».",
+        fields: [...withHelp(heading(), { eyebrow: NOT_SHOWN }), image("imageUrl", "Image de fond"), ...cta()],
       },
       {
         key: "story",
         label: "Notre histoire",
-        description: "Présentation de la Fabrique.",
-        fields: [...heading(), image("imageUrl", "Image"), video("videoUrl", "Vidéo")],
+        description:
+          "Sur le site, seules l'image et la vidéo sont utilisées : l'image dans le bloc « Nous rejoindre » (et dans la bannière si elle n'a pas d'image), la vidéo derrière le bouton « Voir la vidéo » de la bannière.",
+        fields: [
+          ...withHelp(heading(), { eyebrow: NOT_SHOWN, title: NOT_SHOWN, description: NOT_SHOWN }),
+          image("imageUrl", "Image", { help: "Bloc « Nous rejoindre », et bannière sans image de fond." }),
+          video("videoUrl", "Vidéo", { help: "Lue par le bouton « Voir la vidéo » de la bannière. Vidéo envoyée (MP4, WebM) ou lien YouTube / Vimeo." }),
+        ],
       },
       {
         key: "pedagogy",
@@ -379,22 +392,34 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
           ]),
         ],
       },
-      { key: "values", label: "Nos valeurs", description: "Valeurs de la Fabrique.", fields: [...heading(), cards()] },
-      { key: "figures", label: "Chiffres clés", description: "Chiffres de la Fabrique.", fields: [...heading(), figures()] },
+      {
+        key: "values",
+        label: "Nos missions",
+        description: "Carrousel de cartes (icône, titre, texte), trois visibles à la fois sur grand écran.",
+        fields: [...heading(), cards()],
+      },
+      {
+        key: "figures",
+        label: "Chiffres clés",
+        description:
+          "Les 4 premiers chiffres s'affichent en cartes. Les suivants ne s'affichent que s'ils sont en pourcentage (suffixe « % ») : en jauges dans le bloc « Nous rejoindre ». Un 5ᵉ chiffre sans « % » ne s'affiche nulle part.",
+        fields: [...heading(), figures()],
+      },
       {
         key: "recruitment",
         label: "Processus de recrutement",
-        description: "Étapes du recrutement des apprenant·es.",
+        description: "Pas affiché sur le site pour l'instant (la maquette de La Fabrique n'a pas ce bloc).",
         fields: [...heading(), steps()],
       },
       {
         key: "jobs",
         label: "Nous rejoindre",
-        description: "En-tête des offres d'emploi et de la candidature spontanée.",
+        description:
+          "Bloc final de la page : sur-titre, titre et texte, image de « Notre histoire », jauges de « Chiffres clés », puis les boutons « Offres en cours » et « Nous rejoindre ».",
         fields: [
           ...heading(),
-          text("spontaneousTitle", "Candidature spontanée — titre", 120),
-          textarea("spontaneousText", "Candidature spontanée — texte", 600),
+          text("spontaneousTitle", "Candidature spontanée — titre", 120, { help: NOT_SHOWN }),
+          textarea("spontaneousText", "Candidature spontanée — texte", 600, { help: NOT_SHOWN }),
         ],
       },
       {
@@ -558,7 +583,11 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
     path: "/la-fabrique/offres",
     permission: "content.edit",
     sections: [
-      pageHero(),
+      {
+        ...pageHero(),
+        description: "Bandeau rouge incliné : la pastille reprend le sur-titre, puis le titre.",
+        fields: withHelp(pageHero().fields as ScalarField[], { description: NOT_SHOWN, imageUrl: NOT_SHOWN }),
+      },
       {
         key: "empty",
         label: "Aucune offre",
