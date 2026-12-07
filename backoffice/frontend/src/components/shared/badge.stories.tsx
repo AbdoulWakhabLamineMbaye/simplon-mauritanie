@@ -45,7 +45,6 @@ export const Pending: Story = {
 };
 
 export const Accent: Story = {
-  name: "Accent",
   args: {
     children: "À la une",
     tone: "accent",

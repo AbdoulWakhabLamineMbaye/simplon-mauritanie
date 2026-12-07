@@ -1,11 +1,14 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { Link, type LinkOptions } from "@tanstack/react-router";
 import { ChevronRight, Home } from "lucide-react";
 
 export interface BreadcrumbItem {
   label: string;
-  /** Construit avec `linkOptions(...)` : route et paramètres vérifiés à la compilation.
-   *  Absent : élément non cliquable (niveau sans écran, comme « Accueil » dans Pages › Accueil › Bannière). */
-  link?: LinkProps;
+  /**
+   * Construit avec linkOptions(...) pour garantir
+   * la vérification des routes et des paramètres.
+   * Absent : élément non cliquable.
+   */
+  link?: LinkOptions;
 }
 
 interface BreadcrumbProps {

@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRootRoute, createRouter, linkOptions, RouterProvider } from "@tanstack/react-router";
 import { Breadcrumb } from "./breadcrumb";
 
 const meta = {
@@ -8,15 +9,22 @@ const meta = {
   parameters: {
     layout: "padded",
   },
+  decorators: [
+    (Story) => {
+      // Router minimal pour que <Link> puisse se rendre dans Storybook
+      const rootRoute = createRootRoute({ component: () => <Story /> });
+      const router = createRouter({ routeTree: rootRoute });
+      return <RouterProvider router={router} />;
+    },
+  ],
 } satisfies Meta<typeof Breadcrumb>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Un seul niveau de navigation
+// Un seul niveau après l'accueil
 export const Simple: Story = {
-  name: "Navigation simple",
   args: {
     items: [{ label: "Tableau de bord" }],
   },
@@ -24,30 +32,31 @@ export const Simple: Story = {
 
 // Plusieurs niveaux de navigation
 export const MultipleLevels: Story = {
-  name: "Plusieurs niveaux",
   args: {
     items: [
-      { label: "Contenus", href: "/contenus" },
-      { label: "Presse", href: "/contenus/presse" },
+      { label: "Contenus", link: linkOptions({ to: "/" }) },
+      { label: "Presse", link: linkOptions({ to: "/" }) },
       { label: "Articles" },
     ],
   },
 };
 
-// Écran de modification d'une formation
-export const EditFormation: Story = {
-  name: "Modification d'une formation",
+// Certains éléments ne sont pas cliquables
+export const WithoutLinks: Story = {
   args: {
-    items: [
-      { label: "Formations", href: "/contenus/formations" },
-      { label: "Modifier « Développeur web »" },
-    ],
+    items: [{ label: "Administration" }, { label: "Utilisateurs" }, { label: "Profil" }],
+  },
+};
+
+// Cas avec un seul élément
+export const SingleItem: Story = {
+  args: {
+    items: [{ label: "Paramètres" }],
   },
 };
 
 // Aucun élément après l'accueil
 export const Empty: Story = {
-  name: "Sans élément",
   args: {
     items: [],
   },
