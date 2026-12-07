@@ -109,6 +109,15 @@ export type SubmissionKind =
   | "spontaneous_application"
   | "partnership_request";
 
+/** Tous les types de demandes, dans l'ordre d'affichage du back-office. */
+export const SUBMISSION_KINDS: readonly SubmissionKind[] = [
+  "contact",
+  "training_application",
+  "job_application",
+  "spontaneous_application",
+  "partnership_request",
+];
+
 export interface Submission {
   id: string;
   kind: SubmissionKind;
