@@ -4,8 +4,10 @@ import { useSiteSettings } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 
 /**
- * Logo du site : celui envoyé dans le back-office (Paramètres › Identité), sinon le logo officiel de la
- * charte. `inverse` : version pour fond sombre (le logo s'adapte aussi seul au thème sombre).
+ * Logo du site : ceux envoyés dans le back-office (Paramètres › Identité : « Logo » et « Logo (fond
+ * sombre) »), sinon le logo officiel de la charte.
+ *  - `inverse` : toujours la version pour fond sombre (pied de page, panneaux rouges…) ;
+ *  - sinon (en-tête…) : le logo normal en thème clair, la version pour fond sombre en thème sombre.
  */
 export function BrandLogo({
   inverse = false,
@@ -15,23 +17,26 @@ export function BrandLogo({
   className?: string;
 }) {
   const { identity } = useSiteSettings();
-  const logo = inverse ? identity.logoInverseUrl || identity.logoUrl : identity.logoUrl;
+  const light = filled(identity.logoUrl) ? identity.logoUrl : "";
+  const dark = filled(identity.logoInverseUrl) ? identity.logoInverseUrl : light;
 
-  if (filled(logo)) {
-    return <img src={logo} alt={identity.siteName} className={cn("h-10 w-auto", className)} />;
-  }
+  const lightLogo = light ? (
+    <img src={light} alt={identity.siteName} className={cn("h-10 w-auto", className)} />
+  ) : (
+    <SimplonLogo title={identity.siteName} className={className} />
+  );
+  const darkLogo = dark ? (
+    <img src={dark} alt={identity.siteName} className={cn("h-10 w-auto", className)} />
+  ) : (
+    <SimplonLogo variant="white" title={identity.siteName} className={className} />
+  );
 
-  if (inverse) {
-    return <SimplonLogo variant="white" title={identity.siteName} className={className} />;
-  }
+  if (inverse) return darkLogo;
+  // Une seule des deux versions est affichée (l'autre est masquée, aussi pour les lecteurs d'écran).
   return (
     <>
-      <SimplonLogo title={identity.siteName} className={cn("dark:hidden", className)} />
-      <SimplonLogo
-        variant="white"
-        title={identity.siteName}
-        className={cn("hidden dark:block", className)}
-      />
+      <span className="contents dark:hidden">{lightLogo}</span>
+      <span className="hidden dark:contents">{darkLogo}</span>
     </>
   );
 }

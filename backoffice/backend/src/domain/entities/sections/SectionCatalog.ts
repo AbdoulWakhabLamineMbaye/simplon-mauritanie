@@ -414,13 +414,35 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
     permission: "content.edit",
     sections: [
       pageHero(),
-      { key: "open", label: "Candidatures ouvertes", description: "En-tête des rentrées ouvertes.", fields: heading() },
-      { key: "upcoming", label: "Rentrées à venir", description: "En-tête des rentrées à venir.", fields: heading() },
+      {
+        key: "open",
+        label: "Formations à venir",
+        description: "En-tête des rentrées pas encore commencées (candidatures ouvertes ou bientôt).",
+        fields: heading(),
+      },
+      {
+        key: "ongoing",
+        label: "Sessions en cours",
+        description: "En-tête des sessions déjà commencées.",
+        fields: heading(),
+      },
       {
         key: "form",
         label: "Formulaire de candidature",
-        description: "En-tête et message de confirmation du formulaire.",
-        fields: [...heading(), textarea("successMessage", "Message après l'envoi", 400, { required: true })],
+        description: "En-tête, introduction de chaque étape et message de confirmation du formulaire (page Candidater).",
+        fields: [
+          ...heading(),
+          textarea("stepIntro1", "Introduction de l'étape 1 (informations personnelles)", 300),
+          textarea("stepIntro2", "Introduction de l'étape 2 (profil et parcours)", 300),
+          textarea("stepIntro3", "Introduction de l'étape 3 (motivation et projet)", 300),
+          textarea("successMessage", "Message après l'envoi", 400, { required: true }),
+        ],
+      },
+      {
+        key: "apply",
+        label: "Page Candidater — panneau",
+        description: "Panneau rouge de la page Candidater : accroche et étapes de la candidature.",
+        fields: [...heading(), steps()],
       },
       faqHeading(),
     ],
@@ -521,9 +543,11 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       {
         key: "form",
         label: "Formulaire de contact",
-        description: "En-tête, sujets proposés et message de confirmation.",
+        description: "En-tête, textes autour du formulaire, sujets proposés et message de confirmation.",
         fields: [
           ...heading(),
+          text("formTitle", "Titre au-dessus du formulaire", 120),
+          textarea("visualText", "Phrase du visuel (affichée sans image de bannière)", 200),
           list("subjects", "Sujets proposés", "Sujet", 10, [text("label", "Sujet", 80, { required: true })]),
           textarea("successMessage", "Message après l'envoi", 400, { required: true }),
         ],

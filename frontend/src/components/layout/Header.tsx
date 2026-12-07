@@ -69,6 +69,7 @@ export function Header() {
           <div className="flex items-center gap-1">
             <LanguageSwitcher className="hidden md:inline-flex" />
             <ThemeToggle />
+            {/* Bouton d'appel : libellé et lien réglés dans le back-office (Paramètres › En-tête). */}
             {filled(header.ctaLabel) && filled(header.ctaUrl) && (
               <SmartLink
                 href={header.ctaUrl}
