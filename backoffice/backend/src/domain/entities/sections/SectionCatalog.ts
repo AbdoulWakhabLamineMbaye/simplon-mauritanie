@@ -367,8 +367,17 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       {
         key: "pedagogy",
         label: "Notre pédagogie",
-        description: "Approche pédagogique.",
-        fields: [...heading(), image("imageUrl", "Image"), cards()],
+        description: "Une pastille par carte ; sur le site, la carte choisie affiche son image, son titre et son texte.",
+        fields: [
+          ...heading(),
+          image("imageUrl", "Image par défaut", { help: "Affichée pour une carte qui n'a pas sa propre image." }),
+          list("items", "Cartes", "Carte", 8, [
+            icon(),
+            text("title", "Titre", 100, { required: true }),
+            textarea("text", "Texte", 400),
+            image("imageUrl", "Image", { help: "Affichée quand on choisit cette carte sur le site." }),
+          ]),
+        ],
       },
       { key: "values", label: "Nos valeurs", description: "Valeurs de la Fabrique.", fields: [...heading(), cards()] },
       { key: "figures", label: "Chiffres clés", description: "Chiffres de la Fabrique.", fields: [...heading(), figures()] },
@@ -386,6 +395,18 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
           ...heading(),
           text("spontaneousTitle", "Candidature spontanée — titre", 120),
           textarea("spontaneousText", "Candidature spontanée — texte", 600),
+        ],
+      },
+      {
+        key: "spontaneous",
+        label: "Page Candidature spontanée — panneau",
+        description: "Panneau rouge de la page Candidature spontanée : accroche, étapes et message de confirmation.",
+        fields: [
+          ...heading(),
+          steps(),
+          textarea("successMessage", "Message de confirmation", 400, {
+            help: "Affiché une fois la candidature envoyée.",
+          }),
         ],
       },
     ],
@@ -531,7 +552,21 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
   { id: "projects", label: "Projets", path: "/projets", permission: "content.edit", sections: [pageHero()] },
   { id: "news", label: "Actualités", path: "/actualites", permission: "content.edit", sections: [pageHero()] },
   { id: "media", label: "Médiathèque", path: "/mediatheque", permission: "content.edit", sections: [pageHero()] },
-  { id: "jobs", label: "Offres d'emploi", path: "/la-fabrique/offres", permission: "content.edit", sections: [pageHero()] },
+  {
+    id: "jobs",
+    label: "Offres d'emploi",
+    path: "/la-fabrique/offres",
+    permission: "content.edit",
+    sections: [
+      pageHero(),
+      {
+        key: "empty",
+        label: "Aucune offre",
+        description: "Message affiché à la place de la liste quand aucune offre n'est publiée.",
+        fields: heading({ description: true }).filter((field) => field.name !== "eyebrow"),
+      },
+    ],
+  },
   { id: "faq", label: "FAQ", path: "/faq", permission: "content.edit", sections: [pageHero()] },
   {
     id: "contact",

@@ -146,15 +146,27 @@ export const partnershipSchema = z.object({
 
 export type PartnershipValues = z.infer<typeof partnershipSchema>;
 
+/** Candidature à une offre d’emploi (CV joint à part). */
 export const applicantSchema = z.object({
   fullName: required("Le nom complet", 120),
   email: emailField,
   phone: phoneField,
   address: z.string().trim().max(300),
-  desiredPosition: z.string().trim().max(160),
   message: z.string().trim().max(5000),
   consent: consentField,
   website: z.string(),
 });
 
 export type ApplicantValues = z.infer<typeof applicantSchema>;
+
+/** Candidature spontanée (maquette) : coordonnées complètes, adresse comprise ; CV joint à part. */
+export const spontaneousApplicationSchema = z.object({
+  fullName: required("Le nom complet", 120),
+  email: emailField,
+  phone: phoneField,
+  address: required("L’adresse", 300),
+  consent: consentField,
+  website: z.string(),
+});
+
+export type SpontaneousApplicationValues = z.infer<typeof spontaneousApplicationSchema>;

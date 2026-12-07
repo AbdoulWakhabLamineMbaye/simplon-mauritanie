@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SpontaneousApplicationPage } from "@/features/jobs/JobsPages";
+import { SpontaneousApplicationPage } from "@/features/jobs/SpontaneousApplicationPage";
 import { publicApi } from "@/lib/api/public";
 import { settleOrNull } from "@/lib/content";
 import { seo } from "@/lib/seo";
