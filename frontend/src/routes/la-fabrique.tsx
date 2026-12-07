@@ -2,21 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { FabriquePage } from "@/features/fabrique/FabriquePage";
 import { publicApi } from "@/lib/api/public";
-import { settle, settleOrNull } from "@/lib/content";
+import { settleOrNull } from "@/lib/content";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/la-fabrique")({
-  loader: async () => {
-    const [page, jobOffers] = await Promise.all([
-      settleOrNull(publicApi.page("fabrique")),
-      settle(publicApi.jobOffers(), []),
-    ]);
-    return { page, jobOffers };
-  },
+  loader: async () => ({ page: await settleOrNull(publicApi.page("fabrique")) }),
   head: () =>
     seo({
       title: "La Fabrique",
-      description: "Notre histoire, notre pédagogie et nos valeurs.",
+      description: "Notre pédagogie, nos missions et notre impact.",
       path: "/la-fabrique",
     }),
   component: function RouteComponent() {

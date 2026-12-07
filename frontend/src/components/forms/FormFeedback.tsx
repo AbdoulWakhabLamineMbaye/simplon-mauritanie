@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { SubmissionState } from "@/components/forms/useFormSubmission";
+import { cn } from "@/lib/utils";
 
 /** Message de confirmation affiché à la place du formulaire une fois la demande enregistrée. */
 export function FormSuccess({
@@ -57,18 +59,26 @@ export function FormError({ state }: { state: SubmissionState }) {
 export function SubmitButton({
   state,
   label = "Envoyer",
+  icon,
+  className,
 }: {
   state: SubmissionState;
   label?: string;
+  /** Icône avant le libellé (remplacée par le sablier pendant l'envoi). */
+  icon?: ReactNode;
+  className?: string;
 }) {
   const submitting = state.status === "submitting";
   return (
     <Button
       type="submit"
       disabled={submitting}
-      className="h-12 rounded-xl bg-brand-accent px-8 text-base font-bold text-white hover:bg-brand-accent/90"
+      className={cn(
+        "h-12 rounded-xl bg-brand-accent px-8 text-base font-bold text-white hover:bg-brand-accent/90",
+        className,
+      )}
     >
-      {submitting && <Loader2 aria-hidden="true" className="size-5 animate-spin" />}
+      {submitting ? <Loader2 aria-hidden="true" className="size-5 animate-spin" /> : icon}
       {submitting ? "Envoi en cours…" : label}
     </Button>
   );
