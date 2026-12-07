@@ -3,25 +3,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
+import { PASSWORD_RULE, isValidPassword } from "@/lib/password";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
-
-/** Règle des mots de passe, la même que l'API (domain/entities/users/Password.ts). */
-export const PASSWORD_RULE =
-  "8 caractères minimum, avec au moins une majuscule, un chiffre et un caractère spécial";
-
-export function isValidPassword(password: string) {
-  return (
-    password.length >= 8 &&
-    password.length <= 128 &&
-    /\p{Lu}/u.test(password) &&
-    /\d/.test(password) &&
-    /[^\p{L}\d]/u.test(password)
-  );
-}
 
 function AuthLayout({
   title,

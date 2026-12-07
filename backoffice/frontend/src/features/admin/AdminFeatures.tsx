@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Download, Mail, Plus, Save, Send, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { Pagination } from "@/components/shared/pagination";
 
 import { MediaInput } from "@/components/forms/inputs";
 import {
@@ -26,7 +27,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { isValidPassword, PASSWORD_RULE } from "@/features/auth/AuthPages";
+
+import { isValidPassword, PASSWORD_RULE } from "@/lib/password";
+
 import { downloadFile, errorMessage } from "@/lib/api/client";
 import {
   activityApi,
@@ -39,6 +42,8 @@ import {
 import type { Role, TeamUser } from "@/lib/api/types";
 import { formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { displayName, ROLE_LABELS, useCurrentUser } from "@/lib/session";
+
+const PAGE_SIZE = 50;
 
 const download = (path: string, name: string) =>
   void downloadFile(path, name).catch((cause: unknown) => toast.error(errorMessage(cause)));
@@ -506,27 +511,11 @@ export function ActivityPage() {
                 ))}
               </tbody>
             </table>
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">{entries.data.total} entrée(s)</span>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={offset === 0}
-                  onClick={() => setOffset(Math.max(0, offset - 50))}
-                >
-                  Précédentes
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={offset + 50 >= entries.data.total}
-                  onClick={() => setOffset(offset + 50)}
-                >
-                  Suivantes
-                </Button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={offset / PAGE_SIZE + 1}
+              totalPages={Math.ceil(entries.data.total / PAGE_SIZE)}
+              onPageChange={(page) => setOffset((page - 1) * PAGE_SIZE)}
+            />
           </>
         )}
       </Panel>

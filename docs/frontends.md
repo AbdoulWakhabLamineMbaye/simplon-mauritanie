@@ -6,7 +6,7 @@ Les deux frontends partagent la stack et la charte de Simplon Africa : React 19,
 
 TanStack Start avec rendu serveur (Nitro, `node .output/server/index.mjs` en production).
 
-```
+````text
 src/
 ├── routes/              Une route par page : chargement des données (loader) et balises SEO (head)
 ├── features/<page>/     L'interface de chaque page (accueil, formations, rentrées, partenariats…) :
@@ -25,7 +25,7 @@ src/
     ├── site-settings.ts Paramètres communs (page « global » du back-office)
     ├── seo.ts           Balises titre, description, canonique, Open Graph
     └── …                Cookies, thème, langue, reCAPTCHA, mises à jour en direct
-```
+````
 
 Principes :
 
@@ -40,7 +40,7 @@ Principes :
 
 Application monopage (Vite + TanStack Router à routes fichiers), sans rendu serveur.
 
-```
+````text
 src/
 ├── routes/              _app.* : espace connecté (garde de session) ; connexion, activation, réinitialisation
 ├── features/            Écrans : tableau de bord, pages, contenus, demandes, audience, équipe, journal, profil
@@ -54,7 +54,7 @@ src/
     ├── fields.ts        Modèle des champs et conversions (dates, nombres)
     ├── navigation.ts    Menu, filtré par les permissions de la session
     └── session.ts       Session (TanStack Query), permissions, libellés des rôles
-```
+````
 
 Principes :
 
@@ -62,6 +62,24 @@ Principes :
 - **Les permissions de la session** (renvoyées par l'API) masquent menus et actions ; l'API refuse de toute façon ce qui n'est pas permis.
 - Session expirée : retour à la connexion, puis à la page en cours.
 - Données mises en cache et invalidées par TanStack Query après chaque modification.
+
+### Commandes
+
+Depuis `backoffice/frontend` :
+
+| Commande | Description |
+|---|---|
+| `npm run storybook` | Lance Storybook en mode développement pour explorer les composants et leurs variantes. |
+| `npm run build-storybook` | Génère la version statique de Storybook. |
+| `npm run test:stories` | Exécute les tests des stories Storybook. |
+
+**Prérequis pour les tests Storybook :**
+
+Avant la première exécution de `test:stories`, installer le navigateur Chromium :
+
+````bash
+npx playwright install chromium
+````
 
 ## Variables d'environnement
 
