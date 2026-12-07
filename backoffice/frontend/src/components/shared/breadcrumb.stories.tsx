@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRootRoute, createRouter, linkOptions, RouterProvider } from "@tanstack/react-router";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { linkOptions } from "@tanstack/react-router";
 import { Breadcrumb } from "./breadcrumb";
 
 const meta = {
@@ -9,54 +9,52 @@ const meta = {
   parameters: {
     layout: "padded",
   },
-  decorators: [
-    (Story) => {
-      // Router minimal pour que <Link> puisse se rendre dans Storybook
-      const rootRoute = createRootRoute({ component: () => <Story /> });
-      const router = createRouter({ routeTree: rootRoute });
-      return <RouterProvider router={router} />;
-    },
-  ],
 } satisfies Meta<typeof Breadcrumb>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Un seul niveau après l'accueil
-export const Simple: Story = {
-  args: {
-    items: [{ label: "Tableau de bord" }],
-  },
-};
-
-// Plusieurs niveaux de navigation
-export const MultipleLevels: Story = {
+// Modification d'une formation
+export const EditTraining: Story = {
+  name: "Modification d'une formation",
   args: {
     items: [
-      { label: "Contenus", link: linkOptions({ to: "/" }) },
-      { label: "Presse", link: linkOptions({ to: "/" }) },
-      { label: "Articles" },
+      {
+        label: "Formations",
+        link: linkOptions({ to: "/contenus/$collection", params: { collection: "formations" } }),
+      },
+      { label: "Modifier « Développeur web »" },
     ],
   },
 };
 
-// Certains éléments ne sont pas cliquables
-export const WithoutLinks: Story = {
+// Section d'une page
+export const EditSection: Story = {
+  name: "Section d'une page",
   args: {
-    items: [{ label: "Administration" }, { label: "Utilisateurs" }, { label: "Profil" }],
+    items: [
+      { label: "Pages", link: linkOptions({ to: "/pages" }) },
+      { label: "Accueil" },
+      { label: "Bannière" },
+    ],
   },
 };
 
-// Cas avec un seul élément
-export const SingleItem: Story = {
+// Détail d'une demande
+export const SubmissionDetail: Story = {
+  name: "Détail d'une demande",
   args: {
-    items: [{ label: "Paramètres" }],
+    items: [
+      { label: "Boîte de réception", link: linkOptions({ to: "/demandes" }) },
+      { label: "Demande de Fatimata Ba" },
+    ],
   },
 };
 
 // Aucun élément après l'accueil
 export const Empty: Story = {
+  name: "Sans élément",
   args: {
     items: [],
   },

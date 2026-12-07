@@ -295,7 +295,11 @@ export function CollectionEditor({
     return (
       <ErrorState message={errorMessage(existing.error)} onRetry={() => void existing.refetch()} />
     );
+
   const item = existing.data;
+  const title = creating
+    ? `Nouveau : ${collection.singular}`
+    : String(item?.[collection.titleField] ?? collection.singular);
 
   return (
     <form
@@ -315,18 +319,12 @@ export function CollectionEditor({
             }),
           },
           {
-            label: creating
-              ? `Nouveau : ${collection.singular}`
-              : `Modifier « ${String(item?.[collection.titleField] ?? collection.singular)} »`,
+            label: creating ? title : `Modifier « ${title} »`,
           },
         ]}
       />
       <PageHeader
-        title={
-          creating
-            ? `Nouveau : ${collection.singular}`
-            : String(item?.[collection.titleField] ?? collection.singular)
-        }
+        title={title}
         actions={
           <>
             {item && collection.sitePath && item.status === "published" && SITE_URL && (

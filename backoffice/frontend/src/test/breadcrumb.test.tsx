@@ -1,4 +1,3 @@
-// src/components/shared/breadcrumb.test.tsx
 import { render, screen } from "@testing-library/react";
 import {
   RouterProvider,
@@ -8,8 +7,7 @@ import {
   createRouter,
   linkOptions,
 } from "@tanstack/react-router";
-import { describe, expect, it } from "vitest"; // retirez cette ligne si vos globals sont activés
-
+import { describe, expect, it } from "vitest";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/shared/breadcrumb";
 
 function renderBreadcrumb(items: BreadcrumbItem[]) {
