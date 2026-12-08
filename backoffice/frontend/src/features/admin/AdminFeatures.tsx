@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Download, Mail, Plus, Save, Send, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+
+import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 import { Pagination } from "@/components/shared/pagination";
 
 import { MediaInput } from "@/components/forms/inputs";
@@ -30,6 +32,7 @@ import { Switch } from "@/components/ui/switch";
 
 import { isValidPassword, PASSWORD_RULE } from "@/lib/password";
 
+import { ACTIVITY_ACTIONS } from "@/lib/activity";
 import { downloadFile, errorMessage } from "@/lib/api/client";
 import {
   activityApi,
@@ -40,6 +43,7 @@ import {
   type NewTeamUser,
 } from "@/lib/api/endpoints";
 import type { Role, TeamUser } from "@/lib/api/types";
+import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { displayName, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 
@@ -50,15 +54,28 @@ const download = (path: string, name: string) =>
 
 // --- Newsletter et cookies ---------------------------------------------------------------------
 
-export function NewsletterPage() {
+export interface NewsletterSearch {
+  search?: string | undefined;
+}
+
+export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
   const queryClient = useQueryClient();
   const subscribers = useQuery({ queryKey: ["subscribers"], queryFn: newsletterApi.list });
-  const [search, setSearch] = useState("");
+  const search = (filters.search ?? "").trim().toLowerCase();
+  const setFilters = useFilterNavigation("/audience/newsletter", filters);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["subscribers"] });
   const visible = (subscribers.data ?? []).filter((subscriber) =>
-    subscriber.email.includes(search.trim().toLowerCase()),
+    subscriber.email.toLowerCase().includes(search),
   );
   const active = (subscribers.data ?? []).filter((subscriber) => subscriber.isActive).length;
+  const fields: FilterField<NewsletterSearch>[] = [
+    {
+      type: "search",
+      key: "search",
+      label: "Rechercher",
+      placeholder: "Rechercher une adresse…",
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -87,13 +104,7 @@ export function NewsletterPage() {
         <StatTile label="Désinscrits" value={(subscribers.data?.length ?? 0) - active} />
       </div>
       <Panel>
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Rechercher une adresse…"
-          className="mb-4 max-w-sm"
-          aria-label="Rechercher"
-        />
+        <FilterBar fields={fields} values={{ search: filters.search }} onChange={setFilters} />
         {subscribers.isPending && <Loading />}
         {subscribers.isError && <ErrorState message={errorMessage(subscribers.error)} />}
         {subscribers.data?.length === 0 && <EmptyState title="Aucun abonné pour le moment" />}
@@ -156,8 +167,20 @@ export function NewsletterPage() {
   );
 }
 
-export function CookiesPage() {
+export interface CookiesSearch {
+  search?: string | undefined;
+}
+
+export function CookiesPage({ filters }: { filters: CookiesSearch }) {
   const stats = useQuery({ queryKey: ["consent-stats"], queryFn: consentsApi.stats });
+  const search = (filters.search ?? "").trim().toLowerCase();
+  const setFilters = useFilterNavigation("/audience/cookies", filters);
+  const visibleVersions = (stats.data?.byVersion ?? []).filter((row) =>
+    `version ${row.version}`.toLowerCase().includes(search),
+  );
+  const fields: FilterField<CookiesSearch>[] = [
+    { type: "search", key: "search", label: "Rechercher", placeholder: "Numéro de version…" },
+  ];
   return (
     <div className="space-y-6">
       <PageHeader
@@ -180,16 +203,21 @@ export function CookiesPage() {
             />
           </div>
           <Panel title="Par version du bandeau">
-            <table className="w-full text-sm">
-              <tbody>
-                {stats.data.byVersion.map((row) => (
-                  <tr key={row.version} className="border-b border-border last:border-0">
-                    <td className="py-2">Version {row.version}</td>
-                    <td className="py-2 text-right tabular-nums">{row.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <FilterBar fields={fields} values={{ search: filters.search }} onChange={setFilters} />
+            {visibleVersions.length === 0 ? (
+              <EmptyState title="Aucun résultat" />
+            ) : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {visibleVersions.map((row) => (
+                    <tr key={row.version} className="border-b border-border last:border-0">
+                      <td className="py-2">Version {row.version}</td>
+                      <td className="py-2 text-right tabular-nums">{row.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </Panel>
         </>
       )}
@@ -380,8 +408,20 @@ function UserRow({ user }: { user: TeamUser }) {
   );
 }
 
-export function TeamPage() {
+export interface TeamSearch {
+  search?: string | undefined;
+}
+
+export function TeamPage({ filters }: { filters: TeamSearch }) {
   const users = useQuery({ queryKey: ["users"], queryFn: usersApi.list });
+  const search = (filters.search ?? "").trim().toLowerCase();
+  const setFilters = useFilterNavigation("/equipe", filters);
+  const visible = (users.data ?? []).filter((user) =>
+    `${displayName(user)} ${user.email} ${ROLE_LABELS[user.role]}`.toLowerCase().includes(search),
+  );
+  const fields: FilterField<TeamSearch>[] = [
+    { type: "search", key: "search", label: "Rechercher", placeholder: "Nom, e-mail, rôle…" },
+  ];
   return (
     <div className="space-y-6">
       <PageHeader
@@ -390,9 +430,11 @@ export function TeamPage() {
         actions={<InviteDialog />}
       />
       <Panel>
+        <FilterBar fields={fields} values={{ search: filters.search }} onChange={setFilters} />
         {users.isPending && <Loading />}
         {users.isError && <ErrorState message={errorMessage(users.error)} />}
-        {users.data && (
+        {users.data && visible.length === 0 && <EmptyState title="Aucun résultat" />}
+        {visible.length > 0 && (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-muted-foreground">
@@ -403,7 +445,7 @@ export function TeamPage() {
               </tr>
             </thead>
             <tbody>
-              {users.data.map((user) => (
+              {visible.map((user) => (
                 <UserRow key={user.id} user={user} />
               ))}
             </tbody>
@@ -416,26 +458,39 @@ export function TeamPage() {
 
 // --- Journal d'activité ------------------------------------------------------------------------
 
-const ACTIONS: Record<string, string> = {
-  create: "Création",
-  update: "Modification",
-  delete: "Suppression",
-  restore: "Restauration",
-  invite: "Invitation",
-  activate: "Activation",
-  login: "Connexion",
-  logout: "Déconnexion",
-};
+export interface ActivitySearch {
+  action?: string | undefined;
+  page?: number | undefined;
+}
 
-export function ActivityPage() {
-  const [action, setAction] = useState("");
-  const [offset, setOffset] = useState(0);
-  const filters = { action: action || undefined, offset };
+export function ActivityPage({ filters }: { filters: ActivitySearch }) {
+  const page = filters.page ?? 1;
+  const query = { action: filters.action, offset: (page - 1) * PAGE_SIZE };
   const entries = useQuery({
-    queryKey: ["activity", filters],
-    queryFn: () => activityApi.list(filters),
+    queryKey: ["activity", query],
+    queryFn: () => activityApi.list(query),
     placeholderData: keepPreviousData,
   });
+  const setFilters = useFilterNavigation("/journal", filters);
+
+  const totalPages = entries.data ? Math.max(1, Math.ceil(entries.data.total / PAGE_SIZE)) : 1;
+  const currentPage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (!entries.data || entries.isPlaceholderData) return;
+    if (page !== currentPage) {
+      setFilters({ page: currentPage }, { replace: true });
+    }
+  }, [currentPage, entries.data, entries.isPlaceholderData, page, setFilters]);
+  const fields: FilterField<ActivitySearch>[] = [
+    {
+      type: "select",
+      key: "action",
+      label: "Filtrer par action",
+      allLabel: "Toutes les actions",
+      options: Object.entries(ACTIVITY_ACTIONS).map(([value, label]) => ({ value, label })),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -446,13 +501,13 @@ export function ActivityPage() {
           <>
             <Button
               variant="outline"
-              onClick={() => download(activityApi.exportPath("xlsx", filters), "journal.xlsx")}
+              onClick={() => download(activityApi.exportPath("xlsx", query), "journal.xlsx")}
             >
               <Download className="size-4" /> Excel
             </Button>
             <Button
               variant="outline"
-              onClick={() => download(activityApi.exportPath("csv", filters), "journal.csv")}
+              onClick={() => download(activityApi.exportPath("csv", query), "journal.csv")}
             >
               <Download className="size-4" /> CSV
             </Button>
@@ -460,22 +515,7 @@ export function ActivityPage() {
         }
       />
       <Panel>
-        <select
-          value={action}
-          onChange={(event) => {
-            setAction(event.target.value);
-            setOffset(0);
-          }}
-          className="mb-4 h-10 rounded-md border border-input bg-background px-3 text-sm"
-          aria-label="Filtrer par action"
-        >
-          <option value="">Toutes les actions</option>
-          {Object.entries(ACTIONS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <FilterBar fields={fields} values={{ action: filters.action }} onChange={setFilters} />
         {entries.isPending && <Loading />}
         {entries.isError && <ErrorState message={errorMessage(entries.error)} />}
         {entries.data && (
@@ -497,7 +537,7 @@ export function ActivityPage() {
                     </td>
                     <td className="py-2 pr-4">{entry.actorName}</td>
                     <td className="py-2 pr-4">
-                      <Badge>{ACTIONS[entry.action] ?? entry.action}</Badge>
+                      <Badge>{ACTIVITY_ACTIONS[entry.action] ?? entry.action}</Badge>
                     </td>
                     <td className="py-2">
                       {entry.entityLabel}
@@ -512,9 +552,9 @@ export function ActivityPage() {
               </tbody>
             </table>
             <Pagination
-              currentPage={offset / PAGE_SIZE + 1}
-              totalPages={Math.ceil(entries.data.total / PAGE_SIZE)}
-              onPageChange={(page) => setOffset((page - 1) * PAGE_SIZE)}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(next) => setFilters({ page: next })}
             />
           </>
         )}

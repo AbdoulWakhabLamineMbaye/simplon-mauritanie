@@ -2,27 +2,27 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { RequirePermission } from "@/components/layout/RequirePermission";
 import { InboxPage, type InboxSearch } from "@/features/inbox/InboxFeature";
-import type { SubmissionKind } from "@/lib/api/types";
-
-const KINDS: SubmissionKind[] = [
-  "contact",
-  "training_application",
-  "job_application",
-  "spontaneous_application",
-  "partnership_request",
-];
+import { SUBMISSION_KINDS } from "@/lib/api/types";
+import { readChoice, readFlag, readPage, readText } from "@/lib/filters";
 
 export const Route = createFileRoute("/_app/demandes/")({
-  validateSearch: (search: Record<string, unknown>): InboxSearch => ({
-    ...(KINDS.includes(search["kind"] as SubmissionKind)
-      ? { kind: search["kind"] as SubmissionKind }
-      : {}),
-    ...(typeof search["status"] === "string" ? { status: search["status"] } : {}),
-    ...(typeof search["search"] === "string" ? { search: search["search"] } : {}),
-    ...(search["unread"] === true || search["unread"] === "true" ? { unread: true } : {}),
-    ...(search["trashed"] === true || search["trashed"] === "true" ? { trashed: true } : {}),
-    ...(Number(search["page"]) > 1 ? { page: Number(search["page"]) } : {}),
-  }),
+  validateSearch: (search: Record<string, unknown>): InboxSearch => {
+    const kind = readChoice(search["kind"], SUBMISSION_KINDS);
+    const status = readText(search["status"]);
+    const text = readText(search["search"]);
+    const unread = readFlag(search["unread"]);
+    const trashed = readFlag(search["trashed"]);
+    const page = readPage(search["page"]);
+
+    return {
+      ...(kind ? { kind } : {}),
+      ...(status ? { status } : {}),
+      ...(text ? { search: text } : {}),
+      ...(unread ? { unread } : {}),
+      ...(trashed ? { trashed } : {}),
+      ...(page ? { page } : {}),
+    };
+  },
   component: function RouteComponent() {
     return (
       <RequirePermission permission="inbox.manage">

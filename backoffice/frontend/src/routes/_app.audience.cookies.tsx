@@ -1,13 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { RequirePermission } from "@/components/layout/RequirePermission";
-import { CookiesPage } from "@/features/admin/AdminFeatures";
+import { CookiesPage, type CookiesSearch } from "@/features/admin/AdminFeatures";
+import { readText } from "@/lib/filters";
 
 export const Route = createFileRoute("/_app/audience/cookies")({
+  validateSearch: (search: Record<string, unknown>): CookiesSearch => {
+    const text = readText(search["search"]);
+    return text ? { search: text } : {};
+  },
   component: function RouteComponent() {
     return (
       <RequirePermission permission="audience.manage">
-        <CookiesPage />
+        <CookiesPage filters={Route.useSearch()} />
       </RequirePermission>
     );
   },

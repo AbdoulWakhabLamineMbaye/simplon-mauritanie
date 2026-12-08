@@ -1,20 +1,14 @@
 import { FieldsForm } from "@/components/forms/FieldsForm";
 import { Pagination } from "@/components/shared/pagination";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
-import { Check, ExternalLink, Plus, Save, Search, Trash2 } from "lucide-react";
+import { Check, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 import {
   ConfirmButton,
   EmptyState,
@@ -25,21 +19,27 @@ import {
   PublicationBadge,
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 
-import type { ContentItem, PublicationStatus } from "@/lib/api/types";
+import {
+  ContentItem,
+  PublicationStatus,
+  PUBLICATION_STATUSES,
+  PUBLICATION_STATUS_LABELS,
+} from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
+import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
 import { displayName, useCan } from "@/lib/session";
 
@@ -67,24 +67,39 @@ function cellValue(
   }
 }
 
-/** Liste d'une collection : recherche, statut, accès à l'édition. Identique pour toutes les collections. */
+export interface CollectionSearch {
+  search?: string | undefined;
+  status?: PublicationStatus | undefined;
+  page?: number | undefined;
+}
 
-export function CollectionList({ collection }: { collection: CollectionDefinition }) {
+const PAGE_SIZE = 10;
+
+/** Liste d'une collection : recherche, statut, accès à l'édition. Identique pour toutes les collections. */
+export function CollectionList({
+  collection,
+  filters,
+}: {
+  collection: CollectionDefinition;
+  filters: CollectionSearch;
+}) {
   const items = useQuery({
     queryKey: ["content", collection.key],
     queryFn: () => contentApi.list(collection.path, collection.many),
   });
 
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<"all" | PublicationStatus>("all");
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
+  const search = filters.search ?? "";
+  const status = filters.status;
+  const page = filters.page ?? 1;
+  const setFilters = useFilterNavigation("/contenus/$collection", filters, {
+    collection: collection.key,
+  });
 
   const visible = useMemo(
     () =>
       (items.data ?? []).filter(
         (item) =>
-          (status === "all" || item.status === status) &&
+          (status === undefined || item.status === status) &&
           String(item[collection.titleField] ?? "")
             .toLowerCase()
             .includes(search.trim().toLowerCase()),
@@ -92,14 +107,27 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
     [items.data, search, status, collection.titleField],
   );
 
-  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
-  const page = Math.min(currentPage, totalPages);
-
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
   const paginatedItems = useMemo(() => {
-    const startIndex = (page - 1) * pageSize;
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
 
-    return visible.slice(startIndex, startIndex + pageSize);
-  }, [visible, page]);
+    return visible.slice(startIndex, startIndex + PAGE_SIZE);
+  }, [visible, currentPage]);
+
+  const fields: FilterField<CollectionSearch>[] = [
+    { type: "search", key: "search", label: "Rechercher", placeholder: "Rechercher…" },
+    {
+      type: "select",
+      key: "status",
+      label: "Filtrer par statut",
+      allLabel: "Tous les statuts",
+      options: PUBLICATION_STATUSES.map((value) => ({
+        value,
+        label: PUBLICATION_STATUS_LABELS[value],
+      })),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -120,43 +148,11 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
       />
 
       <Panel>
-        <div className="mb-4 flex flex-wrap gap-3">
-          <div className="relative min-w-60 flex-1">
-            <Search
-              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-
-            <Input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Rechercher…"
-              className="pl-9"
-              aria-label="Rechercher"
-            />
-          </div>
-
-          <Select
-            value={status}
-            onValueChange={(value) => {
-              setStatus(value as typeof status);
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="h-10 w-[180px]" aria-label="Filtrer par statut">
-              <SelectValue placeholder="Tous les statuts" />
-            </SelectTrigger>
-
-            <SelectContent>
-              <SelectItem value="all">Tous les statuts</SelectItem>
-              <SelectItem value="published">Publiés</SelectItem>
-              <SelectItem value="draft">Brouillons</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <FilterBar
+          fields={fields}
+          values={{ search: filters.search, status: filters.status }}
+          onChange={setFilters}
+        />
 
         {items.isPending && <Loading />}
 
@@ -221,7 +217,12 @@ export function CollectionList({ collection }: { collection: CollectionDefinitio
               </TableBody>
             </Table>
 
-            <Pagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} />
+            {/* Pagination mutualisée */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(next) => setFilters({ page: next })}
+            />
           </>
         )}
       </Panel>

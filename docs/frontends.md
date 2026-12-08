@@ -63,6 +63,7 @@ Principes :
 - **Les permissions de la session** (renvoyées par l'API) masquent menus et actions ; l'API refuse de toute façon ce qui n'est pas permis.
 - Session expirée : retour à la connexion, puis à la page en cours.
 - Données mises en cache et invalidées par TanStack Query après chaque modification.
+- **Filtres et pagination dans l'adresse** : chaque liste décrit ses filtres dans `validateSearch` (helpers de `lib/filters.ts`) et les affiche avec la barre commune `FilterBar`. Un rechargement ou le bouton Précédent restitue les mêmes filtres et la même page.
 
 ### Commandes
 

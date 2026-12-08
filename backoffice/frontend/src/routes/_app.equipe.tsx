@@ -1,13 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { RequirePermission } from "@/components/layout/RequirePermission";
-import { TeamPage } from "@/features/admin/AdminFeatures";
+import { TeamPage, type TeamSearch } from "@/features/admin/AdminFeatures";
+import { readText } from "@/lib/filters";
 
 export const Route = createFileRoute("/_app/equipe")({
+  validateSearch: (search: Record<string, unknown>): TeamSearch => {
+    const text = readText(search["search"]);
+    return text ? { search: text } : {};
+  },
   component: function RouteComponent() {
     return (
       <RequirePermission permission="users.manage">
-        <TeamPage />
+        <TeamPage filters={Route.useSearch()} />
       </RequirePermission>
     );
   },

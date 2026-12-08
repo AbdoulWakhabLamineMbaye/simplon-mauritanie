@@ -1,10 +1,12 @@
-import { Pagination } from "@/components/shared/pagination";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
-import { Download, FileText, Mail, Phone, RotateCcw, Save, Search, Trash2 } from "lucide-react";
+import { Download, FileText, Mail, Phone, RotateCcw, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
+import { Pagination } from "@/components/shared/pagination";
 import {
   Badge,
   ConfirmButton,
@@ -15,14 +17,13 @@ import {
   Panel,
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadFile, errorMessage } from "@/lib/api/client";
 import { submissionsApi } from "@/lib/api/endpoints";
 import type { Submission, SubmissionKind, SubmissionsMeta } from "@/lib/api/types";
+import { useFilterNavigation } from "@/lib/filters";
 import { formatBytes, formatDateTime, formatPercent, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Breadcrumb } from "@/components/shared/breadcrumb";
 
 const metaQuery = {
   queryKey: ["submissions-meta"],
@@ -60,10 +61,8 @@ export interface InboxSearch {
 
 /** Boîte de réception : toutes les demandes du site, filtrables, avec actions groupées. */
 export function InboxPage({ filters }: { filters: InboxSearch }) {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const meta = useMeta();
-  const [search, setSearch] = useState(filters.search ?? "");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const list = useQuery({
     queryKey: ["submissions", filters],
@@ -71,8 +70,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     placeholderData: keepPreviousData,
   });
 
-  const setFilters = (changes: Partial<InboxSearch>) =>
-    void navigate({ to: "/demandes", search: { ...filters, page: undefined, ...changes } });
+  const setFilters = useFilterNavigation("/demandes", filters);
 
   useEffect(() => setSelected(new Set()), [filters]);
 
@@ -88,6 +86,29 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
   const kind = filters.kind;
   const statuses = kind ? (kindInfo(meta.data, kind)?.statuses ?? []) : [];
   const pageCount = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
+  const statusField: FilterField<InboxSearch>[] =
+    statuses.length > 0
+      ? [
+          {
+            type: "select",
+            key: "status",
+            label: "Statut",
+            allLabel: "Tous les statuts",
+            options: statuses.map((status) => ({ value: status.value, label: status.label })),
+          },
+        ]
+      : [];
+  const fields: FilterField<InboxSearch>[] = [
+    {
+      type: "search",
+      key: "search",
+      label: "Rechercher",
+      placeholder: "Nom, e-mail, téléphone, objet…",
+    },
+    ...statusField,
+    { type: "checkbox", key: "unread", label: "Non lues" },
+    { type: "checkbox", key: "trashed", label: "Corbeille" },
+  ];
 
   return (
     <div className="space-y-6">
@@ -159,68 +180,29 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
       </div>
 
       <Panel>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <form
-            className="relative min-w-60 flex-1"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setFilters({ search: search || undefined });
-            }}
-          >
-            <Search
-              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Nom, e-mail, téléphone, objet…"
-              className="pl-9"
-              aria-label="Rechercher"
-            />
-          </form>
-          {statuses.length > 0 && (
-            <select
-              value={filters.status ?? ""}
-              onChange={(event) => setFilters({ status: event.target.value || undefined })}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-              aria-label="Statut"
-            >
-              <option value="">Tous les statuts</option>
-              {statuses.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </select>
-          )}
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={Boolean(filters.unread)}
-              onChange={(event) => setFilters({ unread: event.target.checked || undefined })}
-            />
-            Non lues
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={Boolean(filters.trashed)}
-              onChange={(event) => setFilters({ trashed: event.target.checked || undefined })}
-            />
-            Corbeille
-          </label>
-          {selected.size > 0 && !filters.trashed && (
-            <ConfirmButton
-              title={`Mettre ${selected.size} demande(s) à la corbeille ?`}
-              description="Elles restent restaurables depuis la corbeille."
-              confirmLabel="Mettre à la corbeille"
-              onConfirm={() => trash.mutateAsync()}
-            >
-              <Trash2 className="size-4" /> Corbeille ({selected.size})
-            </ConfirmButton>
-          )}
-        </div>
+        <FilterBar
+          fields={fields}
+          values={{
+            search: filters.search,
+            status: filters.status,
+            unread: filters.unread,
+            trashed: filters.trashed,
+          }}
+          onChange={setFilters}
+          actions={
+            selected.size > 0 &&
+            !filters.trashed && (
+              <ConfirmButton
+                title={`Mettre ${selected.size} demande(s) à la corbeille ?`}
+                description="Elles restent restaurables depuis la corbeille."
+                confirmLabel="Mettre à la corbeille"
+                onConfirm={() => trash.mutateAsync()}
+              >
+                <Trash2 className="size-4" /> Corbeille ({selected.size})
+              </ConfirmButton>
+            )
+          }
+        />
 
         {list.isPending && <Loading />}
         {list.isError && (
@@ -529,14 +511,31 @@ export function SubmissionDetail({ id }: { id: string }) {
   );
 }
 
+export interface InboxStatsSearch {
+  kind?: SubmissionKind | undefined;
+}
+
 /** Statistiques des demandes : par statut et selon les regroupements propres à chaque formulaire. */
-export function InboxStatsPage() {
+export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   const meta = useMeta();
-  const [kind, setKind] = useState<SubmissionKind | undefined>(undefined);
+  const kind = filters.kind;
   const stats = useQuery({
     queryKey: ["submission-stats", kind],
     queryFn: () => submissionsApi.stats(kind),
   });
+  const setFilters = useFilterNavigation("/demandes/statistiques", filters);
+  const kindFields: FilterField<InboxStatsSearch>[] = [
+    {
+      type: "select",
+      key: "kind",
+      label: "Type de demande",
+      allLabel: "Tous les types",
+      options: (meta.data?.kinds ?? []).map((item) => ({
+        value: item.kind,
+        label: item.label,
+      })),
+    },
+  ];
   const info = kind ? kindInfo(meta.data, kind) : undefined;
   const fieldLabel = (key: string) =>
     key === "subject" ? "Objet" : (info?.fields.find((field) => field.key === key)?.label ?? key);
@@ -580,21 +579,7 @@ export function InboxStatsPage() {
         title="Statistiques des demandes"
         description="Répartition des demandes actives (hors corbeille)."
       />
-      <select
-        value={kind ?? ""}
-        onChange={(event) =>
-          setKind((event.target.value || undefined) as SubmissionKind | undefined)
-        }
-        className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-        aria-label="Type de demande"
-      >
-        <option value="">Tous les types</option>
-        {meta.data?.kinds.map((item) => (
-          <option key={item.kind} value={item.kind}>
-            {item.label}
-          </option>
-        ))}
-      </select>
+      <FilterBar fields={kindFields} values={{ kind }} onChange={setFilters} className="mb-0" />
       {stats.isPending && <Loading />}
       {stats.isError && <ErrorState message={errorMessage(stats.error)} />}
       {stats.data && (

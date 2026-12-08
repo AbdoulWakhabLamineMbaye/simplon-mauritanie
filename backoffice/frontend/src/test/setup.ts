@@ -18,3 +18,11 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// Radix (Select, Checkbox) s'appuie sur les API Pointer Events absentes de jsdom.
+Object.defineProperties(Element.prototype, {
+  hasPointerCapture: { writable: true, value: () => false },
+  setPointerCapture: { writable: true, value: () => {} },
+  releasePointerCapture: { writable: true, value: () => {} },
+  scrollIntoView: { writable: true, value: () => {} },
+});
