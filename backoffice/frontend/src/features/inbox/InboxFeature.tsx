@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { downloadFile, errorMessage } from "@/lib/api/client";
 import { submissionsApi } from "@/lib/api/endpoints";
 import type { Submission, SubmissionKind, SubmissionsMeta } from "@/lib/api/types";
-import { applyFilterChange } from "@/lib/filters";
+import { useFilterNavigation } from "@/lib/filters";
 import { formatBytes, formatDateTime, formatPercent, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +61,6 @@ export interface InboxSearch {
 
 /** Boîte de réception : toutes les demandes du site, filtrables, avec actions groupées. */
 export function InboxPage({ filters }: { filters: InboxSearch }) {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const meta = useMeta();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -71,12 +70,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     placeholderData: keepPreviousData,
   });
 
-  const setFilters = (changes: Partial<InboxSearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/demandes",
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useFilterNavigation("/demandes", filters);
 
   useEffect(() => setSelected(new Set()), [filters]);
 
@@ -525,18 +519,12 @@ export interface InboxStatsSearch {
 
 export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   const meta = useMeta();
-  const navigate = useNavigate();
   const kind = filters.kind;
   const stats = useQuery({
     queryKey: ["submission-stats", kind],
     queryFn: () => submissionsApi.stats(kind),
   });
-  const setFilters = (changes: Partial<InboxStatsSearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/demandes/statistiques",
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useFilterNavigation("/demandes/statistiques", filters);
   const kindFields: FilterField<InboxStatsSearch>[] = [
     {
       type: "select",

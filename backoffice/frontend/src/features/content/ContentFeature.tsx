@@ -35,7 +35,7 @@ import type { ContentItem, PublicationStatus } from "@/lib/api/types";
 import { PUBLICATION_STATUSES, PUBLICATION_STATUS_LABELS } from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
-import { applyFilterChange } from "@/lib/filters";
+import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
 import { displayName, useCan } from "@/lib/session";
 
@@ -78,7 +78,6 @@ export function CollectionList({
   collection: CollectionDefinition;
   filters: CollectionSearch;
 }) {
-  const navigate = useNavigate();
   const items = useQuery({
     queryKey: ["content", collection.key],
     queryFn: () => contentApi.list(collection.path, collection.many),
@@ -87,13 +86,9 @@ export function CollectionList({
   const search = filters.search ?? "";
   const status = filters.status;
   const page = filters.page ?? 1;
-  const setFilters = (changes: Partial<CollectionSearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/contenus/$collection",
-      params: { collection: collection.key },
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useFilterNavigation("/contenus/$collection", filters, {
+    collection: collection.key,
+  });
 
   const visible = useMemo(
     () =>

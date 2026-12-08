@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/api/client";
 import { categoriesApi } from "@/lib/api/endpoints";
 import type { TrainingCategory } from "@/lib/api/types";
-import { applyFilterChange } from "@/lib/filters";
+import { useFilterNavigation } from "@/lib/filters";
 import { useCan } from "@/lib/session";
 
 function CategoryRow({ category, canDelete }: { category: TrainingCategory; canDelete: boolean }) {
@@ -86,18 +85,12 @@ export interface CategoriesSearch {
 
 /** Catégories de formations : filtres de la page « Formations ». */
 export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const canDelete = useCan("content.delete");
   const categories = useQuery({ queryKey: ["categories"], queryFn: categoriesApi.list });
   const [name, setName] = useState("");
   const search = (filters.search ?? "").trim().toLowerCase();
-  const setFilters = (changes: Partial<CategoriesSearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/categories",
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useFilterNavigation("/categories", filters);
   const visible = (categories.data ?? []).filter((category) =>
     `${category.name} ${category.description}`.toLowerCase().includes(search),
   );

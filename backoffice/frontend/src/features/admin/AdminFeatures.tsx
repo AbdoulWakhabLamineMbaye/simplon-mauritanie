@@ -1,7 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Download, Mail, Plus, Save, Send, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
@@ -44,7 +43,7 @@ import {
   type NewTeamUser,
 } from "@/lib/api/endpoints";
 import type { Role, TeamUser } from "@/lib/api/types";
-import { applyFilterChange } from "@/lib/filters";
+import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { displayName, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 
@@ -61,15 +60,9 @@ export interface NewsletterSearch {
 
 export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const subscribers = useQuery({ queryKey: ["subscribers"], queryFn: newsletterApi.list });
   const search = (filters.search ?? "").trim().toLowerCase();
-  const setFilters = (changes: Partial<NewsletterSearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/audience/newsletter",
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useFilterNavigation("/audience/newsletter", filters);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["subscribers"] });
   const visible = (subscribers.data ?? []).filter((subscriber) =>
     subscriber.email.toLowerCase().includes(search),
@@ -179,15 +172,9 @@ export interface CookiesSearch {
 }
 
 export function CookiesPage({ filters }: { filters: CookiesSearch }) {
-  const navigate = useNavigate();
   const stats = useQuery({ queryKey: ["consent-stats"], queryFn: consentsApi.stats });
   const search = (filters.search ?? "").trim().toLowerCase();
-  const setFilters = (changes: Partial<CookiesSearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/audience/cookies",
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useFilterNavigation("/audience/cookies", filters);
   const visibleVersions = (stats.data?.byVersion ?? []).filter((row) =>
     `version ${row.version}`.toLowerCase().includes(search),
   );
@@ -426,15 +413,9 @@ export interface TeamSearch {
 }
 
 export function TeamPage({ filters }: { filters: TeamSearch }) {
-  const navigate = useNavigate();
   const users = useQuery({ queryKey: ["users"], queryFn: usersApi.list });
   const search = (filters.search ?? "").trim().toLowerCase();
-  const setFilters = (changes: Partial<TeamSearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/equipe",
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useFilterNavigation("/equipe", filters);
   const visible = (users.data ?? []).filter((user) =>
     `${displayName(user)} ${user.email} ${ROLE_LABELS[user.role]}`.toLowerCase().includes(search),
   );
@@ -483,7 +464,6 @@ export interface ActivitySearch {
 }
 
 export function ActivityPage({ filters }: { filters: ActivitySearch }) {
-  const navigate = useNavigate();
   const page = filters.page ?? 1;
   const query = { action: filters.action, offset: (page - 1) * PAGE_SIZE };
   const entries = useQuery({
@@ -491,15 +471,7 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
     queryFn: () => activityApi.list(query),
     placeholderData: keepPreviousData,
   });
-  const setFilters = useCallback(
-    (changes: Partial<ActivitySearch>, options?: { replace?: boolean }) =>
-      void navigate({
-        to: "/journal",
-        search: applyFilterChange(filters, changes),
-        ...(options?.replace ? { replace: true } : {}),
-      }),
-    [filters, navigate],
-  );
+  const setFilters = useFilterNavigation("/journal", filters);
 
   const totalPages = entries.data ? Math.max(1, Math.ceil(entries.data.total / PAGE_SIZE)) : 1;
   const currentPage = Math.min(page, totalPages);
