@@ -277,6 +277,18 @@ describe("AgencySection › info-bulles au clavier", () => {
     expect(tooltip).toBeVisible();
   });
 
+  it("masque aussi l'info-bulle ouverte au survol, sans focus sur le service", async () => {
+    await renderWithRouter(
+      <AgencySection
+        agency={{ ...agency, items: [{ title: "Bootcamps", text: "Formation intensive." }] }}
+      />,
+    );
+    const tooltip = screen.getByRole("tooltip", { hidden: true });
+    fireEvent.mouseEnter(screen.getByText("Bootcamps").closest("li")!);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(tooltip).not.toBeVisible();
+  });
+
   it("n'affiche plus de curseur « main » : un clic ne fait rien", async () => {
     await renderWithRouter(<AgencySection agency={agency} />);
     expect(screen.getByText("Développement web").closest("li")).not.toHaveClass("cursor-pointer");

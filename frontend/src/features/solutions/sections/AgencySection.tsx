@@ -1,5 +1,5 @@
 import { CircleCheck } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { Section } from "@/components/shared/layout";
 import { SectionHeading } from "@/components/shared/SectionHeading";
@@ -25,6 +25,15 @@ export type AgencyContent = Heading &
 function ServiceItem({ item, id }: { item: Card; id: string }) {
   // Échap masque l'info-bulle ; elle revient au prochain survol ou focus.
   const [dismissed, setDismissed] = useState(false);
+  // Écoute sur toute la page : au survol, le focus n'est pas sur le service, et Échap doit quand même
+  // fermer la bulle (WCAG 1.4.13).
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDismissed(true);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
   const check = (
     <CircleCheck aria-hidden="true" className="size-5 shrink-0 fill-brand-accent text-white" />
   );
@@ -39,9 +48,6 @@ function ServiceItem({ item, id }: { item: Card; id: string }) {
   return (
     <li
       className="group/service relative flex items-center gap-2.5 font-semibold text-primary dark:text-foreground"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") setDismissed(true);
-      }}
       onMouseEnter={() => setDismissed(false)}
       onFocus={() => setDismissed(false)}
     >
