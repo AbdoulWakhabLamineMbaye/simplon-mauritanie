@@ -62,7 +62,6 @@ function cellValue(
   }
 }
 
-/** Liste d'une collection : recherche, statut, accès à l'édition. Identique pour toutes les collections. */
 export interface CollectionSearch {
   search?: string | undefined;
   status?: PublicationStatus | undefined;
@@ -70,7 +69,7 @@ export interface CollectionSearch {
 }
 
 const PAGE_SIZE = 10;
-
+/** Liste d'une collection : recherche, statut, accès à l'édition. Identique pour toutes les collections. */
 export function CollectionList({
   collection,
   filters,
