@@ -516,7 +516,6 @@ export interface InboxStatsSearch {
 }
 
 /** Statistiques des demandes : par statut et selon les regroupements propres à chaque formulaire. */
-
 export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   const meta = useMeta();
   const kind = filters.kind;
