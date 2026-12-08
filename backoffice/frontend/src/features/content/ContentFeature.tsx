@@ -7,7 +7,6 @@ import { Check, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 import {
