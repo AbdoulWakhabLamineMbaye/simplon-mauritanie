@@ -31,8 +31,12 @@ import {
 import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 
-import type { ContentItem, PublicationStatus } from "@/lib/api/types";
-import { PUBLICATION_STATUSES, PUBLICATION_STATUS_LABELS } from "@/lib/api/types";
+import {
+  ContentItem,
+  PublicationStatus,
+  PUBLICATION_STATUSES,
+  PUBLICATION_STATUS_LABELS,
+} from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
 import { useFilterNavigation } from "@/lib/filters";
