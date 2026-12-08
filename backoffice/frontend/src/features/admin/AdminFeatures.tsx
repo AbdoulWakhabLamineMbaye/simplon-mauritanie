@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Download, Mail, Plus, Save, Send, Trash2 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
@@ -448,12 +448,25 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
     queryFn: () => activityApi.list(query),
     placeholderData: keepPreviousData,
   });
-  const setFilters = (changes: Partial<ActivitySearch>, options?: { replace?: boolean }) =>
-    void navigate({
-      to: "/journal",
-      search: applyFilterChange(filters, changes),
-      ...(options?.replace ? { replace: true } : {}),
-    });
+  const setFilters = useCallback(
+    (changes: Partial<ActivitySearch>, options?: { replace?: boolean }) =>
+      void navigate({
+        to: "/journal",
+        search: applyFilterChange(filters, changes),
+        ...(options?.replace ? { replace: true } : {}),
+      }),
+    [filters, navigate],
+  );
+
+  const totalPages = entries.data ? Math.max(1, Math.ceil(entries.data.total / PAGE_SIZE)) : 1;
+  const currentPage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (!entries.data || entries.isPlaceholderData) return;
+    if (page !== currentPage) {
+      setFilters({ page: currentPage }, { replace: true });
+    }
+  }, [currentPage, entries.data, entries.isPlaceholderData, page, setFilters]);
   const fields: FilterField<ActivitySearch>[] = [
     {
       type: "select",
@@ -524,8 +537,8 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
               </tbody>
             </table>
             <Pagination
-              currentPage={page}
-              totalPages={Math.max(1, Math.ceil(entries.data.total / PAGE_SIZE))}
+              currentPage={currentPage}
+              totalPages={totalPages}
               onPageChange={(next) => setFilters({ page: next })}
             />
           </>
