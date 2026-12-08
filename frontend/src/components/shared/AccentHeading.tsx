@@ -2,10 +2,10 @@ import { filled, type Heading } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 /**
- * En-tête des sections de La Fabrique (maquette) : sur-titre rouge précédé d'un point, titre de taille
+ * En-tête de section des maquettes (La Fabrique, Partenariats…) : sur-titre rouge précédé d'un point, titre de taille
  * moyenne, introduction facultative. `underline` : petit trait rouge sous le titre (« Nos chiffres »).
  */
-export function FabriqueHeading({
+export function AccentHeading({
   heading,
   id,
   align = "left",

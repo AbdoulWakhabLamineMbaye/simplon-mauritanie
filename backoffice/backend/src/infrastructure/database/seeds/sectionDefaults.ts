@@ -260,26 +260,76 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
 
   partnerships: {
     hero: {
-      eyebrow: "Partenariats",
-      title: "Engagez-vous pour un numérique inclusif",
+      eyebrow: "Simplon Mauritanie",
+      title: "Partenariats",
       description: "Entreprises, institutions, fondations : construisons ensemble.",
     },
     network: {
-      eyebrow: "Réseau d'entreprises",
+      eyebrow: "Partenariats & impact",
       title: "Rejoignez notre réseau d'entreprises",
+      description:
+        "Ensemble, agissons pour un numérique inclusif et créateur d'emplois en Mauritanie. Rejoignez notre réseau de partenaires engagés et co-construisez avec Simplon l'avenir des talents tech.",
+      imageUrl: "",
+      image2Url: "",
+      image3Url: "",
+      cards: [
+        { icon: "graduation-cap", title: "Formation", text: "Participez à la formation et au recrutement de talents tech qualifiés." },
+        { icon: "user-check", title: "Recrutement", text: "Accédez à des talents formés aux compétences dont vous avez besoin." },
+      ],
+      ctaLabel: "Nous rejoindre",
+      ctaUrl: "/partenariats/demande",
+    },
+    solidarity: {
+      eyebrow: "Engagement solidaire",
+      title: "Agissez concrètement pour un numérique inclusif",
       description: "",
       cards: [
-        { icon: "user-check", title: "Recruter", text: "Accédez à des talents formés aux compétences dont vous avez besoin." },
-        { icon: "graduation-cap", title: "Former", text: "Formez vos équipes aux métiers du numérique." },
+        { icon: "lightbulb", title: "Financer une formation", text: "Soutien direct aux apprenant·es pour leur permettre d'accéder à une formation de qualité." },
+        { icon: "lightbulb", title: "Co-financer un projet à impact", text: "Appui ponctuel sur des projets tech citoyens et innovants à fort impact social." },
+        { icon: "heart-handshake", title: "Soutenir un programme durable", text: "Vision long terme, engagement RSE structurant pour un impact durable." },
       ],
     },
-    solidarity: { eyebrow: "Engagement solidaire", title: "Soutenez nos programmes", description: "", cards: [] },
-    fabriques: { eyebrow: "Fabriques", title: "Créez une fabrique numérique", description: "", cards: [] },
-    partners: { eyebrow: "Ils nous font confiance", title: "Nos partenaires", description: "" },
+    fabriques: {
+      eyebrow: "",
+      title: "Implantez une fabrique numérique à votre image",
+      description: "",
+      cards: [
+        { icon: "building", title: "Créer une fabrique avec Simplon", text: "Bénéficiez de notre expertise pour concevoir, lancer et piloter votre fabrique numérique clé en main." },
+        { icon: "rocket", title: "Implanter une fabrique en autonomie", text: "Portez votre propre fabrique tout en profitant de notre accompagnement méthodologique et technique." },
+        { icon: "sparkles", title: "Transformer un existant en fabrique", text: "Modernisez votre centre de formation avec notre méthodologie labellisée Fabrique Numérique." },
+      ],
+    },
+    partners: {
+      eyebrow: "Notre réseau de partenaires",
+      title: "Former. Insérer. Collaborer. Impacter.",
+      description: "Découvrez les partenaires qui nous accompagnent dans notre mission de former et insérer les talents du numérique.",
+      groups: [
+        {
+          category: "recruiter",
+          title: "Ils recrutent nos talents formés aux métiers du numérique",
+          text: "De nombreuses entreprises font confiance à nos talents pour répondre à leurs besoins en compétences numériques. Nos alumni, formés aux réalités du terrain, intègrent rapidement les équipes.",
+        },
+        {
+          category: "pedagogical",
+          title: "Ils co-construisent des parcours pédagogiques ancrés dans la réalité",
+          text: "Nos partenaires s'impliquent à nos côtés pour renforcer l'impact de nos formations : mentorat, ateliers et interventions, pour une pédagogie connectée au monde professionnel.",
+        },
+        {
+          category: "social_impact",
+          title: "Ils soutiennent durablement nos programmes à fort impact social",
+          text: "Grands groupes, PME, startups, ONG ou collectivités : en co-finançant des programmes inclusifs ou en soutenant des projets tech solidaires, ils contribuent à un numérique plus accessible et responsable.",
+        },
+      ],
+    },
     form: {
-      eyebrow: "Contact",
-      title: "Devenir partenaire",
-      description: "Dites-nous comment vous souhaitez vous engager.",
+      eyebrow: "Partenariats",
+      title: "Devenez partenaire de Simplon Mauritanie",
+      description: "Rejoignez notre réseau et participez à la transformation numérique inclusive.",
+      steps: [
+        { title: "Votre engagement", text: "Recruter un talent, devenir partenaire pédagogique, financer des programmes ou créer une fabrique." },
+        { title: "Vos coordonnées", text: "Votre structure et la personne à contacter." },
+        { title: "Votre projet", text: "Quelques précisions sur vos besoins. Nous vous recontactons sous 48 h." },
+      ],
       successMessage: "Votre demande est bien enregistrée. Notre équipe partenariats vous contactera rapidement.",
     },
     faq: { eyebrow: "FAQ", title: "Vos questions sur les partenariats", description: "" },
