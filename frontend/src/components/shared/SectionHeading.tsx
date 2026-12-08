@@ -13,6 +13,7 @@ export function SectionHeading({
   inverse = false,
   variant = "default",
   className,
+  titleClassName,
   as: Title = "h2",
 }: {
   heading: Heading | undefined;
@@ -21,6 +22,8 @@ export function SectionHeading({
   inverse?: boolean;
   variant?: "default" | "display";
   className?: string;
+  /** Ajuste le titre (taille…), par exemple un titre « display » plus petit. */
+  titleClassName?: string;
   as?: "h1" | "h2" | "h3";
 }) {
   if (!heading || !filled(heading.title)) return null;
@@ -50,6 +53,7 @@ export function SectionHeading({
             ? "mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
             : "mt-3 text-3xl font-extrabold leading-tight sm:text-4xl",
           inverse ? "text-primary-foreground" : "text-primary dark:text-foreground",
+          titleClassName,
         )}
       >
         {heading.title}
