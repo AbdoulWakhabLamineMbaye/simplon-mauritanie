@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 
 import { AccentHeading } from "@/components/shared/AccentHeading";
+import { CarouselNav } from "@/components/shared/CarouselNav";
 import { Section } from "@/components/shared/layout";
 import {
   Carousel,
@@ -34,7 +35,10 @@ const SLIDE_DELAY_MS = 4000;
 function partnerGroups(content: PartnersContent | undefined, partners: Partner[]): PartnerGroup[] {
   const groups = (content?.groups ?? []).filter((group) => filled(group.title));
   if (groups.length > 0) return groups;
-  const categories = [...new Set(partners.map((partner) => partner.category))];
+  // Même ordre qu'avant la refonte (recruteurs, pédagogiques, impact social, financeurs, institutionnels).
+  const categories = (Object.keys(PARTNER_CATEGORY_LABELS) as PartnerCategory[]).filter(
+    (category) => partners.some((partner) => partner.category === category),
+  );
   return categories.map((category) => ({ category, title: PARTNER_CATEGORY_LABELS[category] }));
 }
 
@@ -84,8 +88,9 @@ export function PartnersSection({
 
 /**
  * Logos d'une famille en diaporama : quatre par diapositive (deux lignes de deux). Avec plusieurs
- * diapositives, il avance seul toutes les 4 secondes et revient au début ; il se met en pause sous la souris
- * ou quand le clavier est dedans. On peut aussi le faire glisser. Rien sans partenaire.
+ * diapositives, des flèches permettent de naviguer, et il avance seul toutes les 4 secondes (sauf si
+ * l'utilisateur réduit les animations), en pause sous la souris ou quand le clavier est dedans. Rien sans
+ * partenaire.
  */
 function LogoSlides({
   partners,
@@ -105,6 +110,8 @@ function LogoSlides({
 
   useEffect(() => {
     if (!api || !moving || paused) return;
+    // Comme le reste du site : pas de défilement automatique si l'utilisateur réduit les animations.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => api.scrollNext(), SLIDE_DELAY_MS);
     return () => window.clearInterval(timer);
   }, [api, moving, paused]);
@@ -134,6 +141,10 @@ function LogoSlides({
           ))}
         </CarouselContent>
       </Carousel>
+      {/* Flèches : revenir sur un logo passé trop vite, ou voir la suite sans défilement automatique. */}
+      {moving && (
+        <CarouselNav api={api} label={`logos « ${label} »`} className="mt-4 justify-center" />
+      )}
     </div>
   );
 }

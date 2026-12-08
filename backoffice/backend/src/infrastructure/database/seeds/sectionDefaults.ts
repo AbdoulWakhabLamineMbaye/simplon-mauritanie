@@ -106,7 +106,7 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
         { title: "Recrutez", text: "Stage, alternance, CDD ou CDI : nous vous accompagnons." },
       ],
       ctaLabel: "Devenir partenaire recruteur",
-      ctaUrl: "/partenariats",
+      ctaUrl: "/partenariats/demande?engagement=recruitment",
     },
     testimonials: {
       eyebrow: "Témoignages",
@@ -140,7 +140,7 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
       title: "Construisons ensemble le numérique inclusif",
       description: "Recrutement, mécénat, co-construction de parcours : il existe mille façons de s'engager.",
       ctaLabel: "Devenir partenaire",
-      ctaUrl: "/partenariats",
+      ctaUrl: "/partenariats/demande",
     },
   },
 

@@ -258,3 +258,31 @@ describe("PartnersSection › diaporama", () => {
     expect(screen.queryByRole("button", { name: /Afficher les logos/ })).not.toBeInTheDocument();
   });
 });
+
+describe("Retours de review", () => {
+  it("sans familles saisies, garde l'ordre fixe des catégories, quel que soit l'ordre de l'API", async () => {
+    await renderWithRouter(
+      <PartnersSection
+        content={{ title: "Nos partenaires" }}
+        partners={[
+          makePartner({ id: "a", name: "Institut", category: "institutional" }),
+          makePartner({ id: "b", name: "École", category: "pedagogical" }),
+          makePartner({ id: "c", name: "Entreprise", category: "recruiter" }),
+        ]}
+      />,
+    );
+    const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(titles).toEqual([
+      "Partenaires recruteurs",
+      "Partenaires pédagogiques",
+      "Partenaires institutionnels",
+    ]);
+  });
+
+  it("donne aux points des cartes une zone cliquable d'au moins 24 px", async () => {
+    await renderWithRouter(<NetworkSection network={network} />);
+    for (const dot of screen.getAllByRole("button", { name: /Afficher la carte/ })) {
+      expect(dot).toHaveClass("min-h-6", "min-w-6");
+    }
+  });
+});

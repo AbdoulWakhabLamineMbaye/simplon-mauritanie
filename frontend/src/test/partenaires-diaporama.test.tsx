@@ -6,9 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PartnersSection } from "@/features/partnerships/sections";
 import type { Partner } from "@/lib/api/types";
 
-// Dans jsdom, le carrousel ne défile pas vraiment : on le remplace par une version simple dont l'API
-// (`scrollNext`) est espionnée, pour vérifier le rythme du défilement automatique.
+// Dans jsdom, le carrousel ne défile pas vraiment : on le remplace par une version simple dont l'API est
+// espionnée (`scrollNext`, `scrollPrev`), avec ce qu'utilisent les flèches (`CarouselNav`).
 const scrollNext = vi.fn();
+const scrollPrev = vi.fn();
+const fakeApi = {
+  scrollNext,
+  scrollPrev,
+  canScrollPrev: () => true,
+  canScrollNext: () => true,
+  on: () => fakeApi,
+  off: () => fakeApi,
+};
 vi.mock("@/components/ui/carousel", () => ({
   Carousel: ({
     setApi,
@@ -19,7 +28,7 @@ vi.mock("@/components/ui/carousel", () => ({
     children: ReactNode;
     "aria-label"?: string;
   }) => {
-    useEffect(() => setApi?.({ scrollNext }), [setApi]);
+    useEffect(() => setApi?.(fakeApi), [setApi]);
     return (
       <div role="region" aria-label={props["aria-label"]}>
         {children}
@@ -48,11 +57,33 @@ const content = {
   groups: [{ category: "recruiter" as const, title: "Ils recrutent nos talents" }],
 };
 
+/** Simule le réglage « réduire les animations » du système. */
+function reduceMotion(reduce: boolean) {
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        matches: reduce && query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  );
+}
+
 beforeEach(() => {
   scrollNext.mockReset();
+  scrollPrev.mockReset();
+  reduceMotion(false);
   vi.useFakeTimers();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("PartnersSection › défilement automatique", () => {
   it("passe à la diapositive suivante toutes les 4 secondes", () => {
@@ -90,5 +121,30 @@ describe("PartnersSection › défilement automatique", () => {
     render(<PartnersSection partners={[partner(0), partner(1)]} content={content} />);
     act(() => vi.advanceTimersByTime(12000));
     expect(scrollNext).not.toHaveBeenCalled();
+  });
+});
+
+describe("PartnersSection › réduire les animations et flèches", () => {
+  const eight = () => Array.from({ length: 8 }, (_, i) => partner(i));
+
+  it("ne défile pas seul quand l'utilisateur réduit les animations", () => {
+    reduceMotion(true);
+    render(<PartnersSection partners={eight()} content={content} />);
+    act(() => vi.advanceTimersByTime(12000));
+    expect(scrollNext).not.toHaveBeenCalled();
+  });
+
+  it("propose des flèches pour passer d'une diapositive à l'autre", () => {
+    reduceMotion(true);
+    render(<PartnersSection partners={eight()} content={content} />);
+    fireEvent.click(screen.getByRole("button", { name: /vers la droite/ }));
+    expect(scrollNext).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: /vers la gauche/ }));
+    expect(scrollPrev).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'affiche pas de flèches quand une seule diapositive suffit", () => {
+    render(<PartnersSection partners={[partner(0)]} content={content} />);
+    expect(screen.queryByRole("button", { name: /Faire défiler/ })).not.toBeInTheDocument();
   });
 });

@@ -100,21 +100,27 @@ function CardsCarousel({ cards, label }: { cards: Card[]; label: string }) {
         </CarouselContent>
       </Carousel>
       {cards.length > 1 && (
-        <div className="mt-2 flex gap-2">
+        <div className="mt-1 flex">
           {cards.map((card, index) => (
+            // Zone cliquable de 24 × 24 px au moins (WCAG 2.5.8) ; le point est dessiné à l'intérieur.
             <button
               key={`${card.title}-${index}`}
               type="button"
               aria-label={`Afficher la carte ${index + 1} : ${card.title}`}
               aria-current={index === current}
               onClick={() => api?.scrollTo(index)}
-              className={cn(
-                "h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent",
-                index === current
-                  ? "w-6 bg-brand-accent"
-                  : "w-2 bg-border hover:bg-brand-accent/50",
-              )}
-            />
+              className="group/dot flex min-h-6 min-w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-2 rounded-full transition-all",
+                  index === current
+                    ? "w-6 bg-brand-accent"
+                    : "w-2 bg-border group-hover/dot:bg-brand-accent/50",
+                )}
+              />
+            </button>
           ))}
         </div>
       )}

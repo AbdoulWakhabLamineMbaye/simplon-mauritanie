@@ -168,7 +168,7 @@ const faqHeading = (): SectionBlueprint => ({
   fields: heading(),
 });
 
-/** Familles de partenaires proposées dans « Nos partenaires » (mêmes libellés que la fiche d'un partenaire). */
+/** Familles de partenaires proposées dans « Nos partenaires » : une par catégorie de partenaire. */
 const PARTNER_CATEGORY_OPTIONS: readonly { value: PartnerCategory; label: string }[] = PARTNER_CATEGORIES.map(
   (value) =>
     ({
