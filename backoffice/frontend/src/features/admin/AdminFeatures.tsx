@@ -71,7 +71,7 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
     subscriber.email.toLowerCase().includes(search),
   );
   const active = (subscribers.data ?? []).filter((subscriber) => subscriber.isActive).length;
-  const fields: FilterField[] = [
+  const fields: FilterField<NewsletterSearch>[] = [
     {
       type: "search",
       key: "search",
@@ -446,7 +446,7 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
   });
   const setFilters = (changes: Partial<ActivitySearch>) =>
     void navigate({ to: "/journal", search: applyFilterChange(filters, changes) });
-  const fields: FilterField[] = [
+  const fields: FilterField<ActivitySearch>[] = [
     {
       type: "select",
       key: "action",

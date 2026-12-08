@@ -88,24 +88,26 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
   const kind = filters.kind;
   const statuses = kind ? (kindInfo(meta.data, kind)?.statuses ?? []) : [];
   const pageCount = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
-  const fields: FilterField[] = [
-    {
-      type: "search",
-      key: "search",
-      label: "Rechercher",
-      placeholder: "Nom, e-mail, téléphone, objet…",
-    },
-    ...(statuses.length > 0
+  const statusField: FilterField<InboxSearch>[] =
+    statuses.length > 0
       ? [
           {
-            type: "select" as const,
+            type: "select",
             key: "status",
             label: "Statut",
             allLabel: "Tous les statuts",
             options: statuses.map((status) => ({ value: status.value, label: status.label })),
           },
         ]
-      : []),
+      : [];
+  const fields: FilterField<InboxSearch>[] = [
+    {
+      type: "search",
+      key: "search",
+      label: "Rechercher",
+      placeholder: "Nom, e-mail, téléphone, objet…",
+    },
+    ...statusField,
     { type: "checkbox", key: "unread", label: "Non lues" },
     { type: "checkbox", key: "trashed", label: "Corbeille" },
   ];
@@ -527,7 +529,7 @@ export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   });
   const setFilters = (changes: Partial<InboxStatsSearch>) =>
     void navigate({ to: "/demandes/statistiques", search: applyFilterChange(filters, changes) });
-  const kindFields: FilterField[] = [
+  const kindFields: FilterField<InboxStatsSearch>[] = [
     {
       type: "select",
       key: "kind",

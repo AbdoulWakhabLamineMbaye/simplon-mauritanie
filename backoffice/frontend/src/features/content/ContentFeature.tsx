@@ -113,7 +113,7 @@ export function CollectionList({
     return visible.slice(startIndex, startIndex + PAGE_SIZE);
   }, [visible, currentPage]);
 
-  const fields: FilterField[] = [
+  const fields: FilterField<CollectionSearch>[] = [
     { type: "search", key: "search", label: "Rechercher", placeholder: "Rechercher…" },
     {
       type: "select",

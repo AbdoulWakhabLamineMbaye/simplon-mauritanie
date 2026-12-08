@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 
-const FIELDS: FilterField[] = [
+type TestFilters = {
+  search?: string;
+  status?: string;
+  unread?: boolean;
+};
+
+const FIELDS: FilterField<TestFilters>[] = [
   { type: "search", key: "search", label: "Rechercher", placeholder: "Nom, e-mail…" },
   {
     type: "select",

@@ -2,7 +2,13 @@ import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { useState } from "react";
 import { fn } from "storybook/test";
 
-import { FilterBar, type FilterField, type FilterValues, type FilterOption } from "./filter-bar";
+import { FilterBar, type FilterField, type FilterOption } from "./filter-bar";
+
+type DemoFilters = {
+  search?: string;
+  status?: string;
+  unread?: boolean;
+};
 
 const STATUSES: FilterOption[] = [
   { value: "new", label: "Nouvelle" },
@@ -10,7 +16,7 @@ const STATUSES: FilterOption[] = [
   { value: "archived", label: "Archivée" },
 ];
 
-const FIELDS: FilterField[] = [
+const FIELDS: FilterField<DemoFilters>[] = [
   {
     type: "search",
     key: "search",
@@ -32,11 +38,14 @@ function FilterBarDemo({
   values: initialValues = {},
   onChange,
   ...props
-}: React.ComponentProps<typeof FilterBar>) {
-  const [values, setValues] = useState<FilterValues>(initialValues);
+}: Omit<React.ComponentProps<typeof FilterBar<DemoFilters>>, "values" | "onChange"> & {
+  values?: Partial<DemoFilters>;
+  onChange: (patch: Partial<DemoFilters>) => void;
+}) {
+  const [values, setValues] = useState<Partial<DemoFilters>>(initialValues);
 
   return (
-    <FilterBar
+    <FilterBar<DemoFilters>
       {...props}
       values={values}
       onChange={(patch) => {
@@ -49,7 +58,7 @@ function FilterBarDemo({
 
 const meta = {
   title: "UI/Barre de filtres",
-  component: FilterBar,
+  component: FilterBarDemo,
   tags: ["autodocs"],
   parameters: {
     layout: "padded",
@@ -59,7 +68,7 @@ const meta = {
     values: {},
     onChange: fn(),
   },
-} satisfies Meta<typeof FilterBar>;
+} satisfies Meta<typeof FilterBarDemo>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

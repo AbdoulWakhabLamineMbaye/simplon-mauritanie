@@ -16,27 +16,27 @@ import { cn } from "@/lib/utils";
 export type FilterOption = { value: string; label: string };
 
 /** Description d'un filtre : recherche libre, liste de choix ou case à cocher. */
-export type FilterField =
-  | { type: "search"; key: string; label: string; placeholder?: string | undefined }
+export type FilterField<T extends object = Record<string, FilterValue>> =
+  | { type: "search"; key: keyof T & string; label: string; placeholder?: string | undefined }
   | {
       type: "select";
-      key: string;
+      key: keyof T & string;
       label: string;
       /** Libellé de l'option qui désactive le filtre. */
       allLabel: string;
       options: readonly FilterOption[];
     }
-  | { type: "checkbox"; key: string; label: string };
+  | { type: "checkbox"; key: keyof T & string; label: string };
 
 /** `undefined` = filtre inactif, donc absent de l'adresse. */
 export type FilterValue = string | boolean | undefined;
 export type FilterValues = Record<string, FilterValue>;
 
-interface FilterBarProps {
-  fields: readonly FilterField[];
-  values: FilterValues;
+interface FilterBarProps<T extends object = Record<string, FilterValue>> {
+  fields: readonly FilterField<T>[];
+  values: Partial<T>;
   /** Reçoit uniquement les clés modifiées. */
-  onChange: (patch: FilterValues) => void;
+  onChange: (patch: Partial<T>) => void;
   /** Délai avant d'émettre la saisie de recherche. */
   debounceMs?: number;
   /** Actions de la liste (sélection groupée…) affichées à droite des filtres. */
@@ -51,13 +51,13 @@ function isActive(value: FilterValue): boolean {
   return value !== undefined && value !== false && value !== "";
 }
 
-function SearchField({
+function SearchField<T extends object>({
   field,
   value,
   onChange,
   debounceMs,
 }: {
-  field: Extract<FilterField, { type: "search" }>;
+  field: Extract<FilterField<T>, { type: "search" }>;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   debounceMs: number;
@@ -107,12 +107,12 @@ function SearchField({
   );
 }
 
-function CheckboxField({
+function CheckboxField<T extends object>({
   field,
   value,
   onChange,
 }: {
-  field: Extract<FilterField, { type: "checkbox" }>;
+  field: Extract<FilterField<T>, { type: "checkbox" }>;
   value: boolean | undefined;
   onChange: (value: true | undefined) => void;
 }) {
@@ -132,15 +132,15 @@ function CheckboxField({
 }
 
 /** Barre de filtres commune à toutes les listes : recherche, listes de choix, cases à cocher. */
-export function FilterBar({
+export function FilterBar<T extends object>({
   fields,
   values,
   onChange,
   debounceMs = 300,
   actions,
   className,
-}: FilterBarProps) {
-  const hasActiveFilter = fields.some((field) => isActive(values[field.key]));
+}: FilterBarProps<T>) {
+  const hasActiveFilter = fields.some((field) => isActive(values[field.key] as FilterValue));
 
   return (
     <div className={cn("mb-4 flex flex-wrap items-center gap-3", className)}>
@@ -150,16 +150,16 @@ export function FilterBar({
         className="flex min-w-0 flex-1 flex-wrap items-center gap-3"
       >
         {fields.map((field) => {
-          const current = values[field.key];
+          const current = values[field.key] as FilterValue;
 
           if (field.type === "search") {
             return (
-              <SearchField
+              <SearchField<T>
                 key={field.key}
                 field={field}
                 value={typeof current === "string" ? current : undefined}
                 debounceMs={debounceMs}
-                onChange={(value) => onChange({ [field.key]: value })}
+                onChange={(value) => onChange({ [field.key]: value } as Partial<T>)}
               />
             );
           }
@@ -170,7 +170,7 @@ export function FilterBar({
                 key={field.key}
                 value={typeof current === "string" && current !== "" ? current : ALL}
                 onValueChange={(value) =>
-                  onChange({ [field.key]: value === ALL ? undefined : value })
+                  onChange({ [field.key]: value === ALL ? undefined : value } as Partial<T>)
                 }
               >
                 <SelectTrigger className="h-10 w-[180px]" aria-label={field.label}>
@@ -189,11 +189,11 @@ export function FilterBar({
           }
 
           return (
-            <CheckboxField
+            <CheckboxField<T>
               key={field.key}
               field={field}
               value={current === true ? true : undefined}
-              onChange={(value) => onChange({ [field.key]: value })}
+              onChange={(value) => onChange({ [field.key]: value } as Partial<T>)}
             />
           );
         })}
@@ -204,7 +204,9 @@ export function FilterBar({
             variant="ghost"
             size="sm"
             onClick={() =>
-              onChange(Object.fromEntries(fields.map((field) => [field.key, undefined])))
+              onChange(
+                Object.fromEntries(fields.map((field) => [field.key, undefined])) as Partial<T>,
+              )
             }
           >
             <X className="size-4" /> Réinitialiser
