@@ -66,6 +66,26 @@ describe("sections de pages", () => {
     expect(saved.body.section.content.images[0].imageUrl).toBe(imageUrl);
   });
 
+  it("accepte une image propre à chaque carte de « Notre pédagogie » (La Fabrique)", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+    const save = (items: object[]) =>
+      asEditor
+        .put(`${API}/admin/pages/fabrique/sections/pedagogy`)
+        .send({ content: { title: "Notre pédagogie", items }, status: "published" });
+
+    await save([{ title: "Pair programming", imageUrl: "https://exemple.com/x.png" }]).expect(400);
+
+    const imageUrl = await uploadImage(asEditor);
+    const saved = await save([
+      { title: "Pair programming", text: "On code à deux.", imageUrl },
+      { title: "Coaching et mentorat" },
+    ]).expect(200);
+    expect(saved.body.section.content.items[0].imageUrl).toBe(imageUrl);
+    // Une carte sans image reste valide : le site affiche alors l'image par défaut de la section.
+    expect(saved.body.section.content.items[1].imageUrl).toBe("");
+  });
+
   it("répond 404 pour une page ou une section inconnue", async () => {
     const { app, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);

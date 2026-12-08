@@ -1,4 +1,4 @@
-import { FileText, Loader2, Upload, X } from "lucide-react";
+import { CloudUpload, FileText, Loader2, type LucideIcon, Upload, X } from "lucide-react";
 import {
   useId,
   useState,
@@ -53,6 +53,8 @@ function FieldShell({ id, label, required, hint, error, className, children }: F
 
 type Common = {
   label: string;
+  /** Icône affichée dans le champ, à gauche (maquettes Candidature spontanée…). */
+  icon?: LucideIcon | undefined;
   hint?: string | undefined;
   error?: string | undefined;
   containerClassName?: string;
@@ -65,11 +67,22 @@ export const TextField = forwardRef<
   HTMLInputElement,
   Common & InputHTMLAttributes<HTMLInputElement>
 >(function TextField(
-  { label, hint, error, containerClassName, required, id: givenId, ...props },
+  { label, hint, error, containerClassName, required, icon: FieldIcon, id: givenId, ...props },
   ref,
 ) {
   const generated = useId();
   const id = givenId ?? generated;
+  const input = (
+    <Input
+      ref={ref}
+      id={id}
+      required={required}
+      aria-invalid={Boolean(error)}
+      aria-describedby={describedBy(id, hint, error)}
+      className={cn("h-12 rounded-xl", FieldIcon && "pl-11")}
+      {...props}
+    />
+  );
   return (
     <FieldShell
       id={id}
@@ -79,15 +92,17 @@ export const TextField = forwardRef<
       error={error}
       className={containerClassName}
     >
-      <Input
-        ref={ref}
-        id={id}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy(id, hint, error)}
-        className="h-12 rounded-xl"
-        {...props}
-      />
+      {FieldIcon ? (
+        <div className="relative">
+          <FieldIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-brand-accent"
+          />
+          {input}
+        </div>
+      ) : (
+        input
+      )}
     </FieldShell>
   );
 });
@@ -227,7 +242,9 @@ export const HoneypotField = forwardRef<HTMLInputElement, InputHTMLAttributes<HT
 
 /**
  * Envoi d'un PDF (CV, lettre de motivation). Le fichier part dès qu'il est choisi ; le formulaire ne transmet
- * ensuite que son identifiant.
+ * ensuite que son identifiant. On peut aussi glisser-déposer le fichier.
+ *  - `compact` (par défaut) : bouton « Choisir un fichier PDF » ;
+ *  - `dropzone` : grande zone avec un nuage, comme sur la maquette de la candidature spontanée.
  */
 export function AttachmentField({
   label,
@@ -235,8 +252,10 @@ export function AttachmentField({
   error,
   value,
   onChange,
+  variant = "compact",
 }: {
   label: string;
+  variant?: "compact" | "dropzone";
   required?: boolean;
   error?: string | undefined;
   value: UploadedAttachment | null;
@@ -245,6 +264,8 @@ export function AttachmentField({
   const id = useId();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const dropzone = variant === "dropzone";
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -268,7 +289,7 @@ export function AttachmentField({
       id={id}
       label={label}
       required={required}
-      hint="PDF, 2 Mo maximum."
+      hint={dropzone ? undefined : "PDF, 2 Mo maximum."}
       error={uploadError ?? error}
     >
       {value ? (
@@ -289,14 +310,39 @@ export function AttachmentField({
       ) : (
         <label
           htmlFor={id}
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-6 text-sm font-semibold text-muted-foreground transition hover:border-brand-accent hover:text-foreground"
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            if (!uploading) void pick(event.dataTransfer.files[0]);
+          }}
+          className={cn(
+            "flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border text-sm font-semibold text-muted-foreground transition hover:border-brand-accent hover:text-foreground",
+            dropzone
+              ? "flex-col bg-muted/40 px-6 py-10 text-center font-medium text-foreground"
+              : "px-4 py-6",
+            dragging && "border-brand-accent bg-brand-accent-soft text-foreground",
+          )}
         >
           {uploading ? (
             <Loader2 aria-hidden="true" className="size-5 animate-spin" />
+          ) : dropzone ? (
+            <CloudUpload aria-hidden="true" className="size-8 text-brand-accent" />
           ) : (
             <Upload aria-hidden="true" className="size-5" />
           )}
-          {uploading ? "Envoi du fichier…" : "Choisir un fichier PDF"}
+          {uploading
+            ? "Envoi du fichier…"
+            : dropzone
+              ? "Cliquez pour sélectionner votre fichier ou glissez-déposez-le ici"
+              : "Choisir un fichier PDF"}
+          {dropzone && !uploading && (
+            <span className="text-xs text-muted-foreground">PDF • 2 Mo maximum</span>
+          )}
           <input
             id={id}
             type="file"

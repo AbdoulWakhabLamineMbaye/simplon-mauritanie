@@ -162,9 +162,9 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
       title: "Apprendre en faisant",
       description: "Une pédagogie active, par projets, qui place l'apprenant·e au centre.",
       items: [
-        { icon: "puzzle", title: "Par projets", text: "Des projets concrets, proches des situations professionnelles." },
-        { icon: "users", title: "En équipe", text: "L'entraide et le travail collaboratif au quotidien." },
-        { icon: "target", title: "Par compétences", text: "Des référentiels métiers reconnus et certifiants." },
+        { icon: "puzzle", title: "Par projets", text: "Des projets concrets, proches des situations professionnelles.", imageUrl: "" },
+        { icon: "users", title: "En équipe", text: "L'entraide et le travail collaboratif au quotidien.", imageUrl: "" },
+        { icon: "target", title: "Par compétences", text: "Des référentiels métiers reconnus et certifiants.", imageUrl: "" },
       ],
     },
     values: {
@@ -194,6 +194,17 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
       description: "Rejoignez l'équipe de Simplon Mauritanie.",
       spontaneousTitle: "Aucune offre ne vous correspond ?",
       spontaneousText: "Envoyez-nous une candidature spontanée : nous la conservons avec soin.",
+    },
+    spontaneous: {
+      eyebrow: "La Fabrique Simplon Mauritanie",
+      title: "Candidature spontanée",
+      description: "Rejoignez l'équipe de Simplon Mauritanie en nous envoyant votre candidature.",
+      steps: [
+        { title: "Vos informations", text: "Nom complet, e-mail, téléphone et adresse." },
+        { title: "Votre CV", text: "Au format PDF, 2 Mo maximum." },
+        { title: "Notre réponse", text: "Nous étudions votre profil et revenons vers vous sous 15 jours." },
+      ],
+      successMessage: "Votre candidature spontanée est bien enregistrée. Merci de votre intérêt !",
     },
   },
 
@@ -297,7 +308,10 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
   projects: { hero: { eyebrow: "Projets", title: "Nos projets", description: "Des programmes à impact menés avec nos partenaires." } },
   news: { hero: { eyebrow: "Actualités", title: "Actualités", description: "Événements, cérémonies, annonces." } },
   media: { hero: { eyebrow: "Médiathèque", title: "Médiathèque", description: "Galerie photo et revue de presse." } },
-  jobs: { hero: { eyebrow: "Nous rejoindre", title: "Offres d'emploi", description: "Les postes ouverts à Simplon Mauritanie." } },
+  jobs: {
+    hero: { eyebrow: "Simplon Mauritanie", title: "Nos offres et opportunités", description: "Les postes ouverts à Simplon Mauritanie." },
+    empty: { title: "Aucune offre disponible", description: "Il n'y a actuellement aucune offre d'emploi active." },
+  },
   faq: { hero: { eyebrow: "FAQ", title: "Questions fréquentes", description: "Les réponses à vos questions." } },
 
   contact: {

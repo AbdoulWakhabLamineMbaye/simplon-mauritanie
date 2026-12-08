@@ -1,21 +1,25 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Container } from "@/components/shared/layout";
 
 /**
  * Bandeau rouge des pages intérieures (maquettes Simplon Sénégal : Rentrées, fiche formation…) : pastille
  * (« Simplon Mauritanie » par défaut), grand titre <h1>, bord bas incliné et cercle en pointillés en décor.
- * `back` : lien de retour facultatif au-dessus de la pastille.
+ * `back` : lien de retour facultatif au-dessus de la pastille ; `children` : contenu sous le titre (résumé,
+ * informations clés…).
  */
 export function SlantedHero({
   title,
   badge,
   back,
+  children,
 }: {
   title: string;
   badge?: string | undefined;
   back?: { to: NonNullable<LinkProps["to"]>; label: string } | undefined;
+  children?: ReactNode;
 }) {
   return (
     <section className="relative isolate overflow-hidden bg-brand-accent pb-20 text-white [clip-path:polygon(0_0,100%_0,100%_78%,0_100%)] lg:pb-28">
@@ -43,6 +47,7 @@ export function SlantedHero({
         <h1 className="mt-5 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
           {title}
         </h1>
+        {children}
       </Container>
     </section>
   );
