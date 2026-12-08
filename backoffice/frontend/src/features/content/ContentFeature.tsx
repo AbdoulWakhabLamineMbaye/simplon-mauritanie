@@ -32,6 +32,7 @@ import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 
 import type { ContentItem, PublicationStatus } from "@/lib/api/types";
+import { PUBLICATION_STATUSES, PUBLICATION_STATUS_LABELS } from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
 import { applyFilterChange } from "@/lib/filters";
@@ -121,10 +122,10 @@ export function CollectionList({
       key: "status",
       label: "Filtrer par statut",
       allLabel: "Tous les statuts",
-      options: [
-        { value: "published", label: "Publiés" },
-        { value: "draft", label: "Brouillons" },
-      ],
+      options: PUBLICATION_STATUSES.map((value) => ({
+        value,
+        label: PUBLICATION_STATUS_LABELS[value],
+      })),
     },
   ];
 

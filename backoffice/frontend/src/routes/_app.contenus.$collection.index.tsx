@@ -2,16 +2,14 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { RequirePermission } from "@/components/layout/RequirePermission";
 import { CollectionList, type CollectionSearch } from "@/features/content/ContentFeature";
-import type { PublicationStatus } from "@/lib/api/types";
+import { PUBLICATION_STATUSES } from "@/lib/api/types";
 import { findCollection } from "@/lib/collections";
 import { readChoice, readPage, readText } from "@/lib/filters";
-
-const STATUSES: readonly PublicationStatus[] = ["published", "draft"];
 
 export const Route = createFileRoute("/_app/contenus/$collection/")({
   validateSearch: (search: Record<string, unknown>): CollectionSearch => {
     const text = readText(search["search"]);
-    const status = readChoice(search["status"], STATUSES);
+    const status = readChoice(search["status"], PUBLICATION_STATUSES);
     const page = readPage(search["page"]);
 
     return {

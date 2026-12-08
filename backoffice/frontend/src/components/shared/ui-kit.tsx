@@ -13,6 +13,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { PUBLICATION_STATUS_LABELS } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 // Briques communes des écrans du back-office.
@@ -88,8 +89,9 @@ export function Badge({
 }
 
 export function PublicationBadge({ status }: { status: string | null }) {
-  if (status === "published") return <Badge tone="positive">Publié</Badge>;
-  if (status === "draft") return <Badge tone="pending">Brouillon</Badge>;
+  if (status === "published")
+    return <Badge tone="positive">{PUBLICATION_STATUS_LABELS.published}</Badge>;
+  if (status === "draft") return <Badge tone="pending">{PUBLICATION_STATUS_LABELS.draft}</Badge>;
   return <Badge>Jamais saisi</Badge>;
 }
 

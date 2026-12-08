@@ -28,7 +28,14 @@ export interface Author {
   email: string;
 }
 
-export type PublicationStatus = "draft" | "published";
+export const PUBLICATION_STATUSES = ["published", "draft"] as const;
+export type PublicationStatus = (typeof PUBLICATION_STATUSES)[number];
+
+/** Libellés des statuts de publication (filtres, badges). */
+export const PUBLICATION_STATUS_LABELS: Record<PublicationStatus, string> = {
+  published: "Publié",
+  draft: "Brouillon",
+};
 
 /** Élément d'une collection publiable, tel que le back-office le reçoit. */
 export interface ContentItem {
@@ -102,21 +109,16 @@ export interface SectionDetail {
 
 // --- Demandes reçues -----------------------------------------------------------------------------
 
-export type SubmissionKind =
-  | "contact"
-  | "training_application"
-  | "job_application"
-  | "spontaneous_application"
-  | "partnership_request";
-
 /** Tous les types de demandes, dans l'ordre d'affichage du back-office. */
-export const SUBMISSION_KINDS: readonly SubmissionKind[] = [
+export const SUBMISSION_KINDS = [
   "contact",
   "training_application",
   "job_application",
   "spontaneous_application",
   "partnership_request",
-];
+] as const;
+
+export type SubmissionKind = (typeof SUBMISSION_KINDS)[number];
 
 export interface Submission {
   id: string;
