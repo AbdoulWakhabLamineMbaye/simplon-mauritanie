@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 import {
   ConfirmButton,
   EmptyState,
@@ -16,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/api/client";
 import { categoriesApi } from "@/lib/api/endpoints";
 import type { TrainingCategory } from "@/lib/api/types";
+import { applyFilterChange } from "@/lib/filters";
 import { useCan } from "@/lib/session";
 
 function CategoryRow({ category, canDelete }: { category: TrainingCategory; canDelete: boolean }) {
@@ -77,12 +80,30 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
   );
 }
 
+export interface CategoriesSearch {
+  search?: string | undefined;
+}
+
 /** Catégories de formations : filtres de la page « Formations ». */
-export function CategoriesPage() {
+export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const canDelete = useCan("content.delete");
   const categories = useQuery({ queryKey: ["categories"], queryFn: categoriesApi.list });
   const [name, setName] = useState("");
+  const search = (filters.search ?? "").trim().toLowerCase();
+  const setFilters = (changes: Partial<CategoriesSearch>, options?: { replace?: boolean }) =>
+    void navigate({
+      to: "/categories",
+      search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
+    });
+  const visible = (categories.data ?? []).filter((category) =>
+    `${category.name} ${category.description}`.toLowerCase().includes(search),
+  );
+  const fields: FilterField<CategoriesSearch>[] = [
+    { type: "search", key: "search", label: "Rechercher", placeholder: "Nom ou description…" },
+  ];
 
   const create = useMutation({
     mutationFn: () =>
@@ -126,11 +147,15 @@ export function CategoriesPage() {
         </form>
       </Panel>
       <Panel title="Catégories">
+        <FilterBar fields={fields} values={{ search: filters.search }} onChange={setFilters} />
         {categories.isPending && <Loading />}
         {categories.isError && <ErrorState message={errorMessage(categories.error)} />}
         {categories.data?.length === 0 && <EmptyState title="Aucune catégorie" />}
+        {categories.data && categories.data.length > 0 && visible.length === 0 && (
+          <EmptyState title="Aucun résultat" />
+        )}
         <ul className="divide-y divide-border">
-          {categories.data?.map((category) => (
+          {visible.map((category) => (
             <CategoryRow key={category.id} category={category} canDelete={canDelete} />
           ))}
         </ul>

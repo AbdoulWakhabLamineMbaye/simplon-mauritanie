@@ -174,8 +174,26 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
   );
 }
 
-export function CookiesPage() {
+export interface CookiesSearch {
+  search?: string | undefined;
+}
+
+export function CookiesPage({ filters }: { filters: CookiesSearch }) {
+  const navigate = useNavigate();
   const stats = useQuery({ queryKey: ["consent-stats"], queryFn: consentsApi.stats });
+  const search = (filters.search ?? "").trim().toLowerCase();
+  const setFilters = (changes: Partial<CookiesSearch>, options?: { replace?: boolean }) =>
+    void navigate({
+      to: "/audience/cookies",
+      search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
+    });
+  const visibleVersions = (stats.data?.byVersion ?? []).filter((row) =>
+    `version ${row.version}`.toLowerCase().includes(search),
+  );
+  const fields: FilterField<CookiesSearch>[] = [
+    { type: "search", key: "search", label: "Rechercher", placeholder: "Numéro de version…" },
+  ];
   return (
     <div className="space-y-6">
       <PageHeader
@@ -198,16 +216,21 @@ export function CookiesPage() {
             />
           </div>
           <Panel title="Par version du bandeau">
-            <table className="w-full text-sm">
-              <tbody>
-                {stats.data.byVersion.map((row) => (
-                  <tr key={row.version} className="border-b border-border last:border-0">
-                    <td className="py-2">Version {row.version}</td>
-                    <td className="py-2 text-right tabular-nums">{row.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <FilterBar fields={fields} values={{ search: filters.search }} onChange={setFilters} />
+            {visibleVersions.length === 0 ? (
+              <EmptyState title="Aucun résultat" />
+            ) : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {visibleVersions.map((row) => (
+                    <tr key={row.version} className="border-b border-border last:border-0">
+                      <td className="py-2">Version {row.version}</td>
+                      <td className="py-2 text-right tabular-nums">{row.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </Panel>
         </>
       )}
@@ -398,8 +421,26 @@ function UserRow({ user }: { user: TeamUser }) {
   );
 }
 
-export function TeamPage() {
+export interface TeamSearch {
+  search?: string | undefined;
+}
+
+export function TeamPage({ filters }: { filters: TeamSearch }) {
+  const navigate = useNavigate();
   const users = useQuery({ queryKey: ["users"], queryFn: usersApi.list });
+  const search = (filters.search ?? "").trim().toLowerCase();
+  const setFilters = (changes: Partial<TeamSearch>, options?: { replace?: boolean }) =>
+    void navigate({
+      to: "/equipe",
+      search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
+    });
+  const visible = (users.data ?? []).filter((user) =>
+    `${displayName(user)} ${user.email} ${ROLE_LABELS[user.role]}`.toLowerCase().includes(search),
+  );
+  const fields: FilterField<TeamSearch>[] = [
+    { type: "search", key: "search", label: "Rechercher", placeholder: "Nom, e-mail, rôle…" },
+  ];
   return (
     <div className="space-y-6">
       <PageHeader
@@ -408,9 +449,11 @@ export function TeamPage() {
         actions={<InviteDialog />}
       />
       <Panel>
+        <FilterBar fields={fields} values={{ search: filters.search }} onChange={setFilters} />
         {users.isPending && <Loading />}
         {users.isError && <ErrorState message={errorMessage(users.error)} />}
-        {users.data && (
+        {users.data && visible.length === 0 && <EmptyState title="Aucun résultat" />}
+        {visible.length > 0 && (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-muted-foreground">
@@ -421,7 +464,7 @@ export function TeamPage() {
               </tr>
             </thead>
             <tbody>
-              {users.data.map((user) => (
+              {visible.map((user) => (
                 <UserRow key={user.id} user={user} />
               ))}
             </tbody>
