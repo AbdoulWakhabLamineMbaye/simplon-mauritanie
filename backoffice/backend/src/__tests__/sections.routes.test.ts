@@ -86,6 +86,22 @@ describe("sections de pages", () => {
     expect(saved.body.section.content.items[1].imageUrl).toBe("");
   });
 
+  it("valide les familles de « Nos partenaires » (Partenariats) : catégorie connue, titre obligatoire", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+    const save = (groups: object[]) =>
+      asEditor
+        .put(`${API}/admin/pages/partnerships/sections/partners`)
+        .send({ content: { title: "Nos partenaires", groups }, status: "published" });
+
+    await save([{ category: "inconnue", title: "Ils recrutent" }]).expect(400);
+    await save([{ category: "recruiter", title: "" }]).expect(400);
+    const saved = await save([{ category: "recruiter", title: "Ils recrutent nos talents" }]).expect(200);
+    expect(saved.body.section.content.groups).toEqual([
+      { category: "recruiter", title: "Ils recrutent nos talents", text: "" },
+    ]);
+  });
+
   it("répond 404 pour une page ou une section inconnue", async () => {
     const { app, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);

@@ -30,6 +30,7 @@ import { Route as FormationsSlugRouteImport } from './routes/formations_.$slug'
 import { Route as LaFabriqueCandidatureSpontaneeRouteImport } from './routes/la-fabrique_.candidature-spontanee'
 import { Route as LaFabriqueOffresRouteImport } from './routes/la-fabrique_.offres'
 import { Route as NewsletterDesinscriptionRouteImport } from './routes/newsletter.desinscription'
+import { Route as PartenariatsDemandeRouteImport } from './routes/partenariats_.demande'
 import { Route as ProjetsSlugRouteImport } from './routes/projets_.$slug'
 import { Route as LaFabriqueOffresSlugRouteImport } from './routes/la-fabrique_.offres_.$slug'
 
@@ -141,6 +142,11 @@ const NewsletterDesinscriptionRoute =
     path: '/newsletter/desinscription',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PartenariatsDemandeRoute = PartenariatsDemandeRouteImport.update({
+  id: '/partenariats_/demande',
+  path: '/partenariats/demande',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjetsSlugRoute = ProjetsSlugRouteImport.update({
   id: '/projets_/$slug',
   path: '/projets/$slug',
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/la-fabrique/candidature-spontanee': typeof LaFabriqueCandidatureSpontaneeRoute
   '/la-fabrique/offres': typeof LaFabriqueOffresRoute
   '/newsletter/desinscription': typeof NewsletterDesinscriptionRoute
+  '/partenariats/demande': typeof PartenariatsDemandeRoute
   '/projets/$slug': typeof ProjetsSlugRoute
   '/la-fabrique/offres/$slug': typeof LaFabriqueOffresSlugRoute
 }
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/la-fabrique/candidature-spontanee': typeof LaFabriqueCandidatureSpontaneeRoute
   '/la-fabrique/offres': typeof LaFabriqueOffresRoute
   '/newsletter/desinscription': typeof NewsletterDesinscriptionRoute
+  '/partenariats/demande': typeof PartenariatsDemandeRoute
   '/projets/$slug': typeof ProjetsSlugRoute
   '/la-fabrique/offres/$slug': typeof LaFabriqueOffresSlugRoute
 }
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/la-fabrique_/candidature-spontanee': typeof LaFabriqueCandidatureSpontaneeRoute
   '/la-fabrique_/offres': typeof LaFabriqueOffresRoute
   '/newsletter/desinscription': typeof NewsletterDesinscriptionRoute
+  '/partenariats_/demande': typeof PartenariatsDemandeRoute
   '/projets_/$slug': typeof ProjetsSlugRoute
   '/la-fabrique_/offres_/$slug': typeof LaFabriqueOffresSlugRoute
 }
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/la-fabrique/candidature-spontanee'
     | '/la-fabrique/offres'
     | '/newsletter/desinscription'
+    | '/partenariats/demande'
     | '/projets/$slug'
     | '/la-fabrique/offres/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/la-fabrique/candidature-spontanee'
     | '/la-fabrique/offres'
     | '/newsletter/desinscription'
+    | '/partenariats/demande'
     | '/projets/$slug'
     | '/la-fabrique/offres/$slug'
   id:
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/la-fabrique_/candidature-spontanee'
     | '/la-fabrique_/offres'
     | '/newsletter/desinscription'
+    | '/partenariats_/demande'
     | '/projets_/$slug'
     | '/la-fabrique_/offres_/$slug'
   fileRoutesById: FileRoutesById
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   LaFabriqueCandidatureSpontaneeRoute: typeof LaFabriqueCandidatureSpontaneeRoute
   LaFabriqueOffresRoute: typeof LaFabriqueOffresRoute
   NewsletterDesinscriptionRoute: typeof NewsletterDesinscriptionRoute
+  PartenariatsDemandeRoute: typeof PartenariatsDemandeRoute
   ProjetsSlugRoute: typeof ProjetsSlugRoute
   LaFabriqueOffresSlugRoute: typeof LaFabriqueOffresSlugRoute
 }
@@ -481,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsletterDesinscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/partenariats_/demande': {
+      id: '/partenariats_/demande'
+      path: '/partenariats/demande'
+      fullPath: '/partenariats/demande'
+      preLoaderRoute: typeof PartenariatsDemandeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projets_/$slug': {
       id: '/projets_/$slug'
       path: '/projets/$slug'
@@ -520,6 +540,7 @@ const rootRouteChildren: RootRouteChildren = {
   LaFabriqueCandidatureSpontaneeRoute: LaFabriqueCandidatureSpontaneeRoute,
   LaFabriqueOffresRoute: LaFabriqueOffresRoute,
   NewsletterDesinscriptionRoute: NewsletterDesinscriptionRoute,
+  PartenariatsDemandeRoute: PartenariatsDemandeRoute,
   ProjetsSlugRoute: ProjetsSlugRoute,
   LaFabriqueOffresSlugRoute: LaFabriqueOffresSlugRoute,
 }

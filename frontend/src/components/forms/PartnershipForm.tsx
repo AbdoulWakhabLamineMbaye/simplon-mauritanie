@@ -1,4 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Building2,
+  HandCoins,
+  type LucideIcon,
+  MessageCircle,
+  Presentation,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 
@@ -19,7 +27,14 @@ import { useFormSubmission } from "@/components/forms/useFormSubmission";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["Type d’engagement", "Informations de contact", "Détails du projet"] as const;
+/** Icône de chaque carte d'engagement (maquette). */
+const ENGAGEMENT_ICONS: Record<PartnershipValues["engagementType"], LucideIcon> = {
+  recruitment: Users,
+  pedagogical: Presentation,
+  funding: HandCoins,
+  fabrique: Building2,
+  other: MessageCircle,
+};
 
 const STEP_FIELDS: FieldPath<PartnershipValues>[][] = [
   ["engagementType"],
@@ -27,13 +42,23 @@ const STEP_FIELDS: FieldPath<PartnershipValues>[][] = [
   ["message", "profilesSought", "headcount", "region", "consent"],
 ];
 
-/** Demande de partenariat en trois étapes ; les questions de la dernière étape dépendent de l'engagement choisi. */
-export function PartnershipForm({ successMessage }: { successMessage: string }) {
+/**
+ * Demande de partenariat en trois étapes ; les questions de la dernière étape dépendent de l'engagement choisi.
+ * `initialEngagement` : engagement présélectionné (lien « Faire une demande » d'une carte de la page).
+ */
+export function PartnershipForm({
+  successMessage,
+  initialEngagement,
+}: {
+  successMessage: string;
+  initialEngagement?: PartnershipValues["engagementType"] | undefined;
+}) {
   const [step, setStep] = useState(0);
   const { state, submit, reset } = useFormSubmission("partenariat");
   const form = useForm<PartnershipValues>({
     resolver: zodResolver(partnershipSchema),
     defaultValues: {
+      ...(initialEngagement ? { engagementType: initialEngagement } : {}),
       organization: "",
       firstName: "",
       lastName: "",
@@ -52,6 +77,9 @@ export function PartnershipForm({ successMessage }: { successMessage: string }) 
   });
   const { errors } = form.formState;
   const engagement = form.watch("engagementType");
+  const chosen = ENGAGEMENT_TYPES.find((type) => type.value === engagement);
+  // La dernière étape porte le nom de l'engagement choisi (« Fabrique », « Recrutement »…).
+  const steps = ["Engagement", "Contact", chosen?.step ?? "Projet"];
 
   if (state.status === "success") {
     return (
@@ -78,30 +106,54 @@ export function PartnershipForm({ successMessage }: { successMessage: string }) 
   return (
     <form noValidate onSubmit={(event) => void onSubmit(event)} className="relative">
       <HoneypotField {...form.register("website")} />
-      <Stepper steps={STEPS} current={step} />
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-primary dark:text-foreground">
+          {chosen?.title ?? "Devenir partenaire"}
+        </h2>
+        <p className="mt-2 text-muted-foreground">
+          {chosen?.intro ??
+            "Choisissez votre engagement, puis présentez votre structure et votre projet."}
+        </p>
+      </div>
+      <Stepper steps={steps} current={step} currentDone={step === 0 && Boolean(chosen)} />
 
       <fieldset hidden={step !== 0} className="grid gap-4 sm:grid-cols-2">
-        <legend className="sr-only">{STEPS[0]}</legend>
-        {ENGAGEMENT_TYPES.map((type) => (
-          <label
-            key={type.value}
-            className={cn(
-              "cursor-pointer rounded-2xl border-2 p-5 transition hover:border-brand-accent",
-              engagement === type.value
-                ? "border-brand-accent bg-brand-accent-soft dark:bg-brand-accent/15"
-                : "border-border",
-            )}
-          >
-            <input
-              type="radio"
-              value={type.value}
-              className="sr-only"
-              {...form.register("engagementType")}
-            />
-            <span className="block font-bold text-primary dark:text-foreground">{type.label}</span>
-            <span className="mt-1 block text-sm text-muted-foreground">{type.description}</span>
-          </label>
-        ))}
+        <legend className="mb-6 w-full text-center sm:col-span-2">
+          <span className="block text-2xl font-bold text-primary dark:text-foreground">
+            Comment souhaitez-vous vous engager ?
+          </span>
+          <span className="mt-2 block text-sm text-muted-foreground">
+            Sélectionnez le type d’engagement qui correspond le mieux à vos objectifs
+          </span>
+        </legend>
+        {ENGAGEMENT_TYPES.map((type) => {
+          const TypeIcon = ENGAGEMENT_ICONS[type.value];
+          return (
+            <label
+              key={type.value}
+              className={cn(
+                "cursor-pointer rounded-2xl border p-6 transition hover:border-brand-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent",
+                engagement === type.value
+                  ? "border-brand-accent bg-brand-accent-soft dark:bg-brand-accent/15"
+                  : "border-border bg-card",
+              )}
+            >
+              <input
+                type="radio"
+                value={type.value}
+                className="sr-only"
+                {...form.register("engagementType")}
+              />
+              <TypeIcon aria-hidden="true" className="size-8 text-brand-accent" />
+              <span className="mt-5 block font-bold text-primary dark:text-foreground">
+                {type.label}
+              </span>
+              <span className="mt-2 block text-sm leading-6 text-muted-foreground">
+                {type.description}
+              </span>
+            </label>
+          );
+        })}
         {errors.engagementType && (
           <p role="alert" className="text-sm font-medium text-destructive sm:col-span-2">
             {errors.engagementType.message}
@@ -110,7 +162,7 @@ export function PartnershipForm({ successMessage }: { successMessage: string }) 
       </fieldset>
 
       <fieldset hidden={step !== 1} className="grid gap-5 sm:grid-cols-2">
-        <legend className="sr-only">{STEPS[1]}</legend>
+        <legend className="sr-only">{steps[1]}</legend>
         <TextField
           label="Structure"
           required
@@ -159,7 +211,7 @@ export function PartnershipForm({ successMessage }: { successMessage: string }) 
       </fieldset>
 
       <fieldset hidden={step !== 2} className="space-y-5">
-        <legend className="sr-only">{STEPS[2]}</legend>
+        <legend className="sr-only">{steps[2]}</legend>
         {engagement === "recruitment" && (
           <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
             <TextField
@@ -206,7 +258,7 @@ export function PartnershipForm({ successMessage }: { successMessage: string }) 
         >
           Précédent
         </Button>
-        {step < STEPS.length - 1 ? (
+        {step < steps.length - 1 ? (
           <Button type="button" className="h-12 rounded-xl px-8" onClick={() => void next()}>
             Suivant
           </Button>

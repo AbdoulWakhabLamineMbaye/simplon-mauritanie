@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 
+import { AccentHeading } from "@/components/shared/AccentHeading";
 import { Container } from "@/components/shared/layout";
 import { MediaImage } from "@/components/shared/MediaImage";
 import { filled, type Figure, type Heading } from "@/lib/content";
 
 import { gaugeWidth } from "../figures";
-import { FabriqueHeading } from "./FabriqueHeading";
 
 const BUTTON =
   "inline-flex h-11 items-center justify-center rounded-full bg-brand-accent px-6 text-sm font-bold text-white shadow-[0_12px_26px_-12px_rgba(228,1,70,0.7)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2";
@@ -40,7 +40,7 @@ export function JoinSection({
             className="aspect-[4/3] w-full rounded-2xl shadow-[0_24px_50px_-30px_rgba(0,0,0,0.5)]"
           />
           <div>
-            <FabriqueHeading heading={join} id={`${id}-titre`} />
+            <AccentHeading heading={join} id={`${id}-titre`} />
             {bars.length > 0 && (
               <ul className="mt-8 space-y-5 rounded-2xl bg-card p-6 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.45)] ring-1 ring-border/60 dark:bg-background">
                 {bars.map((figure, index) => (

@@ -1,12 +1,11 @@
 import { Check } from "lucide-react";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 
+import { AccentHeading } from "@/components/shared/AccentHeading";
 import { Section } from "@/components/shared/layout";
 import { MediaImage } from "@/components/shared/MediaImage";
 import { filled, type Card, type Heading } from "@/lib/content";
 import { cn } from "@/lib/utils";
-
-import { FabriqueHeading } from "./FabriqueHeading";
 
 /** Carte de « Notre pédagogie » : elle peut avoir sa propre image. */
 export type PedagogyItem = Card & { imageUrl?: string | undefined };
@@ -46,7 +45,7 @@ export function PedagogySection({ pedagogy }: { pedagogy: PedagogyContent | unde
 
   return (
     <Section labelledBy={`${id}-titre`} className="py-10 lg:py-14">
-      <FabriqueHeading heading={pedagogy} id={`${id}-titre`} align="center" />
+      <AccentHeading heading={pedagogy} id={`${id}-titre`} align="center" />
 
       {current && (
         <>

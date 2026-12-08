@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 
+import { AccentHeading } from "@/components/shared/AccentHeading";
 import { CarouselNav } from "@/components/shared/CarouselNav";
 import { Container } from "@/components/shared/layout";
 import { Icon } from "@/components/shared/Icon";
@@ -10,8 +11,6 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import { filled, type Card, type Heading } from "@/lib/content";
-
-import { FabriqueHeading } from "./FabriqueHeading";
 
 export type MissionsContent = Heading & { items?: Card[] };
 
@@ -31,7 +30,7 @@ export function MissionsSection({ missions }: { missions: MissionsContent | unde
         <div className="overflow-hidden rounded-[2rem] bg-ice px-5 py-10 sm:px-10 lg:py-12 dark:bg-card">
           {/* Sur grand écran, titre sur une ligne à côté des flèches (il passe à la ligne s'il est trop long). */}
           <div className="flex flex-wrap items-end justify-between gap-8 xl:flex-nowrap">
-            <FabriqueHeading
+            <AccentHeading
               heading={missions}
               id={`${id}-titre`}
               className="min-w-0 max-w-none"
