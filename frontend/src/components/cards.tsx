@@ -7,7 +7,6 @@ import {
   Clock,
   ExternalLink,
   MapPin,
-  Quote,
 } from "lucide-react";
 
 import { Icon } from "@/components/shared/Icon";
@@ -17,10 +16,8 @@ import type {
   Article,
   Intake,
   JobOffer,
-  Partner,
   PressArticle,
   Project,
-  Testimonial,
   Training,
 } from "@/lib/api/types";
 import { filled } from "@/lib/content";
@@ -250,57 +247,6 @@ export function JobOfferCard({ offer }: { offer: JobOffer }) {
         </Meta>
       </div>
     </article>
-  );
-}
-
-export function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
-  return (
-    <figure className="flex h-full flex-col rounded-3xl border border-border bg-card p-7">
-      <Quote aria-hidden="true" className="size-9 text-brand-accent" />
-      <blockquote className="mt-4 flex-1 text-lg leading-8 text-foreground">
-        « {testimonial.quote} »
-      </blockquote>
-      <figcaption className="mt-6 flex items-center gap-4">
-        <MediaImage src={testimonial.photoUrl} alt="" className="size-14 shrink-0 rounded-full" />
-        <span>
-          <span className="block font-bold text-primary dark:text-foreground">
-            {testimonial.fullName}
-          </span>
-          {filled(testimonial.position) && (
-            <span className="block text-sm text-muted-foreground">{testimonial.position}</span>
-          )}
-        </span>
-      </figcaption>
-    </figure>
-  );
-}
-
-export function PartnerLogo({ partner }: { partner: Partner }) {
-  const content = partner.logoUrl ? (
-    <img
-      src={partner.logoUrl}
-      alt={partner.name}
-      loading="lazy"
-      className="max-h-16 w-auto object-contain grayscale transition hover:grayscale-0 dark:invert-[.1]"
-    />
-  ) : (
-    <span className="text-center font-heading text-lg font-bold text-primary dark:text-foreground">
-      {partner.name}
-    </span>
-  );
-  const box = "flex h-28 items-center justify-center rounded-2xl border border-border bg-card px-6";
-  return partner.websiteUrl ? (
-    <a
-      href={partner.websiteUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={box}
-      aria-label={partner.name}
-    >
-      {content}
-    </a>
-  ) : (
-    <div className={box}>{content}</div>
   );
 }
 

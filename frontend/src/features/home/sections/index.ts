@@ -1,12 +1,10 @@
 // Sections de la page d'accueil, dans l'ordre où elles s'affichent (voir ../HomePage.tsx).
 export { HomeHero } from "./HomeHero";
 export { TrainingsSection } from "./TrainingsSection";
-export { AboutSection } from "./AboutSection";
+export { CommunitySection } from "./CommunitySection";
 export { ImpactSection } from "./ImpactSection";
-export { RecruitmentSection } from "./RecruitmentSection";
 export { TestimonialsSection } from "./TestimonialsSection";
 export { ProjectsSection } from "./ProjectsSection";
-export { NewsSection } from "./NewsSection";
 export { MediaSection } from "./MediaSection";
+export { NewsSection } from "./NewsSection";
 export { PartnersSection } from "./PartnersSection";
-export { PartnerCtaSection } from "./PartnerCtaSection";
