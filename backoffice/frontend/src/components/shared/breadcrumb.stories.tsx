@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { linkOptions } from "@tanstack/react-router";
 import { Breadcrumb } from "./breadcrumb";
 
 const meta = {
@@ -14,33 +15,39 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Un seul niveau de navigation
-export const Simple: Story = {
-  name: "Navigation simple",
-  args: {
-    items: [{ label: "Tableau de bord" }],
-  },
-};
-
-// Plusieurs niveaux de navigation
-export const MultipleLevels: Story = {
-  name: "Plusieurs niveaux",
+// Modification d'une formation
+export const EditTraining: Story = {
+  name: "Modification d'une formation",
   args: {
     items: [
-      { label: "Contenus", href: "/contenus" },
-      { label: "Presse", href: "/contenus/presse" },
-      { label: "Articles" },
+      {
+        label: "Formations",
+        link: linkOptions({ to: "/contenus/$collection", params: { collection: "formations" } }),
+      },
+      { label: "Modifier « Développeur web »" },
     ],
   },
 };
 
-// Écran de modification d'une formation
-export const EditFormation: Story = {
-  name: "Modification d'une formation",
+// Section d'une page
+export const EditSection: Story = {
+  name: "Section d'une page",
   args: {
     items: [
-      { label: "Formations", href: "/contenus/formations" },
-      { label: "Modifier « Développeur web »" },
+      { label: "Pages", link: linkOptions({ to: "/pages" }) },
+      { label: "Accueil" },
+      { label: "Bannière" },
+    ],
+  },
+};
+
+// Détail d'une demande
+export const SubmissionDetail: Story = {
+  name: "Détail d'une demande",
+  args: {
+    items: [
+      { label: "Boîte de réception", link: linkOptions({ to: "/demandes" }) },
+      { label: "Demande de Fatimata Ba" },
     ],
   },
 };

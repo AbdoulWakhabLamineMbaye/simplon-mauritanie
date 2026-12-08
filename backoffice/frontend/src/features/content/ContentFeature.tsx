@@ -1,10 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Check, ExternalLink, Plus, Save, Search, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 import { FieldsForm } from "@/components/forms/FieldsForm";
 import { Pagination } from "@/components/shared/pagination";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
+import { Check, ExternalLink, Plus, Save, Search, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 import {
   ConfirmButton,
   EmptyState,
@@ -24,16 +34,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
+
 import type { ContentItem, PublicationStatus } from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
@@ -292,7 +295,11 @@ export function CollectionEditor({
     return (
       <ErrorState message={errorMessage(existing.error)} onRetry={() => void existing.refetch()} />
     );
+
   const item = existing.data;
+  const title = creating
+    ? `Nouveau : ${collection.singular}`
+    : String(item?.[collection.titleField] ?? collection.singular);
 
   return (
     <form
@@ -302,19 +309,22 @@ export function CollectionEditor({
         save.mutate();
       }}
     >
-      <Link
-        to="/contenus/$collection"
-        params={{ collection: collection.key }}
-        className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> {collection.label}
-      </Link>
+      <Breadcrumb
+        items={[
+          {
+            label: collection.label,
+            link: linkOptions({
+              to: "/contenus/$collection",
+              params: { collection: collection.key },
+            }),
+          },
+          {
+            label: creating ? title : `Modifier « ${title} »`,
+          },
+        ]}
+      />
       <PageHeader
-        title={
-          creating
-            ? `Nouveau : ${collection.singular}`
-            : String(item?.[collection.titleField] ?? collection.singular)
-        }
+        title={title}
         actions={
           <>
             {item && collection.sitePath && item.status === "published" && SITE_URL && (

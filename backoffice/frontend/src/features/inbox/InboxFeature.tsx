@@ -1,17 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
 import { Pagination } from "@/components/shared/pagination";
-import {
-  ArrowLeft,
-  Download,
-  FileText,
-  Mail,
-  Phone,
-  RotateCcw,
-  Save,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
+import { Download, FileText, Mail, Phone, RotateCcw, Save, Search, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -28,10 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadFile, errorMessage } from "@/lib/api/client";
-import { submissionsApi, type SubmissionFilters } from "@/lib/api/endpoints";
+import { submissionsApi } from "@/lib/api/endpoints";
 import type { Submission, SubmissionKind, SubmissionsMeta } from "@/lib/api/types";
 import { formatBytes, formatDateTime, formatPercent, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 
 const metaQuery = {
   queryKey: ["submissions-meta"],
@@ -356,12 +347,12 @@ export function SubmissionDetail({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/demandes"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> Boîte de réception
-      </Link>
+      <Breadcrumb
+        items={[
+          { label: "Boîte de réception", link: linkOptions({ to: "/demandes" }) },
+          { label: `Demande de ${submission.fullName}` },
+        ]}
+      />
       <PageHeader
         title={submission.fullName}
         description={`${info?.label ?? submission.kind} · reçue le ${formatDateTime(submission.createdAt)}`}

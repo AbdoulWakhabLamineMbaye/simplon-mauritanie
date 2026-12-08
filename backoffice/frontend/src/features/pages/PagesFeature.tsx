@@ -1,6 +1,7 @@
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, Lock, Save } from "lucide-react";
+import { Link, linkOptions } from "@tanstack/react-router";
+import { ExternalLink, Lock, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -139,14 +140,15 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         save.mutate();
       }}
     >
-      <Link
-        to="/pages"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> Pages et sections
-      </Link>
+      <Breadcrumb
+        items={[
+          { label: "Pages", link: linkOptions({ to: "/pages" }) },
+          { label: section.pageLabel },
+          { label: section.label },
+        ]}
+      />
       <PageHeader
-        title={`${section.pageLabel} › ${section.label}`}
+        title={section.label}
         description={section.description}
         actions={
           <Button
