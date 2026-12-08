@@ -5,7 +5,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
-import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { Pagination } from "@/components/shared/pagination";
 
 import { MediaInput } from "@/components/forms/inputs";
