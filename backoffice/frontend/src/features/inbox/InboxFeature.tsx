@@ -511,10 +511,11 @@ export function SubmissionDetail({ id }: { id: string }) {
   );
 }
 
-/** Statistiques des demandes : par statut et selon les regroupements propres à chaque formulaire. */
 export interface InboxStatsSearch {
   kind?: SubmissionKind | undefined;
 }
+
+/** Statistiques des demandes : par statut et selon les regroupements propres à chaque formulaire. */
 
 export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   const meta = useMeta();
