@@ -36,6 +36,7 @@ export const STATIC_PATHS = [
   ...SECONDARY_NAV.map((link) => link.to),
   "/la-fabrique/candidature-spontanee",
   "/candidater",
+  "/partenariats/demande",
   "/contact",
   ...LEGAL_NAV.map((link) => link.to),
 ];

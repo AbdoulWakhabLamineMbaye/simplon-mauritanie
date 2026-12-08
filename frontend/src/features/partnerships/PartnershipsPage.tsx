@@ -1,16 +1,19 @@
-import { PartnerLogo } from "@/components/cards";
-import { PartnershipForm } from "@/components/forms/PartnershipForm";
-import { PageHero, type HeroContent } from "@/components/layout/PageHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { CardGrid } from "@/components/shared/blocks";
+import { SlantedHero } from "@/components/layout/SlantedHero";
 import { FaqList } from "@/components/shared/FaqList";
 import { Section } from "@/components/shared/layout";
-import { MediaImage } from "@/components/shared/MediaImage";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import type { Faq, Partner, PartnerCategory, PublicPage } from "@/lib/api/types";
-import { sectionOf, type Card, type Heading } from "@/lib/content";
-import { PARTNER_CATEGORY_LABELS } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import type { Faq, Partner, PublicPage } from "@/lib/api/types";
+import { filled, sectionOf, type Heading } from "@/lib/content";
+
+import {
+  EngagementCards,
+  type EngagementContent,
+  NetworkSection,
+  type NetworkContent,
+  PartnersSection,
+  type PartnersContent,
+} from "./sections";
 
 export interface PartnershipsData {
   page: PublicPage | null;
@@ -18,93 +21,38 @@ export interface PartnershipsData {
   faqs: Faq[];
 }
 
-type EngagementSection = Heading & { imageUrl?: string; cards?: Card[] };
-
-function Engagement({
-  section,
-  tone,
-  reverse,
-}: {
-  section: EngagementSection | undefined;
-  tone: "default" | "muted";
-  reverse?: boolean;
-}) {
-  if (!section) return null;
-  return (
-    <Section tone={tone}>
-      <div className="grid items-center gap-12 lg:grid-cols-2">
-        <MediaImage
-          src={section.imageUrl}
-          alt=""
-          className={cn("aspect-[5/4] w-full rounded-[2rem]", reverse && "lg:order-last")}
-        />
-        <div>
-          <SectionHeading heading={section} />
-          <div className="mt-8">
-            <CardGrid cards={section.cards} columns={2} />
-          </div>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-const CATEGORY_ORDER: PartnerCategory[] = [
-  "recruiter",
-  "pedagogical",
-  "social_impact",
-  "funder",
-  "institutional",
-];
-
-/** Partenariats : réseau d'entreprises, engagement solidaire, fabriques, partenaires et formulaire. */
+/**
+ * Partenariats, d'après la maquette de Simplon Sénégal. Tout le contenu vient de Pages › Partenariats :
+ * bandeau rouge, réseau d'entreprises, engagement solidaire et fabriques (cartes « Faire une demande »),
+ * puis les partenaires par famille. Le formulaire est sur sa propre page (/partenariats/demande). La FAQ
+ * s'ajoute en bas quand des questions « Partenariats » sont publiées.
+ */
 export function PartnershipsPage({ data }: { data: PartnershipsData }) {
   const { page } = data;
-  const partners = sectionOf(page, "partners");
-  const form = sectionOf<Heading & { successMessage?: string }>(page, "form");
+  const hero = sectionOf<Heading>(page, "hero");
   const faq = sectionOf(page, "faq");
-  const groups = CATEGORY_ORDER.map((category) => ({
-    category,
-    partners: data.partners.filter((partner) => partner.category === category),
-  })).filter((group) => group.partners.length > 0);
 
   return (
-    <SiteLayout>
-      <PageHero hero={sectionOf<HeroContent>(page, "hero")} fallbackTitle="Partenariats" />
-      <Engagement section={sectionOf<EngagementSection>(page, "network")} tone="default" />
-      <Engagement section={sectionOf<EngagementSection>(page, "solidarity")} tone="muted" reverse />
-      <Engagement section={sectionOf<EngagementSection>(page, "fabriques")} tone="default" />
-
-      {partners && groups.length > 0 && (
-        <Section tone="muted">
-          <SectionHeading heading={partners} align="center" />
-          <div className="mt-12 space-y-12">
-            {groups.map((group) => (
-              <div key={group.category}>
-                <h3 className="text-lg font-bold text-primary dark:text-foreground">
-                  {PARTNER_CATEGORY_LABELS[group.category]}
-                </h3>
-                <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                  {group.partners.map((partner) => (
-                    <PartnerLogo key={partner.id} partner={partner} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      <Section id="devenir-partenaire">
-        <div className="mx-auto max-w-4xl">
-          <SectionHeading heading={form ?? { title: "Devenir partenaire" }} />
-          <div className="mt-10 rounded-3xl border border-border bg-card p-6 sm:p-10">
-            <PartnershipForm
-              successMessage={form?.successMessage || "Votre demande est bien enregistrée."}
-            />
-          </div>
-        </div>
-      </Section>
+    <SiteLayout contactCta={false}>
+      <SlantedHero
+        title={filled(hero?.title) ? hero.title : "Partenariats"}
+        badge={hero?.eyebrow}
+      />
+      <NetworkSection network={sectionOf<NetworkContent>(page, "network")} />
+      <EngagementCards
+        content={sectionOf<EngagementContent>(page, "solidarity")}
+        engagement="funding"
+      />
+      {/* Même fond que le bloc précédent : les deux se suivent sans coupure, comme sur la maquette. */}
+      <EngagementCards
+        content={sectionOf<EngagementContent>(page, "fabriques")}
+        engagement="fabrique"
+        className="pt-0 lg:pt-0"
+      />
+      <PartnersSection
+        content={sectionOf<PartnersContent>(page, "partners")}
+        partners={data.partners}
+      />
 
       {faq && data.faqs.some((item) => item.scope === "partnerships") && (
         <Section tone="muted">

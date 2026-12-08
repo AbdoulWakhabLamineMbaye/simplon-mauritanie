@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { AccentHeading } from "@/components/shared/AccentHeading";
 import { CountUp } from "@/components/shared/blocks";
 import { Icon } from "@/components/shared/Icon";
 import { Section } from "@/components/shared/layout";
@@ -7,7 +8,6 @@ import { filled, type Figure, type Heading } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 import { FIGURE_CARDS, gaugeWidth } from "../figures";
-import { FabriqueHeading } from "./FabriqueHeading";
 
 /**
  * La Fabrique › « Nos chiffres » : titre souligné de rouge, introduction, puis des cartes en mosaïque (deux
@@ -24,7 +24,7 @@ export function FiguresSection({
 
   return (
     <Section labelledBy={`${id}-titre`} className="py-10 lg:py-14">
-      <FabriqueHeading heading={figures} id={`${id}-titre`} underline />
+      <AccentHeading heading={figures} id={`${id}-titre`} underline />
 
       <ul className="mt-10 grid gap-6 md:grid-cols-12">
         {cards.map((figure, index) => {

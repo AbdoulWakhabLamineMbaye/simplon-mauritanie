@@ -1,3 +1,4 @@
+import { PARTNER_CATEGORIES, type PartnerCategory } from "../partners/Partner.js";
 import type { Permission } from "../users/Permissions.js";
 
 /**
@@ -166,6 +167,18 @@ const faqHeading = (): SectionBlueprint => ({
   description: "En-tête de la FAQ ; les questions se gèrent dans « FAQ ».",
   fields: heading(),
 });
+
+/** Familles de partenaires proposées dans « Nos partenaires » : une par catégorie de partenaire. */
+const PARTNER_CATEGORY_OPTIONS: readonly { value: PartnerCategory; label: string }[] = PARTNER_CATEGORIES.map(
+  (value) =>
+    ({
+      recruiter: { value, label: "Recruteurs" },
+      pedagogical: { value, label: "Partenaires pédagogiques" },
+      social_impact: { value, label: "Partenaires à impact social" },
+      funder: { value, label: "Financeurs" },
+      institutional: { value, label: "Partenaires institutionnels" },
+    })[value],
+);
 
 const SOCIAL_NETWORKS = [
   { value: "facebook", label: "Facebook" },
@@ -499,36 +512,63 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
     path: "/partenariats",
     permission: "content.edit",
     sections: [
-      pageHero(),
+      {
+        ...pageHero(),
+        description: "Bandeau rouge incliné : la pastille reprend le sur-titre, puis le titre.",
+        fields: withHelp(pageHero().fields as ScalarField[], { description: NOT_SHOWN, imageUrl: NOT_SHOWN }),
+      },
       {
         key: "network",
         label: "Réseau d'entreprises",
-        description: "Pourquoi rejoindre le réseau d'entreprises.",
-        fields: [...heading(), image("imageUrl", "Image"), cards("cards", "Cartes", 6)],
+        description:
+          "Texte et cartes à gauche (une carte visible à la fois, les autres défilent), trois photos à droite, puis le bouton.",
+        fields: [
+          ...heading(),
+          image("imageUrl", "Grande image", { help: "En haut, sur toute la largeur." }),
+          image("image2Url", "Petite image 1", { help: "En bas à gauche." }),
+          image("image3Url", "Petite image 2", { help: "En bas à droite." }),
+          cards("cards", "Cartes", 6),
+          ...cta(),
+        ],
       },
       {
         key: "solidarity",
         label: "Engagement solidaire",
-        description: "Mécénat, taxe d'apprentissage, bénévolat de compétences…",
-        fields: [...heading(), image("imageUrl", "Image"), cards("cards", "Cartes", 6)],
+        description:
+          "Trois cartes (icône, titre, texte), chacune avec « Faire une demande » : demande de partenariat de type « Financer des programmes ».",
+        fields: [...heading(), image("imageUrl", "Image", { help: NOT_SHOWN }), cards("cards", "Cartes", 6)],
       },
       {
         key: "fabriques",
         label: "Créer une fabrique",
-        description: "Implanter une fabrique numérique avec Simplon.",
-        fields: [...heading(), image("imageUrl", "Image"), cards("cards", "Cartes", 6)],
+        description:
+          "Trois cartes (icône, titre, texte), chacune avec « Faire une demande » : demande de partenariat de type « Créer une fabrique ».",
+        fields: [...heading(), image("imageUrl", "Image", { help: NOT_SHOWN }), cards("cards", "Cartes", 6)],
       },
       {
         key: "partners",
         label: "Nos partenaires",
-        description: "En-tête ; les partenaires se gèrent dans « Partenaires ».",
-        fields: heading(),
+        description:
+          "En-tête, puis un bloc par famille : logos des partenaires de la catégorie choisie (gérés dans « Partenaires ») à côté d'un titre et d'un texte. Un partenaire dont la catégorie n'a pas de famille ici ne s'affiche pas sur cette page.",
+        fields: [
+          ...heading(),
+          list("groups", "Familles", "Famille", 5, [
+            select("category", "Catégorie de partenaires", PARTNER_CATEGORY_OPTIONS, { required: true }),
+            text("title", "Titre", 120, { required: true }),
+            textarea("text", "Texte", 600),
+          ]),
+        ],
       },
       {
         key: "form",
-        label: "Formulaire de partenariat",
-        description: "En-tête et message de confirmation du formulaire.",
-        fields: [...heading(), textarea("successMessage", "Message après l'envoi", 400, { required: true })],
+        label: "Page Demande de partenariat",
+        description:
+          "Page du formulaire (« Nous rejoindre », « Faire une demande ») : panneau rouge (accroche et étapes) et message de confirmation.",
+        fields: [
+          ...heading(),
+          steps(),
+          textarea("successMessage", "Message après l'envoi", 400, { required: true }),
+        ],
       },
       faqHeading(),
     ],

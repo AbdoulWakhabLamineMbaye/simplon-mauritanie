@@ -73,28 +73,52 @@ export const EDUCATION_LEVELS = [
   { value: "doctorate", label: "Doctorat" },
 ] as const;
 
+/**
+ * Types d'engagement de la demande de partenariat. `label` / `description` : la carte à choisir ;
+ * `title` / `intro` : l'en-tête du formulaire une fois l'engagement choisi ; `step` : nom de la dernière
+ * étape (maquette : « Création de Fabrique », étape « Fabrique »).
+ */
 export const ENGAGEMENT_TYPES = [
   {
     value: "recruitment",
-    label: "Recruter un talent Simplon",
-    description: "Intégrez des profils formés aux métiers du numérique.",
+    label: "Recruter un talent Simplonien",
+    description: "Intégrez nos alumni formés aux métiers du numérique.",
+    title: "Recrutement de talents",
+    intro: "Trouvez les profils numériques dont votre structure a besoin.",
+    step: "Recrutement",
   },
   {
     value: "pedagogical",
     label: "Partenaire pédagogique",
     description: "Co-construisez des parcours avec notre équipe.",
+    title: "Partenariat pédagogique",
+    intro: "Construisez avec nous des parcours ancrés dans la réalité des métiers.",
+    step: "Pédagogie",
   },
   {
     value: "funding",
     label: "Financer des programmes",
     description: "Soutenez des initiatives à fort impact social.",
+    title: "Financement de programmes",
+    intro: "Soutenez des formations et des projets tech à fort impact social.",
+    step: "Financement",
   },
   {
     value: "fabrique",
     label: "Créer une fabrique",
     description: "Implantez une fabrique numérique dans votre territoire.",
+    title: "Création de Fabrique",
+    intro: "Développez votre propre écosystème de formation avec l’expertise Simplon.",
+    step: "Fabrique",
   },
-  { value: "other", label: "Autre", description: "Une autre idée de collaboration ? Parlons-en." },
+  {
+    value: "other",
+    label: "Autre",
+    description: "Une autre idée de collaboration ? Parlons-en.",
+    title: "Autre collaboration",
+    intro: "Présentez-nous votre idée : nous l’étudions avec attention.",
+    step: "Projet",
+  },
 ] as const;
 
 const values = <T extends readonly { value: string }[]>(options: T) =>
