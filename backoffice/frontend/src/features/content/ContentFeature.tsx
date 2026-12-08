@@ -86,11 +86,12 @@ export function CollectionList({
   const search = filters.search ?? "";
   const status = filters.status;
   const page = filters.page ?? 1;
-  const setFilters = (changes: Partial<CollectionSearch>) =>
+  const setFilters = (changes: Partial<CollectionSearch>, options?: { replace?: boolean }) =>
     void navigate({
       to: "/contenus/$collection",
       params: { collection: collection.key },
       search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
     });
 
   const visible = useMemo(

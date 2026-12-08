@@ -32,11 +32,16 @@ export type FilterField<T extends object = Record<string, FilterValue>> =
 export type FilterValue = string | boolean | undefined;
 export type FilterValues = Record<string, FilterValue>;
 
+export interface FilterChangeOptions {
+  /** Remplace l'entrée d'historique au lieu d'en ajouter une (utile pour la saisie). */
+  replace?: boolean;
+}
+
 interface FilterBarProps<T extends object = Record<string, FilterValue>> {
   fields: readonly FilterField<T>[];
   values: Partial<T>;
   /** Reçoit uniquement les clés modifiées. */
-  onChange: (patch: Partial<T>) => void;
+  onChange: (patch: Partial<T>, options?: FilterChangeOptions) => void;
   /** Délai avant d'émettre la saisie de recherche. */
   debounceMs?: number;
   /** Actions de la liste (sélection groupée…) affichées à droite des filtres. */
@@ -159,7 +164,9 @@ export function FilterBar<T extends object>({
                 field={field}
                 value={typeof current === "string" ? current : undefined}
                 debounceMs={debounceMs}
-                onChange={(value) => onChange({ [field.key]: value } as Partial<T>)}
+                onChange={(value) =>
+                  onChange({ [field.key]: value } as Partial<T>, { replace: true })
+                }
               />
             );
           }

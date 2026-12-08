@@ -40,7 +40,7 @@ function FilterBarDemo({
   ...props
 }: Omit<React.ComponentProps<typeof FilterBar<DemoFilters>>, "values" | "onChange"> & {
   values?: Partial<DemoFilters>;
-  onChange: (patch: Partial<DemoFilters>) => void;
+  onChange: (patch: Partial<DemoFilters>, options?: { replace?: boolean }) => void;
 }) {
   const [values, setValues] = useState<Partial<DemoFilters>>(initialValues);
 
@@ -48,8 +48,8 @@ function FilterBarDemo({
     <FilterBar<DemoFilters>
       {...props}
       values={values}
-      onChange={(patch) => {
-        onChange(patch);
+      onChange={(patch, options) => {
+        onChange(patch, options);
         setValues((current) => ({ ...current, ...patch }));
       }}
     />

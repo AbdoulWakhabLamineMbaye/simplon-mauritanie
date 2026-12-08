@@ -64,8 +64,12 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
   const navigate = useNavigate();
   const subscribers = useQuery({ queryKey: ["subscribers"], queryFn: newsletterApi.list });
   const search = (filters.search ?? "").trim().toLowerCase();
-  const setFilters = (changes: Partial<NewsletterSearch>) =>
-    void navigate({ to: "/audience/newsletter", search: applyFilterChange(filters, changes) });
+  const setFilters = (changes: Partial<NewsletterSearch>, options?: { replace?: boolean }) =>
+    void navigate({
+      to: "/audience/newsletter",
+      search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
+    });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["subscribers"] });
   const visible = (subscribers.data ?? []).filter((subscriber) =>
     subscriber.email.toLowerCase().includes(search),
@@ -444,8 +448,12 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
     queryFn: () => activityApi.list(query),
     placeholderData: keepPreviousData,
   });
-  const setFilters = (changes: Partial<ActivitySearch>) =>
-    void navigate({ to: "/journal", search: applyFilterChange(filters, changes) });
+  const setFilters = (changes: Partial<ActivitySearch>, options?: { replace?: boolean }) =>
+    void navigate({
+      to: "/journal",
+      search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
+    });
   const fields: FilterField<ActivitySearch>[] = [
     {
       type: "select",

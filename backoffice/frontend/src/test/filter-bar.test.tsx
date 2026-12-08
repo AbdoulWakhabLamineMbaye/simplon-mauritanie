@@ -25,7 +25,7 @@ const FIELDS: FilterField<TestFilters>[] = [
 ];
 
 describe("FilterBar", () => {
-  it("émet la recherche seulement après le délai", () => {
+  it("émet la recherche seulement après le délai, en remplaçant l'historique", () => {
     vi.useFakeTimers();
     const onChange = vi.fn();
     render(<FilterBar fields={FIELDS} values={{}} onChange={onChange} />);
@@ -40,7 +40,7 @@ describe("FilterBar", () => {
       vi.advanceTimersByTime(300);
     });
 
-    expect(onChange).toHaveBeenCalledWith({ search: "contact" });
+    expect(onChange).toHaveBeenCalledWith({ search: "contact" }, { replace: true });
     vi.useRealTimers();
   });
 

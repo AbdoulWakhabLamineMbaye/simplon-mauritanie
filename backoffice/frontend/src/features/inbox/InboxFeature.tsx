@@ -71,8 +71,12 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     placeholderData: keepPreviousData,
   });
 
-  const setFilters = (changes: Partial<InboxSearch>) =>
-    void navigate({ to: "/demandes", search: applyFilterChange(filters, changes) });
+  const setFilters = (changes: Partial<InboxSearch>, options?: { replace?: boolean }) =>
+    void navigate({
+      to: "/demandes",
+      search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
+    });
 
   useEffect(() => setSelected(new Set()), [filters]);
 
@@ -527,8 +531,12 @@ export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
     queryKey: ["submission-stats", kind],
     queryFn: () => submissionsApi.stats(kind),
   });
-  const setFilters = (changes: Partial<InboxStatsSearch>) =>
-    void navigate({ to: "/demandes/statistiques", search: applyFilterChange(filters, changes) });
+  const setFilters = (changes: Partial<InboxStatsSearch>, options?: { replace?: boolean }) =>
+    void navigate({
+      to: "/demandes/statistiques",
+      search: applyFilterChange(filters, changes),
+      ...(options?.replace ? { replace: true } : {}),
+    });
   const kindFields: FilterField<InboxStatsSearch>[] = [
     {
       type: "select",
