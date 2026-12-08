@@ -83,7 +83,8 @@ export function DomainsFaq({ heading, faqs }: { heading: Heading | undefined; fa
           aria-label="Pages des questions"
           className="mt-6 flex items-center justify-center gap-3 text-xs text-muted-foreground"
         >
-          <span>
+          {/* Annoncé par les lecteurs d'écran à chaque changement de page. */}
+          <span role="status">
             Page {page + 1} sur {pages}
           </span>
           <PageButton
@@ -132,9 +133,10 @@ function PageButton({
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="flex size-8 items-center justify-center rounded-full bg-card text-primary shadow-sm ring-1 ring-border transition hover:bg-brand-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent disabled:pointer-events-none disabled:opacity-40 dark:text-foreground"
+      // `aria-disabled` plutôt que `disabled` : le bouton garde le focus en bout de liste.
+      aria-disabled={disabled}
+      onClick={disabled ? undefined : onClick}
+      className="flex size-8 items-center justify-center rounded-full bg-card text-primary shadow-sm ring-1 ring-border transition hover:bg-brand-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent aria-disabled:pointer-events-none aria-disabled:opacity-40 dark:text-foreground"
     >
       {children}
     </button>

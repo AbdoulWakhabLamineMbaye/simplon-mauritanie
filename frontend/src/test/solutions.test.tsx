@@ -91,9 +91,18 @@ describe("DomainsFaq", () => {
     await renderWithRouter(<DomainsFaq heading={heading} faqs={faqs} />);
     expect(screen.getAllByRole("button", { name: /^Question \d/ })).toHaveLength(5);
     expect(screen.getByText("Page 1 sur 2")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Questions précédentes" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Questions précédentes" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "Questions suivantes" }));
+    const next = screen.getByRole("button", { name: "Questions suivantes" });
+    next.focus();
+    fireEvent.click(next);
+    // Le changement de page est annoncé, et le bouton garde le focus en bout de liste.
+    expect(screen.getByRole("status")).toHaveTextContent("Page 2 sur 2");
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByText("Page 2 sur 2")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^Question \d/ })).toHaveLength(2);
     // La question d'une autre rubrique n'apparaît pas.
@@ -247,5 +256,44 @@ describe("Sections sans contenu", () => {
   it("garde le titre par défaut du bandeau sans contenu du back-office", async () => {
     await renderWithRouter(<SolutionsPage data={{ page: null, faqs: [] }} />);
     expect(screen.getByRole("heading", { level: 1, name: "Nos solutions" })).toBeInTheDocument();
+  });
+});
+
+describe("AgencySection › info-bulles au clavier", () => {
+  it("masque l'info-bulle avec Échap, puis la remontre au survol suivant", async () => {
+    await renderWithRouter(
+      <AgencySection
+        agency={{ ...agency, items: [{ title: "Bootcamps", text: "Formation intensive." }] }}
+      />,
+    );
+    const service = screen.getByText("Bootcamps");
+    const tooltip = screen.getByRole("tooltip", { hidden: true });
+    service.focus();
+    fireEvent.keyDown(service, { key: "Escape" });
+    expect(tooltip).not.toBeVisible();
+    // L'info-bulle reste liée au service pour les lecteurs d'écran.
+    expect(service).toHaveAttribute("aria-describedby", tooltip.id);
+    fireEvent.mouseEnter(service.closest("li")!);
+    expect(tooltip).toBeVisible();
+  });
+
+  it("n'affiche plus de curseur « main » : un clic ne fait rien", async () => {
+    await renderWithRouter(<AgencySection agency={agency} />);
+    expect(screen.getByText("Développement web").closest("li")).not.toHaveClass("cursor-pointer");
+  });
+});
+
+describe("DomainsFaq › page précédente", () => {
+  it("revient à la page 1 et l'annonce", async () => {
+    await renderWithRouter(
+      <DomainsFaq
+        heading={{ title: "Nos domaines de formation" }}
+        faqs={Array.from({ length: 7 }, (_, index) => faq(index))}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Questions suivantes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Questions précédentes" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Page 1 sur 2");
+    expect(screen.getByText("Question 1 ?")).toBeInTheDocument();
   });
 });

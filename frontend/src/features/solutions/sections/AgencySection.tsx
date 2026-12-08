@@ -1,5 +1,5 @@
 import { CircleCheck } from "lucide-react";
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { Section } from "@/components/shared/layout";
 import { SectionHeading } from "@/components/shared/SectionHeading";
@@ -19,9 +19,12 @@ export type AgencyContent = Heading &
 
 /**
  * Service de la liste cochée. S'il a un texte, une info-bulle le montre au survol ou au focus clavier (le
- * titre est alors focalisable et décrit par l'info-bulle, lue par les lecteurs d'écran).
+ * titre est alors focalisable et décrit par l'info-bulle, lue par les lecteurs d'écran). Conforme à WCAG 1.4.13 :
+ * Échap la masque, et on peut passer la souris dessus sans qu'elle disparaisse.
  */
 function ServiceItem({ item, id }: { item: Card; id: string }) {
+  // Échap masque l'info-bulle ; elle revient au prochain survol ou focus.
+  const [dismissed, setDismissed] = useState(false);
   const check = (
     <CircleCheck aria-hidden="true" className="size-5 shrink-0 fill-brand-accent text-white" />
   );
@@ -34,19 +37,29 @@ function ServiceItem({ item, id }: { item: Card; id: string }) {
     );
   }
   return (
-    <li className="group/service relative flex cursor-pointer items-center gap-2.5 font-semibold text-primary dark:text-foreground">
+    <li
+      className="group/service relative flex items-center gap-2.5 font-semibold text-primary dark:text-foreground"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setDismissed(true);
+      }}
+      onMouseEnter={() => setDismissed(false)}
+      onFocus={() => setDismissed(false)}
+    >
       {check}
       <span
         tabIndex={0}
         aria-describedby={id}
-        className="cursor-pointer rounded transition-colors group-hover/service:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none"
+        className="rounded transition-colors group-hover/service:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none"
       >
         {item.title}
       </span>
       <span
         id={id}
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 w-64 -translate-x-1/2 translate-y-1 rounded-2xl bg-gradient-to-br from-brand-accent to-brand-accent-strong px-4 py-3 text-center text-sm font-medium leading-6 text-white opacity-0 shadow-[0_18px_40px_-16px_rgba(228,0,70,0.6)] transition duration-200 group-focus-within/service:translate-y-0 group-focus-within/service:opacity-100 group-hover/service:translate-y-0 group-hover/service:opacity-100 motion-reduce:transition-none"
+        hidden={dismissed}
+        // `invisible` hors survol : la bulle cachée ne capte pas la souris ; `after:` comble l'écart avec le
+        // service, pour pouvoir passer la souris sur la bulle sans qu'elle disparaisse.
+        className="invisible absolute bottom-full left-1/2 z-20 mb-3 w-64 -translate-x-1/2 translate-y-1 rounded-2xl bg-gradient-to-br from-brand-accent to-brand-accent-strong px-4 py-3 text-center text-sm font-medium leading-6 text-white opacity-0 shadow-[0_18px_40px_-16px_rgba(228,0,70,0.6)] transition duration-200 after:absolute after:inset-x-0 after:top-full after:h-3 group-focus-within/service:visible group-focus-within/service:translate-y-0 group-focus-within/service:opacity-100 group-hover/service:visible group-hover/service:translate-y-0 group-hover/service:opacity-100 motion-reduce:transition-none"
       >
         {item.text}
         {/* Pointe de la bulle, vers le service. */}

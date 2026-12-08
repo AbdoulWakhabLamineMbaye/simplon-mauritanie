@@ -600,7 +600,7 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
           image("logoUrl", "Logo", { help: "Affiché dans la vignette blanche sur la photo." }),
           text("logoCaption", "Légende du logo", 120, { help: "Sous le logo, dans la vignette." }),
           list("items", "Services", "Service", 8, [
-            icon("icon", "Icône"),
+            ...withHelp([icon()], { icon: NOT_SHOWN }),
             text("title", "Titre", 100, { required: true, help: "Affiché dans la liste cochée." }),
             textarea("text", "Texte", 500, { help: "Affiché dans une info-bulle au survol du service." }),
             url("linkUrl", "Lien", { help: NOT_SHOWN }),
