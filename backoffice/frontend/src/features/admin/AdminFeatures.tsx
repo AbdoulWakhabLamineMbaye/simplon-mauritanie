@@ -45,6 +45,7 @@ import {
 import type { ActivityEntry, Role, Subscriber, TeamUser } from "@/lib/api/types";
 import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, formatPercent } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 import { displayName, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 
 const PAGE_SIZE = 50;
@@ -60,10 +61,17 @@ export interface NewsletterSearch {
 
 export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
   const queryClient = useQueryClient();
-  const subscribers = useQuery({ queryKey: ["subscribers"], queryFn: newsletterApi.list });
+  const subscribers = useQuery({
+    queryKey: queryKeys.newsletter.subscribers(),
+    queryFn: newsletterApi.list,
+  });
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/audience/newsletter", filters);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["subscribers"] });
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.newsletter.subscribers() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() }),
+    ]);
   const visible = (subscribers.data ?? []).filter((subscriber) =>
     subscriber.email.toLowerCase().includes(search),
   );
@@ -191,7 +199,7 @@ export interface CookiesSearch {
 }
 
 export function CookiesPage({ filters }: { filters: CookiesSearch }) {
-  const stats = useQuery({ queryKey: ["consent-stats"], queryFn: consentsApi.stats });
+  const stats = useQuery({ queryKey: queryKeys.consents.stats(), queryFn: consentsApi.stats });
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/audience/cookies", filters);
   const visibleVersions = (stats.data?.byVersion ?? []).filter((row) =>
@@ -265,7 +273,7 @@ function InviteDialog() {
       toast.success("Compte créé : un lien d’activation a été envoyé par e-mail.");
       setOpen(false);
       setUser({ email: "", firstName: "", lastName: "", phone: "+222 ", role: "editor" });
-      void queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users.all() });
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });
@@ -337,7 +345,7 @@ function InviteDialog() {
 function useTeamUserActions(user: TeamUser) {
   const queryClient = useQueryClient();
   const me = useCurrentUser();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["users"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.users.all() });
   const manageable = me.role === "super_admin" || user.role !== "super_admin";
   const self = me.id === user.id;
 
@@ -433,7 +441,7 @@ export interface TeamSearch {
 }
 
 export function TeamPage({ filters }: { filters: TeamSearch }) {
-  const users = useQuery({ queryKey: ["users"], queryFn: usersApi.list });
+  const users = useQuery({ queryKey: queryKeys.users.all(), queryFn: usersApi.list });
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/equipe", filters);
   const visible = (users.data ?? []).filter((user) =>
@@ -507,7 +515,7 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
   const page = filters.page ?? 1;
   const query = { action: filters.action, offset: (page - 1) * PAGE_SIZE };
   const entries = useQuery({
-    queryKey: ["activity", query],
+    queryKey: queryKeys.activity.list(query),
     queryFn: () => activityApi.list(query),
     placeholderData: keepPreviousData,
   });
@@ -610,7 +618,7 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
 
 export function ProfilePage() {
   const queryClient = useQueryClient();
-  const profile = useQuery({ queryKey: ["profile"], queryFn: profileApi.get });
+  const profile = useQuery({ queryKey: queryKeys.profile.current(), queryFn: profileApi.get });
   const [values, setValues] = useState({ firstName: "", lastName: "", phone: "", photo: "" });
   const [passwords, setPasswords] = useState({ current: "", next: "" });
 
@@ -629,8 +637,8 @@ export function ProfilePage() {
     mutationFn: () => profileApi.update({ ...values, photo: values.photo || null }),
     onSuccess: () => {
       toast.success("Profil enregistré.");
-      void queryClient.invalidateQueries({ queryKey: ["session"] });
-      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.session.current() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });

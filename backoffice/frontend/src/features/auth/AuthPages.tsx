@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
+import { queryKeys } from "@/lib/query-keys";
+import { sessionQuery } from "@/lib/session";
 
 function AuthLayout({
   title,
@@ -151,7 +153,7 @@ export function LoginPage({
     setError(null);
     try {
       const { user } = await authApi.login(email, password);
-      queryClient.setQueryData(["session"], user);
+      queryClient.setQueryData(sessionQuery.queryKey, user);
       // Seules les adresses internes sont suivies : un lien externe ne peut pas servir de redirection.
       await navigate({
         to: redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/",
@@ -333,7 +335,7 @@ export function ActivationPage({ token }: { token: string | undefined }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const pending = useQuery({
-    queryKey: ["activation", token],
+    queryKey: queryKeys.activation.pending(token),
     queryFn: () => authApi.activation(token ?? ""),
     enabled: Boolean(token),
     retry: false,
@@ -363,7 +365,7 @@ export function ActivationPage({ token }: { token: string | undefined }) {
         submitLabel="Activer mon compte"
         onSubmit={async (password) => {
           const { user } = await authApi.activate(token, password);
-          queryClient.setQueryData(["session"], user);
+          queryClient.setQueryData(sessionQuery.queryKey, user);
           await navigate({ to: "/" });
         }}
       />

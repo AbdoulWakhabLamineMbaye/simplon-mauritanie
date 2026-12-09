@@ -2,10 +2,11 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { authApi } from "@/lib/api/endpoints";
 import type { Permission, Role, SessionUser } from "@/lib/api/types";
+import { queryKeys } from "@/lib/query-keys";
 
 /** Session en cours, partagée par toutes les pages (mise en cache par TanStack Query). */
 export const sessionQuery = queryOptions({
-  queryKey: ["session"],
+  queryKey: queryKeys.session.current(),
   queryFn: authApi.session,
   staleTime: 60_000,
   retry: false,

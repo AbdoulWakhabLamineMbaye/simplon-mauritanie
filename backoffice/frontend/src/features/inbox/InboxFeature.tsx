@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { Download, FileText, Mail, Phone, RotateCcw, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -23,13 +29,26 @@ import { submissionsApi } from "@/lib/api/endpoints";
 import type { Submission, SubmissionKind, SubmissionsMeta } from "@/lib/api/types";
 import { useFilterNavigation } from "@/lib/filters";
 import { formatBytes, formatDateTime, formatPercent, formatRelative } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
 const metaQuery = {
-  queryKey: ["submissions-meta"],
+  queryKey: queryKeys.submissions.meta(),
   queryFn: submissionsApi.meta,
   staleTime: Infinity,
 };
+
+/** Une demande a changé : listes, statistiques, cloche et tableau de bord sont à recharger. */
+function invalidateSubmissions(queryClient: QueryClient) {
+  for (const queryKey of [
+    queryKeys.submissions.root(),
+    queryKeys.submissions.statsRoot(),
+    queryKeys.notifications.all(),
+    queryKeys.dashboard.current(),
+  ]) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+}
 
 function useMeta() {
   return useQuery(metaQuery);
@@ -65,7 +84,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
   const meta = useMeta();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const list = useQuery({
-    queryKey: ["submissions", filters],
+    queryKey: queryKeys.submissions.list(filters),
     queryFn: () => submissionsApi.list(filters),
     placeholderData: keepPreviousData,
   });
@@ -78,7 +97,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     mutationFn: () => submissionsApi.trash([...selected]),
     onSuccess: ({ trashed }) => {
       toast.success(`${trashed} demande(s) mise(s) à la corbeille.`);
-      void queryClient.invalidateQueries({ queryKey: ["submissions"] });
+      invalidateSubmissions(queryClient);
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });
@@ -308,7 +327,10 @@ export function SubmissionDetail({ id }: { id: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const meta = useMeta();
-  const detail = useQuery({ queryKey: ["submission", id], queryFn: () => submissionsApi.get(id) });
+  const detail = useQuery({
+    queryKey: queryKeys.submissions.detail(id),
+    queryFn: () => submissionsApi.get(id),
+  });
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -316,14 +338,13 @@ export function SubmissionDetail({ id }: { id: string }) {
     if (!detail.data) return;
     setStatus(detail.data.status);
     setNotes(detail.data.notes);
-    // L'ouverture marque la demande comme lue : listes et compteurs sont rafraîchis.
-    void queryClient.invalidateQueries({ queryKey: ["submissions"] });
-    void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    // L'ouverture marque la demande comme lue : listes, compteurs et cloche sont rafraîchis.
+    invalidateSubmissions(queryClient);
   }, [detail.data, queryClient]);
 
   const refresh = (submission?: Submission) => {
-    if (submission) queryClient.setQueryData(["submission", id], submission);
-    void queryClient.invalidateQueries({ queryKey: ["submissions"] });
+    if (submission) queryClient.setQueryData(queryKeys.submissions.detail(id), submission);
+    invalidateSubmissions(queryClient);
   };
 
   const save = useMutation({
@@ -536,7 +557,7 @@ export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   const meta = useMeta();
   const kind = filters.kind;
   const stats = useQuery({
-    queryKey: ["submission-stats", kind],
+    queryKey: queryKeys.submissions.stats(kind),
     queryFn: () => submissionsApi.stats(kind),
   });
   const setFilters = useFilterNavigation("/demandes/statistiques", filters);

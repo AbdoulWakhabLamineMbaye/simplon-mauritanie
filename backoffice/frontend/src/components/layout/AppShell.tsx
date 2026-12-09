@@ -17,6 +17,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { authApi, notificationsApi } from "@/lib/api/endpoints";
 import { formatRelative, SITE_URL } from "@/lib/format";
 import { NAVIGATION } from "@/lib/navigation";
+import { queryKeys } from "@/lib/query-keys";
 import { displayName, hasPermission, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -72,13 +73,13 @@ function NotificationBell() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data } = useQuery({
-    queryKey: ["notifications"],
+    queryKey: queryKeys.notifications.all(),
     queryFn: notificationsApi.list,
     refetchInterval: 60_000,
   });
   const markAll = useMutation({
     mutationFn: notificationsApi.markAllRead,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() }),
   });
   const unread = data?.unreadCount ?? 0;
 
@@ -123,7 +124,9 @@ function NotificationBell() {
                 onClick={() => {
                   void notificationsApi
                     .markRead(notification.id)
-                    .then(() => queryClient.invalidateQueries({ queryKey: ["notifications"] }));
+                    .then(() =>
+                      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() }),
+                    );
                   if (notification.type === "submission" && notification.entityId) {
                     void navigate({ to: "/demandes/$id", params: { id: notification.entityId } });
                   } else {
