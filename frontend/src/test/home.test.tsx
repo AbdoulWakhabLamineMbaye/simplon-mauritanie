@@ -6,7 +6,7 @@ import { PromotionPopup } from "@/features/home/promotions";
 import {
   HomeHero,
   ImpactSection,
-  PartnerCtaSection,
+  PartnersSection,
   TrainingsSection,
 } from "@/features/home/sections";
 import type { Promotion, PublicPage } from "@/lib/api/types";
@@ -138,34 +138,38 @@ describe("TrainingsSection", () => {
 });
 
 describe("Sections de l'accueil", () => {
-  it("ImpactSection affiche les chiffres clés", async () => {
+  it("ImpactSection affiche les pourcentages en jauges", async () => {
     await renderWithRouter(
       <ImpactSection
         page={page({
-          impact: { title: "Notre impact", figures: [{ value: 120, label: "Apprenants formés" }] },
-        })}
-      />,
-    );
-    expect(screen.getByRole("heading", { name: "Notre impact" })).toBeInTheDocument();
-    expect(screen.getByText("Apprenants formés")).toBeInTheDocument();
-  });
-
-  it("PartnerCtaSection affiche l'appel aux partenaires et son bouton", async () => {
-    await renderWithRouter(
-      <PartnerCtaSection
-        page={page({
-          partnerCta: {
-            title: "Devenez partenaire",
-            ctaLabel: "Nous contacter",
-            ctaUrl: "/contact",
+          impact: {
+            title: "Notre impact",
+            figures: [{ value: 54, suffix: "%", label: "Femmes formées" }],
           },
         })}
       />,
     );
-    expect(screen.getByRole("heading", { name: "Devenez partenaire" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Nous contacter/ })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "Notre impact" })).toBeInTheDocument();
+    expect(screen.getByText("Femmes formées")).toBeInTheDocument();
+  });
+
+  it("PartnersSection affiche le texte et le bouton « Devenir partenaire »", async () => {
+    await renderWithRouter(
+      <PartnersSection
+        page={page({
+          partners: {
+            title: "Nos partenaires",
+            ctaLabel: "Devenir partenaire",
+            ctaUrl: "/partenariats/demande",
+          },
+        })}
+        partners={[]}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Nos partenaires" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Devenir partenaire/ })).toHaveAttribute(
       "href",
-      "/contact",
+      "/partenariats/demande",
     );
   });
 

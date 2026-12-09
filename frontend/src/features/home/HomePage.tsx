@@ -14,15 +14,13 @@ import type {
 import { HomeBanner } from "./HomeBanner";
 import { PromotionPopup } from "./promotions";
 import {
-  AboutSection,
+  CommunitySection,
   HomeHero,
   ImpactSection,
   MediaSection,
   NewsSection,
-  PartnerCtaSection,
   PartnersSection,
   ProjectsSection,
-  RecruitmentSection,
   TestimonialsSection,
   TrainingsSection,
 } from "./sections";
@@ -54,15 +52,13 @@ export function HomePage({ data }: { data: HomeData }) {
       {slides.length > 0 ? <HomeBanner slides={slides} /> : <HomeHero page={page} />}
 
       <TrainingsSection page={page} trainings={data.trainings} />
-      <AboutSection page={page} />
+      <CommunitySection page={page} />
       <ImpactSection page={page} />
-      <RecruitmentSection page={page} />
       <TestimonialsSection page={page} testimonials={data.testimonials} />
       <ProjectsSection page={page} projects={data.projects} />
-      <NewsSection page={page} articles={data.articles} />
       <MediaSection page={page} albums={data.albums} pressArticles={data.pressArticles} />
+      <NewsSection page={page} articles={data.articles} />
       <PartnersSection page={page} partners={data.partners} />
-      <PartnerCtaSection page={page} />
 
       <PromotionPopup popups={popups} />
     </SiteLayout>

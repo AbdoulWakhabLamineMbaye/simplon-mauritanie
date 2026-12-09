@@ -92,6 +92,10 @@ const image = (name: string, label: string, options: Options = {}): ScalarField 
   ...base(name, label, options),
   type: "image",
 });
+const document = (name: string, label: string, options: Options = {}): ScalarField => ({
+  ...base(name, label, { help: "Document PDF envoyé depuis le back-office.", ...options }),
+  type: "document",
+});
 const video = (name: string, label: string, options: Options = {}): ScalarField => ({
   ...base(name, label, { help: "Vidéo envoyée (MP4, WebM) ou lien YouTube / Vimeo.", ...options }),
   type: "video",
@@ -306,9 +310,24 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       },
       {
         key: "about",
-        label: "Qui sommes-nous",
-        description: "Présentation de Simplon Mauritanie.",
-        fields: [...heading(), image("imageUrl", "Image"), cards("highlights", "Points forts", 6), ...cta()],
+        label: "Rejoignez la communauté",
+        description:
+          "Titre dans un encadré rouge, texte, deux chiffres en anneau, citation et bouton à gauche ; trois photos et un badge à droite.",
+        fields: [
+          ...heading(),
+          list("rings", "Chiffres en anneau", "Chiffre", 2, [
+            number("value", "Pourcentage", 0, 100, { required: true }),
+            text("label", "Libellé", 80, { required: true }),
+            text("text", "Précision", 80, { help: "Sous le libellé, par exemple « Dans nos promotions »." }),
+          ]),
+          textarea("quote", "Citation", 200, { help: "Dans l'encadré rose sous les chiffres." }),
+          image("imageUrl", "Grande photo"),
+          image("image2Url", "Petite photo 1", { help: "En haut à droite." }),
+          image("image3Url", "Petite photo 2", { help: "En bas à droite." }),
+          text("badge", "Badge sur la photo", 80, { help: "Par exemple « + 1 000 apprenant·es formé·es »." }),
+          { ...cards("highlights", "Points forts", 6), help: NOT_SHOWN },
+          ...cta(),
+        ],
       },
       {
         key: "trainings",
@@ -319,20 +338,30 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       {
         key: "impact",
         label: "Notre impact",
-        description: "Chiffres clés.",
-        fields: [...heading(), figures()],
+        description:
+          "Texte, chiffres en pourcentage affichés en jauges et bouton de téléchargement à gauche ; photo et carte du rapport à droite.",
+        fields: [
+          ...heading(),
+          { ...figures(), help: "Seuls les chiffres en pourcentage (suffixe « % ») s'affichent, en jauges, sans icône." },
+          image("imageUrl", "Photo"),
+          text("reportTitle", "Carte du rapport — titre", 120, { help: "Par exemple « Découvrez notre impact 2025 ! »." }),
+          image("reportImageUrl", "Carte du rapport — image"),
+          document("reportUrl", "Rapport à télécharger (PDF)"),
+          text("reportLabel", "Bouton de téléchargement — libellé", 60),
+        ],
       },
       {
         key: "recruitment",
         label: "Recruter nos talents",
-        description: "Invitation des entreprises à recruter les apprenant·es.",
+        description: "Pas affiché sur l'accueil pour l'instant (la maquette n'a pas ce bloc).",
         fields: [...heading(), image("imageUrl", "Image"), steps(), ...cta()],
       },
       {
         key: "testimonials",
         label: "Témoignages",
-        description: "En-tête ; les témoignages se gèrent dans « Témoignages ».",
-        fields: heading(),
+        description:
+          "En-tête, photo à gauche, puis le témoignage choisi (les témoignages se gèrent dans « Témoignages ») et les photos des personnes pour passer de l'un à l'autre.",
+        fields: [...heading(), image("imageUrl", "Photo")],
       },
       {
         key: "projects",
@@ -349,19 +378,30 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       {
         key: "media",
         label: "Galerie et presse",
-        description: "En-tête de l'aperçu de la médiathèque.",
-        fields: [...heading(), ...cta()],
+        description:
+          "Deux colonnes : la galerie (photos des albums, filtrées par catégorie, 6 par page) et la revue de presse (5 par page). L'en-tête et le bouton ne s'affichent pas.",
+        fields: [
+          ...withHelp([...heading(), ...cta()], {
+            eyebrow: NOT_SHOWN,
+            title: NOT_SHOWN,
+            description: NOT_SHOWN,
+            ctaLabel: NOT_SHOWN,
+            ctaUrl: NOT_SHOWN,
+          }),
+          text("galleryTitle", "Titre de la galerie", 80),
+          text("pressTitle", "Titre de la revue de presse", 80),
+        ],
       },
       {
         key: "partners",
         label: "Partenaires",
-        description: "En-tête du bandeau des partenaires mis en avant.",
-        fields: heading(),
+        description: "Texte et bouton à gauche, logos des partenaires mis en avant à droite.",
+        fields: [...heading(), ...cta()],
       },
       {
         key: "partnerCta",
         label: "Devenir partenaire",
-        description: "Appel à l'action vers la page « Partenariats ».",
+        description: "Pas affiché sur l'accueil pour l'instant : le bouton est dans la section « Partenaires ».",
         fields: [...heading(), ...cta(), image("imageUrl", "Image")],
       },
     ],

@@ -17,7 +17,8 @@ src/
 │   ├── layout/          En-tête, pied de page, bandeaux (dont le bandeau incliné), gabarit plein écran,
 │   │                    bandeau cookies, boutons flottants
 │   ├── forms/           Formulaires publics (contact, candidatures, partenariat, newsletter)
-│   ├── shared/          Briques réutilisables (titres de section, chiffres, FAQ, galerie, flèches de carrousel)
+│   ├── shared/          Briques réutilisables (titres de section, chiffres, FAQ, galerie, flèches de carrousel,
+│   │                    diaporama de logos)
 │   ├── cards.tsx        Cartes des collections (une présentation par type de contenu)
 │   └── ui/              Composants shadcn/ui
 └── lib/
