@@ -69,7 +69,13 @@ export function LogoCarousel({
                 )}
               >
                 {slide.map((partner) => (
-                  <li key={partner.id} className="flex h-28 items-center justify-center p-4">
+                  <li
+                    key={partner.id}
+                    className={cn(
+                      "flex items-center justify-center p-4",
+                      columns === 3 ? "h-28" : "h-32",
+                    )}
+                  >
                     <PartnerMark partner={partner} />
                   </li>
                 ))}

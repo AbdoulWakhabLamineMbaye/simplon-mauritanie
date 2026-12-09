@@ -24,7 +24,10 @@ export function Paginator({
     "flex size-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition hover:text-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent aria-disabled:pointer-events-none aria-disabled:opacity-40";
 
   return (
-    <nav aria-label={`Pages des ${label}`} className="mt-5 flex items-center gap-1.5 text-xs">
+    <nav
+      aria-label={`Pages des ${label}`}
+      className="mt-5 flex flex-wrap items-center gap-1.5 text-xs"
+    >
       <button
         type="button"
         aria-label={`Page précédente des ${label}`}
@@ -34,8 +37,14 @@ export function Paginator({
       >
         <ChevronLeft aria-hidden="true" className="size-4" />
       </button>
+      {/* « 1/4 » à l'écran, mais « Page 1 sur 4 » pour les lecteurs d'écran (pas « un quart »). */}
       <span role="status" className="px-1 text-muted-foreground">
-        {page + 1}/{pages}
+        <span aria-hidden="true">
+          {page + 1}/{pages}
+        </span>
+        <span className="sr-only">
+          Page {page + 1} sur {pages}
+        </span>
       </span>
       {Array.from({ length: pages }, (_, index) => (
         <button

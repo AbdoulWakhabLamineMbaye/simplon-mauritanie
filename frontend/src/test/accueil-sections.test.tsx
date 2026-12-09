@@ -149,6 +149,24 @@ describe("TestimonialsSection › diaporama", () => {
     expect(screen.getByText("« Citation 1 »")).toBeInTheDocument();
   });
 
+  it("s'arrête avec le bouton pause, puis reprend", async () => {
+    reduceMotion(false);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await renderWithRouter(
+      <TestimonialsSection page={content} testimonials={[0, 1].map(testimonial)} />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Mettre le défilement des témoignages en pause" }),
+    );
+    act(() => vi.advanceTimersByTime(12000));
+    expect(screen.getByText("« Citation 1 »")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reprendre le défilement des témoignages" }),
+    );
+    act(() => vi.advanceTimersByTime(6000));
+    expect(screen.getByText("« Citation 2 »")).toBeInTheDocument();
+  });
+
   it("ne défile pas si l'utilisateur réduit les animations", async () => {
     reduceMotion(true);
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -261,7 +279,9 @@ describe("MediaSection", () => {
     await renderWithRouter(<MediaSection page={content} albums={albums} pressArticles={[]} />);
     const gallery = screen.getByRole("region", { name: "Galerie" });
     expect(within(gallery).getAllByRole("button", { name: /Agrandir la photo/ })).toHaveLength(6);
+    // « 1/2 » à l'écran, « Page 1 sur 2 » pour les lecteurs d'écran.
     expect(within(gallery).getByRole("status")).toHaveTextContent("1/2");
+    expect(within(gallery).getByText("Page 1 sur 2")).toHaveClass("sr-only");
 
     fireEvent.click(within(gallery).getByRole("button", { name: "Atelier" }));
     expect(within(gallery).getAllByRole("button", { name: /Agrandir la photo/ })).toHaveLength(4);

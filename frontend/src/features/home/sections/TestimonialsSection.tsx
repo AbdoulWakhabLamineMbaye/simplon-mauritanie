@@ -1,4 +1,4 @@
-import { Quote, Star } from "lucide-react";
+import { Pause, Play, Quote, Star } from "lucide-react";
 import { type CSSProperties, useEffect, useId, useState } from "react";
 
 import { AccentHeading } from "@/components/shared/AccentHeading";
@@ -18,7 +18,8 @@ const SLIDE_DELAY_MS = 6000;
  * Accueil › « Ils se sont engagés à nos côtés » (Pages › Accueil › Témoignages) : photo de la section à gauche,
  * témoignage choisi dans une carte rouge (citation, puis la personne), et les photos des personnes à droite
  * pour passer de l'un à l'autre. En diaporama : un nouveau témoignage toutes les 6 secondes, en boucle, en
- * pause sous la souris ou au clavier, et jamais si l'utilisateur réduit les animations.
+ * pause sous la souris, au clavier ou avec le bouton pause (écrans tactiles), et jamais si l'utilisateur
+ * réduit les animations.
  */
 export function TestimonialsSection({
   page,
@@ -30,12 +31,14 @@ export function TestimonialsSection({
   const heading = sectionOf<Heading & { imageUrl?: string | undefined }>(page, "testimonials");
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Bouton pause, comme la bannière : sur écran tactile, ni survol ni focus n'arrêtent le défilement.
+  const [stopped, setStopped] = useState(false);
   const id = useId();
   const items = testimonials.slice(0, MAX_TESTIMONIALS);
   const count = items.length;
 
   useEffect(() => {
-    if (count < 2 || paused) return;
+    if (count < 2 || paused || stopped) return;
     // Comme le reste du site : pas de défilement automatique si l'utilisateur réduit les animations.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(
@@ -43,7 +46,7 @@ export function TestimonialsSection({
       SLIDE_DELAY_MS,
     );
     return () => window.clearInterval(timer);
-  }, [count, paused]);
+  }, [count, paused, stopped]);
 
   if (!heading || !filled(heading.title) || items.length === 0) return null;
   const current = items[Math.min(active, items.length - 1)]!;
@@ -65,7 +68,7 @@ export function TestimonialsSection({
           className="aspect-[4/3] w-full rounded-3xl shadow-[0_24px_50px_-30px_rgba(0,0,0,0.5)]"
         />
 
-        <figure aria-live={paused ? "polite" : "off"} className="relative">
+        <figure aria-live={paused || stopped ? "polite" : "off"} className="relative">
           <div
             key={current.id}
             className="relative rounded-3xl bg-brand-accent p-6 text-white shadow-[0_24px_50px_-24px_rgba(228,0,70,0.6)] motion-safe:animate-[reveal_500ms_ease-out_both] sm:p-8"
@@ -104,7 +107,25 @@ export function TestimonialsSection({
         </figure>
 
         {items.length > 1 && (
-          <AvatarWheel items={items} active={items.indexOf(current)} onSelect={setActive} />
+          <div className="flex flex-col items-center gap-4">
+            <AvatarWheel items={items} active={items.indexOf(current)} onSelect={setActive} />
+            <button
+              type="button"
+              onClick={() => setStopped((value) => !value)}
+              aria-label={
+                stopped
+                  ? "Reprendre le défilement des témoignages"
+                  : "Mettre le défilement des témoignages en pause"
+              }
+              className="flex size-9 items-center justify-center rounded-full text-muted-foreground ring-1 ring-border transition hover:text-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
+            >
+              {stopped ? (
+                <Play aria-hidden="true" className="size-4 fill-current" />
+              ) : (
+                <Pause aria-hidden="true" className="size-4 fill-current" />
+              )}
+            </button>
+          </div>
         )}
       </div>
     </Section>

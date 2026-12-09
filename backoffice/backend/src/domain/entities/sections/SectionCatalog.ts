@@ -342,7 +342,7 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
           "Texte, chiffres en pourcentage affichés en jauges et bouton de téléchargement à gauche ; photo et carte du rapport à droite.",
         fields: [
           ...heading(),
-          figures(),
+          { ...figures(), help: "Seuls les chiffres en pourcentage (suffixe « % ») s'affichent, en jauges, sans icône." },
           image("imageUrl", "Photo"),
           text("reportTitle", "Carte du rapport — titre", 120, { help: "Par exemple « Découvrez notre impact 2025 ! »." }),
           image("reportImageUrl", "Carte du rapport — image"),
