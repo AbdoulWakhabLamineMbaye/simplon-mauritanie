@@ -29,11 +29,11 @@ Ce document met en regard chaque fonctionnalité des deux projets de refonte de 
 | En-tête (logo, menu) paramétrable | Paramètres › Identité et En-tête (logos, bouton, bandeau d'annonce) |
 | Pied de page paramétrable, réseaux sociaux | Paramètres › Pied de page (coordonnées, horaires, réseaux sociaux) |
 | Appel à l'action newsletter | Bloc newsletter (Paramètres) + inscription avec e-mail de confirmation et lien de désinscription |
-| Bandeau cookies paramétrable, preuves de consentement | Bandeau par catégories (mesure d'audience, contenus tiers), version, preuves enregistrées |
+| Bandeau cookies paramétrable, preuves de consentement | Bandeau par catégories (mesure d'audience, contenus tiers), version, preuves enregistrées ; « Paramètres cookies » dans le pied de page pour revenir sur son choix |
 | Pop-up de rentrée, diaporama de l'accueil | Pop-up et diaporama : fenêtre de diffusion, fréquence, délai, compte à rebours, image mobile |
 | Mode sombre | Thème clair / sombre |
 | Sélecteur de langue (traduction Google) | Même mécanisme : FR, AR, EN |
-| Bouton retour en haut | Boutons flottants : WhatsApp (si renseigné) et retour en haut |
+| Bouton retour en haut | Boutons flottants : WhatsApp (si renseigné) et retour en haut, dont le contour montre la progression dans la page |
 | reCAPTCHA | reCAPTCHA v3 / Turnstile facultatif + piège à robots + limitation de débit |
 | Préchargeur, squelettes | Rendu serveur (contenu présent dès le chargement) et préchargement au survol |
 | Jeton public + proxy | Remplacé par des lectures publiques en cache et des écritures protégées (voir ADR 0007) |
