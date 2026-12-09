@@ -68,7 +68,10 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/audience/newsletter", filters);
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.newsletter.subscribers() });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.newsletter.subscribers() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() }),
+    ]);
   const visible = (subscribers.data ?? []).filter((subscriber) =>
     subscriber.email.toLowerCase().includes(search),
   );

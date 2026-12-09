@@ -80,6 +80,9 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     onSuccess: ({ trashed }) => {
       toast.success(`${trashed} demande(s) mise(s) à la corbeille.`);
       void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.statsRoot() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });
@@ -320,14 +323,19 @@ export function SubmissionDetail({ id }: { id: string }) {
     if (!detail.data) return;
     setStatus(detail.data.status);
     setNotes(detail.data.notes);
-    // L'ouverture marque la demande comme lue : listes et compteurs sont rafraîchis.
+    // L'ouverture marque la demande comme lue : listes, compteurs et cloche sont rafraîchis.
     void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.statsRoot() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
   }, [detail.data, queryClient]);
 
   const refresh = (submission?: Submission) => {
     if (submission) queryClient.setQueryData(queryKeys.submissions.detail(id), submission);
     void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.statsRoot() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
   };
 
   const save = useMutation({

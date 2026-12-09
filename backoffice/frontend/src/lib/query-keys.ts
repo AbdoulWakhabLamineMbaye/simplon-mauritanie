@@ -23,6 +23,7 @@ export const queryKeys = {
     list: (filters: unknown) => ["submissions", filters] as const,
     meta: () => ["submissions-meta"] as const,
     detail: (id: string) => ["submission", id] as const,
+    statsRoot: () => ["submission-stats"] as const,
     stats: (kind?: string) => ["submission-stats", kind] as const,
   },
   notifications: {

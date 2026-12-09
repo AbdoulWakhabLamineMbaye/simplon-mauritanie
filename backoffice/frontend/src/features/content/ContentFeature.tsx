@@ -257,6 +257,7 @@ export function CollectionEditor({
         status === "published" ? "Enregistré et publié sur le site." : "Brouillon enregistré.",
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
       if (creating)
         await navigate({
           to: "/contenus/$collection/$id",
@@ -271,6 +272,7 @@ export function CollectionEditor({
       await contentApi.delete(collection.path, itemId);
       toast.success("Supprimé.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
       await navigate({ to: "/contenus/$collection", params: { collection: collection.key } });
     } catch (cause) {
       toast.error(errorMessage(cause));

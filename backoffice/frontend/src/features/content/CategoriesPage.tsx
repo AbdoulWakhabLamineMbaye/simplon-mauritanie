@@ -26,7 +26,13 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
   const [name, setName] = useState(category.name);
   const [description, setDescription] = useState(category.description);
   const [order, setOrder] = useState(category.displayOrder);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.categories.all() });
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all() }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.references.list("trainingCategories"),
+      }),
+    ]);
 
   const save = useMutation({
     mutationFn: () => categoriesApi.update(category.id, { name, description, displayOrder: order }),
@@ -113,6 +119,9 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
       setName("");
       toast.success("Catégorie ajoutée.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.categories.all() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.references.list("trainingCategories"),
+      });
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });
