@@ -48,6 +48,15 @@ export default tseslint.config(
           ],
         },
       ],
+      // Clés du cache TanStack Query : toujours celles de `lib/query-keys.ts`, jamais un tableau écrit à la main.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "Property[key.name='queryKey'] > :matches(ArrayExpression, TSAsExpression), CallExpression[callee.property.name=/^(getQueryData|setQueryData|getQueryState)$/] > ArrayExpression:first-child",
+          message: "Clé de cache écrite à la main : utiliser `queryKeys` (lib/query-keys.ts).",
+        },
+      ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
     },
