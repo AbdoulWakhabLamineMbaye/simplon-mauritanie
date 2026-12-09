@@ -258,6 +258,8 @@ export function CollectionEditor({
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
+      // Une collection peut alimenter une liste déroulante (ex. formations -> sessions).
+      await queryClient.invalidateQueries({ queryKey: queryKeys.references.all() });
       if (creating)
         await navigate({
           to: "/contenus/$collection/$id",
@@ -273,6 +275,8 @@ export function CollectionEditor({
       toast.success("Supprimé.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
+      // Une collection peut alimenter une liste déroulante (ex. formations -> sessions).
+      await queryClient.invalidateQueries({ queryKey: queryKeys.references.all() });
       await navigate({ to: "/contenus/$collection", params: { collection: collection.key } });
     } catch (cause) {
       toast.error(errorMessage(cause));

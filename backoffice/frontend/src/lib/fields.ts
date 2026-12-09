@@ -9,6 +9,9 @@ interface Base {
   help?: string | undefined;
 }
 
+/** Listes déroulantes alimentées par l'API. */
+export type ReferenceSource = "trainingCategories" | "trainings";
+
 export type FormField =
   | (Base & { type: "text"; max?: number | undefined })
   | (Base & { type: "textarea"; max?: number | undefined; rows?: number })
@@ -27,7 +30,7 @@ export type FormField =
   | (Base & { type: "number"; min?: number | undefined; max?: number | undefined })
   | (Base & { type: "select"; options: readonly { value: string; label: string }[] })
   | (Base & { type: "images" | "strings"; max?: number | undefined })
-  | (Base & { type: "reference"; source: "trainingCategories" | "trainings" })
+  | (Base & { type: "reference"; source: ReferenceSource })
   | (Base & { type: "list"; itemLabel: string; max: number; fields: FormField[] });
 
 export type FormValues = Record<string, unknown>;

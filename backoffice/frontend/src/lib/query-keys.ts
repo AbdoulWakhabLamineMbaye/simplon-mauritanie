@@ -1,5 +1,6 @@
 import type { ActivityFilters, SubmissionFilters } from "@/lib/api/endpoints";
 import type { SubmissionKind } from "@/lib/api/types";
+import type { ReferenceSource } from "@/lib/fields";
 
 /** Fabrique centralisée des clés TanStack Query. Garder les formes stables (invalidation par préfixe). */
 export const queryKeys = {
@@ -48,7 +49,9 @@ export const queryKeys = {
     current: () => ["profile"] as const,
   },
   references: {
-    list: (source: string) => ["reference", source] as const,
+    /** Préfixe commun : invalide toutes les listes déroulantes alimentées par l'API. */
+    all: () => ["reference"] as const,
+    list: (source: ReferenceSource) => ["reference", source] as const,
   },
   activation: {
     pending: (token: string | undefined) => ["activation", token] as const,
