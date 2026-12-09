@@ -51,6 +51,6 @@ export const queryKeys = {
     list: (source: string) => ["reference", source] as const,
   },
   activation: {
-    pending: (token: string) => ["activation", token] as const,
+    pending: (token: string | undefined) => ["activation", token] as const,
   },
 } as const;

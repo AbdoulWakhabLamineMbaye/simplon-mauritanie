@@ -335,7 +335,7 @@ export function ActivationPage({ token }: { token: string | undefined }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const pending = useQuery({
-    queryKey: queryKeys.activation.pending(token ?? ""),
+    queryKey: queryKeys.activation.pending(token),
     queryFn: () => authApi.activation(token ?? ""),
     enabled: Boolean(token),
     retry: false,
