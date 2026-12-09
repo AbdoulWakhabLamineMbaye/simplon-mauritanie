@@ -11,7 +11,15 @@ import {
 
 import { Icon } from "@/components/shared/Icon";
 import { MediaImage } from "@/components/shared/MediaImage";
-import type { Album, Intake, JobOffer, PressArticle, Project, Training } from "@/lib/api/types";
+import type {
+  Album,
+  Article,
+  Intake,
+  JobOffer,
+  PressArticle,
+  Project,
+  Training,
+} from "@/lib/api/types";
 import { filled } from "@/lib/content";
 import { CONTRACT_TYPE_LABELS, formatDate, TRAINING_FORMAT_LABELS } from "@/lib/format";
 import { hasStarted } from "@/lib/intakes";
@@ -123,6 +131,71 @@ export function TrainingSpotlightCard({ training }: { training: Training }) {
       <Link
         to="/formations/$slug"
         params={{ slug: training.slug }}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="absolute inset-0 z-[1]"
+      />
+    </article>
+  );
+}
+
+/**
+ * Carte d'une actualité, sur le modèle de la carte des formations : photo plein cadre, catégorie en pastille,
+ * carte blanche en bas (date, titre, extrait) et flèche rouge. Toute la carte mène à l'article ; le titre reste
+ * le lien annoncé et atteint au clavier. `as` : niveau du titre selon la page (h2 dans une liste sans autre
+ * titre, h3 sous un titre de section).
+ */
+export function ArticleSpotlightCard({
+  article,
+  as: Title = "h3",
+}: {
+  article: Article;
+  as?: "h2" | "h3";
+}) {
+  return (
+    <article className="group relative h-[24rem] overflow-hidden rounded-3xl bg-primary shadow-[0_24px_50px_-28px_rgba(0,0,0,0.5)] sm:h-[26rem]">
+      <MediaImage
+        src={article.coverImageUrl}
+        alt=""
+        className="absolute inset-0 size-full transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+      {filled(article.category) && (
+        <span className="absolute left-4 top-4 rounded-full bg-brand-accent px-3 py-1 text-xs font-bold text-white">
+          {article.category}
+        </span>
+      )}
+      <div className="absolute inset-x-4 bottom-4 min-h-[11rem] rounded-2xl bg-card p-5 shadow-lg transition-transform duration-300 group-hover:-translate-y-1 sm:inset-x-5 sm:bottom-5 sm:p-6">
+        <span
+          aria-hidden="true"
+          className="absolute -right-2 -top-6 flex size-12 items-center justify-center rounded-full bg-brand-accent text-white shadow-[0_10px_24px_-8px_rgba(228,0,70,0.7)] transition-transform duration-300 group-hover:rotate-45 sm:-right-3"
+        >
+          <ArrowUpRight className="size-5" strokeWidth={2.5} />
+        </span>
+        {article.publishedAt && (
+          <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <CalendarDays aria-hidden="true" className="size-4 text-brand-accent" />
+            <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, "short")}</time>
+          </p>
+        )}
+        <Title className="mt-2 pr-8 font-heading text-lg font-bold leading-snug text-primary dark:text-foreground">
+          <Link
+            to="/actualites/$slug"
+            params={{ slug: article.slug }}
+            title={article.title}
+            className="line-clamp-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
+          >
+            {article.title}
+          </Link>
+        </Title>
+        {filled(article.excerpt) && (
+          <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
+            {article.excerpt}
+          </p>
+        )}
+      </div>
+      <Link
+        to="/actualites/$slug"
+        params={{ slug: article.slug }}
         tabIndex={-1}
         aria-hidden="true"
         className="absolute inset-0 z-[1]"

@@ -137,6 +137,22 @@ describe("ArticleDetailPage", () => {
     expect(screen.queryByRole("link", { name: /Voir plus/ })).not.toBeInTheDocument();
   });
 
+  it("propose d'autres actualités, sauf celle qu'on lit", async () => {
+    await renderWithRouter(<ArticleDetailPage article={articles[0]!} articles={articles} />);
+    const others = screen.getByRole("region", { name: "D’autres actualités" });
+    expect(within(others).getAllByRole("article")).toHaveLength(8);
+    expect(within(others).queryByRole("link", { name: "Actualité 1" })).not.toBeInTheDocument();
+    expect(within(others).getByRole("link", { name: "Actualité 2" })).toHaveAttribute(
+      "href",
+      "/actualites/actu-1",
+    );
+  });
+
+  it("n'affiche pas « D'autres actualités » quand il n'y en a pas d'autre", async () => {
+    await renderWithRouter(<ArticleDetailPage article={articles[0]!} articles={[articles[0]!]} />);
+    expect(screen.queryByText("D’autres actualités")).not.toBeInTheDocument();
+  });
+
   it("indique une actualité introuvable", async () => {
     await renderWithRouter(<ArticleDetailPage article={null} />);
     expect(screen.getByText("Actualité introuvable")).toBeInTheDocument();

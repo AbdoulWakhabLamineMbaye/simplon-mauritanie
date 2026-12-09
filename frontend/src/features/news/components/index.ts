@@ -1,2 +1,2 @@
-export { NewsCard } from "./NewsCard";
 export { NewsPagination } from "./NewsPagination";
+export { OtherArticles } from "./OtherArticles";

@@ -318,7 +318,7 @@ describe("MediaSection", () => {
 });
 
 describe("NewsSection", () => {
-  it("affiche les actualités avec leur catégorie en étiquette et le bouton « Voir plus »", async () => {
+  it("affiche les actualités avec leur catégorie en pastille et le bouton « Voir plus »", async () => {
     await renderWithRouter(
       <NewsSection
         page={page({
@@ -335,7 +335,9 @@ describe("NewsSection", () => {
       "href",
       "/actualites/actu-0",
     );
-    expect(screen.getAllByText("#Simplon Mauritanie")).toHaveLength(2);
+    // Même carte que la page Actualités : catégorie en pastille, une carte par actualité.
+    expect(screen.getAllByText("Simplon Mauritanie")).toHaveLength(2);
+    expect(screen.getAllByRole("article")).toHaveLength(2);
     expect(screen.getByRole("link", { name: /Voir plus/ })).toHaveAttribute("href", "/actualites");
   });
 });

@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+import { ArticleSpotlightCard } from "@/components/cards";
 import { MissingContent } from "@/components/layout/DetailHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SlantedHero } from "@/components/layout/SlantedHero";
@@ -15,7 +16,7 @@ import { filled, sectionOf, type Heading } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-import { NewsCard, NewsPagination } from "./components";
+import { NewsPagination, OtherArticles } from "./components";
 
 const PARENT = { to: "/actualites", label: "Actualités" };
 
@@ -98,7 +99,7 @@ export function NewsPage({
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((article) => (
                 <li key={article.id}>
-                  <NewsCard article={article} />
+                  <ArticleSpotlightCard article={article} as="h2" />
                 </li>
               ))}
             </ul>
@@ -118,9 +119,17 @@ export function NewsPage({
 
 /**
  * Article, d'après la maquette : bandeau rouge incliné (catégorie en pastille, titre), puis sur une colonne
- * la photo, le chapô, le corps, la galerie et le lien « Voir plus » facultatif.
+ * la photo, le chapô, le corps, la galerie et le lien « Voir plus » facultatif ; enfin d'autres actualités,
+ * sauf celle qu'on lit.
  */
-export function ArticleDetailPage({ article }: { article: Article | null }) {
+export function ArticleDetailPage({
+  article,
+  articles = [],
+}: {
+  article: Article | null;
+  /** Toutes les actualités publiées, pour proposer d'autres lectures. */
+  articles?: Article[];
+}) {
   if (!article) {
     return (
       <SiteLayout contactCta={false}>
@@ -183,6 +192,7 @@ export function ArticleDetailPage({ article }: { article: Article | null }) {
           )}
         </article>
       </Container>
+      <OtherArticles current={article} articles={articles} />
     </SiteLayout>
   );
 }
