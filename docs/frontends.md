@@ -11,7 +11,7 @@ src/
 ├── routes/              Une route par page : chargement des données (loader) et balises SEO (head)
 ├── features/<page>/     L'interface de chaque page (accueil, formations, rentrées, partenariats…) :
 │                        la page (`…Page.tsx`) et ses composants propres, dans `sections/`
-│                        (accueil, La Fabrique, Partenariats, Nos solutions) ou `components/`
+│                        (accueil, La Fabrique, Partenariats, Nos solutions, Projets) ou `components/`
 │                        (formations, contact) quand ils sont nombreux
 ├── components/          Briques utilisées par plusieurs pages
 │   ├── layout/          En-tête, pied de page, bandeaux (dont le bandeau incliné), gabarit plein écran,

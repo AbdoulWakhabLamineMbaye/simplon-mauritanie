@@ -140,6 +140,55 @@ export function TrainingSpotlightCard({ training }: { training: Training }) {
 }
 
 /**
+ * Carte d'un projet (accueil et page Projets) : photo, flèche rouge à cheval sur son bas, titre et résumé.
+ * Toute la carte mène au projet. `as` : niveau du titre selon la page (h2 dans une liste sans autre titre,
+ * h3 sous un titre de section).
+ */
+export function ProjectSpotlightCard({
+  project,
+  as: Title = "h3",
+}: {
+  project: Project;
+  as?: "h2" | "h3";
+}) {
+  return (
+    <article className="group/project relative flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-border/60 transition duration-300 hover:-translate-y-1 dark:bg-background">
+      <div className="relative">
+        <div className="overflow-hidden">
+          <MediaImage
+            src={project.imageUrl}
+            alt=""
+            className="aspect-[4/3] w-full transition duration-700 group-hover/project:scale-105"
+          />
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-5 right-5 flex size-11 items-center justify-center rounded-full bg-brand-accent text-white shadow-[0_10px_24px_-8px_rgba(228,0,70,0.7)] transition duration-300 group-hover/project:rotate-45"
+        >
+          <ArrowUpRight className="size-5" strokeWidth={2.5} />
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-5 pt-6">
+        <Title className="pr-10 font-bold text-primary dark:text-foreground">
+          <Link
+            to="/projets/$slug"
+            params={{ slug: project.slug }}
+            className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-brand-accent"
+          >
+            {project.title}
+          </Link>
+        </Title>
+        {filled(project.summary) && (
+          <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
+            {project.summary}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/**
  * Carte d'une actualité, sur le modèle de la carte des formations : photo plein cadre, catégorie en pastille,
  * carte blanche en bas (date, titre, extrait) et flèche rouge. Toute la carte mène à l'article ; le titre reste
  * le lien annoncé et atteint au clavier. `as` : niveau du titre selon la page (h2 dans une liste sans autre
@@ -200,46 +249,6 @@ export function ArticleSpotlightCard({
         aria-hidden="true"
         className="absolute inset-0 z-[1]"
       />
-    </article>
-  );
-}
-
-export function ProjectCard({ project }: { project: Project }) {
-  return (
-    <article className={cn(cardClass, "relative")}>
-      <div className="overflow-hidden">
-        <MediaImage
-          src={project.imageUrl}
-          alt=""
-          className="aspect-[4/3] w-full transition duration-700 group-hover:scale-105"
-        />
-      </div>
-      <div className="flex flex-1 flex-col p-6">
-        {filled(project.period) && (
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-            {project.period}
-          </p>
-        )}
-        <h3 className="mt-2 text-xl font-bold text-primary dark:text-foreground">
-          <Link
-            to="/projets/$slug"
-            params={{ slug: project.slug }}
-            className="after:absolute after:inset-0 focus-visible:outline-none"
-          >
-            {project.title}
-          </Link>
-        </h3>
-        {filled(project.summary) && (
-          <p className="mt-3 line-clamp-3 leading-7 text-muted-foreground">{project.summary}</p>
-        )}
-        <span className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-primary dark:text-brand-green">
-          Découvrir{" "}
-          <ArrowRight
-            aria-hidden="true"
-            className="size-4 transition-transform group-hover:translate-x-1"
-          />
-        </span>
-      </div>
     </article>
   );
 }

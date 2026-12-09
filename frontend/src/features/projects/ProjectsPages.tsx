@@ -1,29 +1,66 @@
-import { CalendarDays, Handshake, MapPin } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 
-import { ProjectCard } from "@/components/cards";
-import { DetailHero, MissingContent } from "@/components/layout/DetailHero";
-import { PageHero, type HeroContent } from "@/components/layout/PageHero";
+import { ProjectSpotlightCard } from "@/components/cards";
+import { MissingContent } from "@/components/layout/DetailHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { SlantedHero } from "@/components/layout/SlantedHero";
 import { EmptyState } from "@/components/shared/blocks";
 import { Container, Section } from "@/components/shared/layout";
+import { MediaImage } from "@/components/shared/MediaImage";
+import { PageNumbers } from "@/components/shared/PageNumbers";
 import { PhotoGrid } from "@/components/shared/PhotoGallery";
-import { BulletList, Paragraphs } from "@/components/shared/Prose";
+import { Paragraphs } from "@/components/shared/Prose";
 import type { Project, PublicPage } from "@/lib/api/types";
-import { sectionOf } from "@/lib/content";
+import { filled, sectionOf, type Heading } from "@/lib/content";
+import { paginate } from "@/lib/pagination";
+
+import { DetailBlock, ItemList, ProjectInfos } from "./sections";
 
 const PARENT = { to: "/projets", label: "Projets" };
 
-export function ProjectsPage({ page, projects }: { page: PublicPage | null; projects: Project[] }) {
+/** Projets par page (trois colonnes, deux lignes). */
+const PROJECTS_PER_PAGE = 6;
+
+/**
+ * Nos projets, d'après la maquette : bandeau rouge incliné (Pages › Projets › Bannière), cartes (photo, flèche
+ * rouge, titre, résumé) et pagination. La page est dans l'adresse (`?page=`).
+ */
+export function ProjectsPage({
+  page,
+  projects,
+  current = 1,
+}: {
+  page: PublicPage | null;
+  projects: Project[];
+  /** Page demandée dans l'adresse. */
+  current?: number | undefined;
+}) {
+  const navigate = useNavigate();
+  const hero = sectionOf<Heading>(page, "hero");
+  const { page: shown, pages, visible } = paginate(projects, current, PROJECTS_PER_PAGE);
+
   return (
-    <SiteLayout>
-      <PageHero hero={sectionOf<HeroContent>(page, "hero")} fallbackTitle="Nos projets" />
-      <Section>
-        {projects.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </div>
+    <SiteLayout contactCta={false}>
+      <SlantedHero title={filled(hero?.title) ? hero.title : "Nos projets"} badge={hero?.eyebrow} />
+      <Section className="py-12 lg:py-16">
+        {visible.length > 0 ? (
+          <>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((project) => (
+                <li key={project.id}>
+                  <ProjectSpotlightCard project={project} as="h2" />
+                </li>
+              ))}
+            </ul>
+            <PageNumbers
+              page={shown}
+              pages={pages}
+              label="Pages des projets"
+              onChange={(next) =>
+                void navigate({ to: "/projets", search: next > 1 ? { page: next } : {} })
+              }
+            />
+          </>
         ) : (
           <EmptyState title="Aucun projet publié pour le moment" />
         )}
@@ -32,7 +69,11 @@ export function ProjectsPage({ page, projects }: { page: PublicPage | null; proj
   );
 }
 
-/** Projet : présentation, objectifs, résultats, partenaires et galerie photo. */
+/**
+ * Projet, d'après la maquette : bandeau rouge (« Nos projets » en pastille, titre), puis sur une colonne la
+ * photo, la description, les objectifs, les résultats, les informations du projet et la galerie. Chaque bloc
+ * ne s'affiche que s'il est renseigné.
+ */
 export function ProjectDetailPage({ project }: { project: Project | null }) {
   if (!project) {
     return (
@@ -41,43 +82,48 @@ export function ProjectDetailPage({ project }: { project: Project | null }) {
       </SiteLayout>
     );
   }
-  const facts = [
-    { icon: CalendarDays, value: project.period },
-    { icon: MapPin, value: project.location },
-    { icon: Handshake, value: project.partnerNames },
-  ].filter((fact) => fact.value);
-
   return (
-    <SiteLayout>
-      <DetailHero
-        parent={PARENT}
+    <SiteLayout contactCta={false}>
+      <SlantedHero
         title={project.title}
-        subtitle={project.summary}
-        imageUrl={project.imageUrl}
-      >
-        {facts.length > 0 && (
-          <ul className="mt-6 space-y-2 text-sm text-primary-foreground/80">
-            {facts.map(({ icon: FactIcon, value }) => (
-              <li key={value} className="flex items-center gap-2">
-                <FactIcon aria-hidden="true" className="size-4 text-brand-green" /> {value}
-              </li>
-            ))}
-          </ul>
-        )}
-      </DetailHero>
-      <Container className="grid gap-12 py-16 lg:grid-cols-[1.3fr_0.7fr]">
-        <Paragraphs text={project.description} />
-        <aside className="space-y-10 rounded-3xl border border-border bg-card p-7">
-          <BulletList title="Objectifs" items={project.objectives} />
-          <BulletList title="Résultats" items={project.results} />
-        </aside>
+        badge="Nos projets"
+        back={{ to: "/projets", label: "Tous les projets" }}
+      />
+      <Container className="max-w-3xl py-12 lg:py-16">
+        <article>
+          {project.imageUrl && (
+            <MediaImage
+              src={project.imageUrl}
+              alt=""
+              eager
+              className="aspect-[16/9] w-full rounded-2xl shadow-[0_24px_50px_-30px_rgba(0,0,0,0.5)]"
+            />
+          )}
+          {(filled(project.description) || filled(project.summary)) && (
+            <DetailBlock title="Description">
+              <Paragraphs
+                text={filled(project.description) ? project.description : project.summary}
+              />
+            </DetailBlock>
+          )}
+          {project.objectives.length > 0 && (
+            <DetailBlock title="Objectifs">
+              <ItemList items={project.objectives} />
+            </DetailBlock>
+          )}
+          {project.results.length > 0 && (
+            <DetailBlock title="Résultats">
+              <ItemList items={project.results} />
+            </DetailBlock>
+          )}
+          <ProjectInfos project={project} />
+          {project.gallery.length > 0 && (
+            <DetailBlock title="Galerie">
+              <PhotoGrid title={project.title} photos={project.gallery} columns={2} />
+            </DetailBlock>
+          )}
+        </article>
       </Container>
-      {project.gallery.length > 0 && (
-        <Container className="pb-16">
-          <h2 className="mb-6 text-2xl font-bold text-primary dark:text-foreground">En images</h2>
-          <PhotoGrid title={project.title} photos={project.gallery} />
-        </Container>
-      )}
     </SiteLayout>
   );
 }

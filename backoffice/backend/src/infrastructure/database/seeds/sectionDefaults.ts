@@ -405,7 +405,7 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
     },
   },
 
-  projects: { hero: { eyebrow: "Projets", title: "Nos projets", description: "Des programmes à impact menés avec nos partenaires." } },
+  projects: { hero: { eyebrow: "Simplon Mauritanie", title: "Nos projets", description: "Des programmes à impact menés avec nos partenaires." } },
   news: { hero: { eyebrow: "Simplon Mauritanie", title: "Actualités", description: "Événements, cérémonies, annonces." } },
   media: { hero: { eyebrow: "Médiathèque", title: "Médiathèque", description: "Galerie photo et revue de presse." } },
   jobs: {

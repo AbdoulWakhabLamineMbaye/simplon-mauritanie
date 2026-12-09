@@ -8,15 +8,17 @@ import { SlantedHero } from "@/components/layout/SlantedHero";
 import { EmptyState } from "@/components/shared/blocks";
 import { Container, Section } from "@/components/shared/layout";
 import { MediaImage } from "@/components/shared/MediaImage";
+import { PageNumbers } from "@/components/shared/PageNumbers";
 import { PhotoGrid } from "@/components/shared/PhotoGallery";
 import { RichText } from "@/components/shared/Prose";
 import { SmartLink } from "@/components/shared/SmartLink";
 import type { Article, PublicPage } from "@/lib/api/types";
 import { filled, sectionOf, type Heading } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { paginate } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
-import { NewsPagination, OtherArticles } from "./components";
+import { OtherArticles } from "./components";
 
 const PARENT = { to: "/actualites", label: "Actualités" };
 
@@ -49,9 +51,7 @@ export function NewsPage({
   const filtered = category
     ? articles.filter((article) => article.category === category)
     : articles;
-  const pages = Math.max(1, Math.ceil(filtered.length / NEWS_PER_PAGE));
-  const current = Math.min(Math.max(search.page ?? 1, 1), pages);
-  const visible = filtered.slice((current - 1) * NEWS_PER_PAGE, current * NEWS_PER_PAGE);
+  const { page: current, pages, visible } = paginate(filtered, search.page, NEWS_PER_PAGE);
   // Changer de catégorie revient à la première page. `keepScroll` : la position reste sur les filtres
   // (comme le catalogue des formations) ; changer de page remonte en haut de la liste.
   const go = (next: NewsSearch, keepScroll = false) =>
@@ -105,9 +105,10 @@ export function NewsPage({
                 </li>
               ))}
             </ul>
-            <NewsPagination
+            <PageNumbers
               page={current}
               pages={pages}
+              label="Pages des actualités"
               onChange={(next) => go({ rubrique: category, page: next })}
             />
           </>
