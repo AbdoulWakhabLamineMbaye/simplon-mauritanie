@@ -27,6 +27,10 @@ export interface SiteSettings {
     buttonLabel: string;
     placeholder: string;
     imageUrl: string;
+    /** « Vous avez une question ? » et son lien, sous le formulaire. */
+    questionText: string;
+    questionLabel: string;
+    questionUrl: string;
   };
   contactCta: {
     eyebrow: string;
@@ -75,6 +79,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     buttonLabel: "Je m'abonne",
     placeholder: "Votre adresse e-mail",
     imageUrl: "",
+    questionText: "",
+    questionLabel: "",
+    questionUrl: "",
   },
   contactCta: {
     eyebrow: "",

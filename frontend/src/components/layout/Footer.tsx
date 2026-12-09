@@ -15,9 +15,8 @@ import {
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/layout/BrandLogo";
-import { NewsletterForm } from "@/components/forms/NewsletterForm";
+import { NewsletterBlock } from "@/components/layout/NewsletterBlock";
 import { Container } from "@/components/shared/layout";
-import { MediaImage } from "@/components/shared/MediaImage";
 import { filled } from "@/lib/content";
 import { LEGAL_NAV, MAIN_NAV, SECONDARY_NAV } from "@/lib/site";
 import { useSiteSettings } from "@/lib/site-settings";
@@ -31,45 +30,6 @@ const SOCIAL_ICONS: Record<string, { Icon: LucideIcon; label: string }> = {
   tiktok: { Icon: Music2, label: "TikTok" },
   whatsapp: { Icon: MessageCircle, label: "WhatsApp" },
 };
-
-/** Invitation à s'abonner à la newsletter, au-dessus du pied de page (Paramètres › Bloc newsletter). */
-function NewsletterBlock() {
-  const { newsletter } = useSiteSettings();
-  return (
-    <section aria-labelledby="newsletter-title" className="bg-background">
-      <Container className="grid items-center gap-10 py-14 md:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <MediaImage
-          src={newsletter.imageUrl}
-          alt=""
-          className="order-last hidden h-80 w-full rounded-3xl md:order-first md:block"
-        />
-        <div>
-          {filled(newsletter.eyebrow) && (
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-              {newsletter.eyebrow}
-            </p>
-          )}
-          <h2
-            id="newsletter-title"
-            className="mt-2 text-3xl font-bold leading-tight text-primary sm:text-4xl dark:text-foreground"
-          >
-            {newsletter.title}
-          </h2>
-          {filled(newsletter.description) && (
-            <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
-              {newsletter.description}
-            </p>
-          )}
-          <NewsletterForm
-            buttonLabel={newsletter.buttonLabel}
-            placeholder={newsletter.placeholder}
-            source="footer"
-          />
-        </div>
-      </Container>
-    </section>
-  );
-}
 
 export function Footer() {
   const { footer, identity } = useSiteSettings();

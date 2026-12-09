@@ -24,8 +24,11 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
     newsletter: {
       title: "Abonnez-vous à notre newsletter",
       description: "Recevez nos rentrées, nos événements et nos opportunités dans le numérique.",
-      buttonLabel: "Je m'abonne",
-      placeholder: "Votre adresse e-mail",
+      buttonLabel: "S'abonner",
+      placeholder: "Adresse e-mail",
+      questionText: "Vous avez une question ?",
+      questionLabel: "Nous écrire",
+      questionUrl: "/contact",
     },
     contactCta: {
       eyebrow: "Une question ?",
