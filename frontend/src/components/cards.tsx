@@ -11,15 +11,7 @@ import {
 
 import { Icon } from "@/components/shared/Icon";
 import { MediaImage } from "@/components/shared/MediaImage";
-import type {
-  Album,
-  Article,
-  Intake,
-  JobOffer,
-  PressArticle,
-  Project,
-  Training,
-} from "@/lib/api/types";
+import type { Album, Article, Intake, JobOffer, PressArticle, Training } from "@/lib/api/types";
 import { filled } from "@/lib/content";
 import { CONTRACT_TYPE_LABELS, formatDate, TRAINING_FORMAT_LABELS } from "@/lib/format";
 import { hasStarted } from "@/lib/intakes";
@@ -200,46 +192,6 @@ export function ArticleSpotlightCard({
         aria-hidden="true"
         className="absolute inset-0 z-[1]"
       />
-    </article>
-  );
-}
-
-export function ProjectCard({ project }: { project: Project }) {
-  return (
-    <article className={cn(cardClass, "relative")}>
-      <div className="overflow-hidden">
-        <MediaImage
-          src={project.imageUrl}
-          alt=""
-          className="aspect-[4/3] w-full transition duration-700 group-hover:scale-105"
-        />
-      </div>
-      <div className="flex flex-1 flex-col p-6">
-        {filled(project.period) && (
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-            {project.period}
-          </p>
-        )}
-        <h3 className="mt-2 text-xl font-bold text-primary dark:text-foreground">
-          <Link
-            to="/projets/$slug"
-            params={{ slug: project.slug }}
-            className="after:absolute after:inset-0 focus-visible:outline-none"
-          >
-            {project.title}
-          </Link>
-        </h3>
-        {filled(project.summary) && (
-          <p className="mt-3 line-clamp-3 leading-7 text-muted-foreground">{project.summary}</p>
-        )}
-        <span className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-primary dark:text-brand-green">
-          Découvrir{" "}
-          <ArrowRight
-            aria-hidden="true"
-            className="size-4 transition-transform group-hover:translate-x-1"
-          />
-        </span>
-      </div>
     </article>
   );
 }
