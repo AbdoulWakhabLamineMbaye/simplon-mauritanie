@@ -21,11 +21,12 @@ import type { PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
 import { emptyValues } from "@/lib/fields";
 import { formatDateTime, SITE_URL } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 import { displayName } from "@/lib/session";
 
 /** Catalogue des pages du site et de leurs sections, avec l'état de chacune. */
 export function PagesCatalog() {
-  const pages = useQuery({ queryKey: ["pages"], queryFn: pagesApi.list });
+  const pages = useQuery({ queryKey: queryKeys.pages.all(), queryFn: pagesApi.list });
   if (pages.isPending) return <Loading />;
   if (pages.isError)
     return <ErrorState message={errorMessage(pages.error)} onRetry={() => void pages.refetch()} />;
@@ -102,7 +103,7 @@ export function PagesCatalog() {
 export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionKey: string }) {
   const queryClient = useQueryClient();
   const detail = useQuery({
-    queryKey: ["section", pageId, sectionKey],
+    queryKey: queryKeys.pages.section(pageId, sectionKey),
     queryFn: () => pagesApi.section(pageId, sectionKey),
   });
   const [values, setValues] = useState<FormValues>({});
@@ -119,8 +120,8 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     mutationFn: () => pagesApi.save(pageId, sectionKey, values, status),
     onSuccess: () => {
       toast.success("Section enregistrée : le site est à jour.");
-      void queryClient.invalidateQueries({ queryKey: ["pages"] });
-      void queryClient.invalidateQueries({ queryKey: ["section", pageId, sectionKey] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pages.all() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pages.section(pageId, sectionKey) });
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });

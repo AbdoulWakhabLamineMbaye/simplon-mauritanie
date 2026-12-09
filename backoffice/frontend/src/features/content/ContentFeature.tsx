@@ -33,6 +33,7 @@ import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/c
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
 import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 import { displayName, useCan } from "@/lib/session";
 
 function cellValue(
@@ -76,7 +77,7 @@ export function CollectionList({
   filters: CollectionSearch;
 }) {
   const items = useQuery({
-    queryKey: ["content", collection.key],
+    queryKey: queryKeys.content.list(collection.key),
     queryFn: () => contentApi.list(collection.path, collection.many),
   });
 
@@ -228,7 +229,7 @@ export function CollectionEditor({
   const navigate = useNavigate();
   const canDelete = useCan(collection.deletePermission);
   const existing = useQuery({
-    queryKey: ["content", collection.key, itemId],
+    queryKey: queryKeys.content.detail(collection.key, itemId),
     queryFn: () => contentApi.get(collection.path, collection.one, itemId),
     enabled: !creating,
   });
@@ -255,7 +256,7 @@ export function CollectionEditor({
       toast.success(
         status === "published" ? "Enregistré et publié sur le site." : "Brouillon enregistré.",
       );
-      await queryClient.invalidateQueries({ queryKey: ["content", collection.key] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
       if (creating)
         await navigate({
           to: "/contenus/$collection/$id",
@@ -269,7 +270,7 @@ export function CollectionEditor({
     try {
       await contentApi.delete(collection.path, itemId);
       toast.success("Supprimé.");
-      await queryClient.invalidateQueries({ queryKey: ["content", collection.key] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
       await navigate({ to: "/contenus/$collection", params: { collection: collection.key } });
     } catch (cause) {
       toast.error(errorMessage(cause));

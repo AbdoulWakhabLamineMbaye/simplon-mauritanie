@@ -1,0 +1,52 @@
+/** Fabrique centralisée des clés TanStack Query. Garder les formes stables (invalidation par préfixe). */
+export const queryKeys = {
+  session: {
+    current: () => ["session"] as const,
+  },
+  dashboard: {
+    current: () => ["dashboard"] as const,
+  },
+  pages: {
+    all: () => ["pages"] as const,
+    section: (pageId: string, sectionKey: string) => ["section", pageId, sectionKey] as const,
+  },
+  content: {
+    list: (collectionKey: string) => ["content", collectionKey] as const,
+    detail: (collectionKey: string, itemId: string) => ["content", collectionKey, itemId] as const,
+  },
+  categories: {
+    all: () => ["categories"] as const,
+  },
+  submissions: {
+    /** Préfixe commun : invalide toutes les listes de demandes. */
+    root: () => ["submissions"] as const,
+    list: (filters: unknown) => ["submissions", filters] as const,
+    meta: () => ["submissions-meta"] as const,
+    detail: (id: string) => ["submission", id] as const,
+    stats: (kind?: string) => ["submission-stats", kind] as const,
+  },
+  notifications: {
+    all: () => ["notifications"] as const,
+  },
+  newsletter: {
+    subscribers: () => ["subscribers"] as const,
+  },
+  consents: {
+    stats: () => ["consent-stats"] as const,
+  },
+  users: {
+    all: () => ["users"] as const,
+  },
+  activity: {
+    list: (query: unknown) => ["activity", query] as const,
+  },
+  profile: {
+    current: () => ["profile"] as const,
+  },
+  references: {
+    list: (source: string) => ["reference", source] as const,
+  },
+  activation: {
+    pending: (token: string) => ["activation", token] as const,
+  },
+} as const;

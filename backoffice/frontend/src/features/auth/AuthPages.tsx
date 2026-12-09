@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
+import { queryKeys } from "@/lib/query-keys";
 
 function AuthLayout({
   title,
@@ -333,7 +334,7 @@ export function ActivationPage({ token }: { token: string | undefined }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const pending = useQuery({
-    queryKey: ["activation", token],
+    queryKey: queryKeys.activation.pending(token ?? ""),
     queryFn: () => authApi.activation(token ?? ""),
     enabled: Boolean(token),
     retry: false,

@@ -14,6 +14,7 @@ import { errorMessage } from "@/lib/api/client";
 import { dashboardApi, submissionsApi } from "@/lib/api/endpoints";
 import { COLLECTIONS } from "@/lib/collections";
 import { formatRelative } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 import { displayName, useCurrentUser } from "@/lib/session";
 
 // Correspondance entre les compteurs de l'API et les collections du back-office.
@@ -30,9 +31,12 @@ const COUNTED: Record<string, string> = {
 /** Tableau de bord : contenus publiés, demandes à traiter et audience, selon les droits de l'utilisateur. */
 export function DashboardPage() {
   const user = useCurrentUser();
-  const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: dashboardApi.get });
+  const dashboard = useQuery({
+    queryKey: queryKeys.dashboard.current(),
+    queryFn: dashboardApi.get,
+  });
   const meta = useQuery({
-    queryKey: ["submissions-meta"],
+    queryKey: queryKeys.submissions.meta(),
     queryFn: submissionsApi.meta,
     enabled: Boolean(dashboard.data?.submissions),
   });

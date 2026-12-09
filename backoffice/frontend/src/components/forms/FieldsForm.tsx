@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { categoriesApi, contentApi } from "@/lib/api/endpoints";
 import { emptyValue, type FormField, type FormValues } from "@/lib/fields";
 import { ICON_NAMES } from "@/lib/icons";
+import { queryKeys } from "@/lib/query-keys";
 
 const selectClass =
   "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -35,7 +36,7 @@ function ReferenceSelect({
   onChange: (value: string) => void;
 }) {
   const { data = [] } = useQuery({
-    queryKey: ["reference", source],
+    queryKey: queryKeys.references.list(source),
     queryFn: async () =>
       source === "trainingCategories"
         ? (await categoriesApi.list()).map((category) => ({

@@ -23,10 +23,11 @@ import { submissionsApi } from "@/lib/api/endpoints";
 import type { Submission, SubmissionKind, SubmissionsMeta } from "@/lib/api/types";
 import { useFilterNavigation } from "@/lib/filters";
 import { formatBytes, formatDateTime, formatPercent, formatRelative } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
 const metaQuery = {
-  queryKey: ["submissions-meta"],
+  queryKey: queryKeys.submissions.meta(),
   queryFn: submissionsApi.meta,
   staleTime: Infinity,
 };
@@ -65,7 +66,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
   const meta = useMeta();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const list = useQuery({
-    queryKey: ["submissions", filters],
+    queryKey: queryKeys.submissions.list(filters),
     queryFn: () => submissionsApi.list(filters),
     placeholderData: keepPreviousData,
   });
@@ -78,7 +79,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     mutationFn: () => submissionsApi.trash([...selected]),
     onSuccess: ({ trashed }) => {
       toast.success(`${trashed} demande(s) mise(s) à la corbeille.`);
-      void queryClient.invalidateQueries({ queryKey: ["submissions"] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });
@@ -308,7 +309,10 @@ export function SubmissionDetail({ id }: { id: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const meta = useMeta();
-  const detail = useQuery({ queryKey: ["submission", id], queryFn: () => submissionsApi.get(id) });
+  const detail = useQuery({
+    queryKey: queryKeys.submissions.detail(id),
+    queryFn: () => submissionsApi.get(id),
+  });
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -317,13 +321,13 @@ export function SubmissionDetail({ id }: { id: string }) {
     setStatus(detail.data.status);
     setNotes(detail.data.notes);
     // L'ouverture marque la demande comme lue : listes et compteurs sont rafraîchis.
-    void queryClient.invalidateQueries({ queryKey: ["submissions"] });
-    void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
   }, [detail.data, queryClient]);
 
   const refresh = (submission?: Submission) => {
-    if (submission) queryClient.setQueryData(["submission", id], submission);
-    void queryClient.invalidateQueries({ queryKey: ["submissions"] });
+    if (submission) queryClient.setQueryData(queryKeys.submissions.detail(id), submission);
+    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
   };
 
   const save = useMutation({
@@ -536,7 +540,7 @@ export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   const meta = useMeta();
   const kind = filters.kind;
   const stats = useQuery({
-    queryKey: ["submission-stats", kind],
+    queryKey: queryKeys.submissions.stats(kind),
     queryFn: () => submissionsApi.stats(kind),
   });
   const setFilters = useFilterNavigation("/demandes/statistiques", filters);
