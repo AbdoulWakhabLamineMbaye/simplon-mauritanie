@@ -41,8 +41,7 @@ const metaQuery = {
 /** Une demande a changé : listes, statistiques, cloche et tableau de bord sont à recharger. */
 function invalidateSubmissions(queryClient: QueryClient) {
   for (const queryKey of [
-    queryKeys.submissions.root(),
-    queryKeys.submissions.statsRoot(),
+    queryKeys.submissions.all(),
     queryKeys.notifications.all(),
     queryKeys.dashboard.current(),
   ]) {

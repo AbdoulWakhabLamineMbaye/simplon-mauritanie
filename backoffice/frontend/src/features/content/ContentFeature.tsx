@@ -256,7 +256,7 @@ export function CollectionEditor({
       toast.success(
         status === "published" ? "Enregistré et publié sur le site." : "Brouillon enregistré.",
       );
-      await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.content.all(collection.key) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
       // Une collection peut alimenter une liste déroulante (ex. formations -> sessions).
       await queryClient.invalidateQueries({ queryKey: queryKeys.references.all() });
@@ -273,7 +273,7 @@ export function CollectionEditor({
     try {
       await contentApi.delete(collection.path, itemId);
       toast.success("Supprimé.");
-      await queryClient.invalidateQueries({ queryKey: queryKeys.content.list(collection.key) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.content.all(collection.key) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
       // Une collection peut alimenter une liste déroulante (ex. formations -> sessions).
       await queryClient.invalidateQueries({ queryKey: queryKeys.references.all() });

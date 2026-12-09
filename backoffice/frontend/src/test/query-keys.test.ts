@@ -4,20 +4,20 @@ import { queryKeys } from "@/lib/query-keys";
 
 describe("queryKeys", () => {
   it("conserve les préfixes utilisés pour l'invalidation", () => {
-    // Les listes de demandes sont invalidées via la racine "submissions".
-    expect(queryKeys.submissions.root()).toEqual(["submissions"]);
-    expect(queryKeys.submissions.list({})).toEqual(["submissions", {}]);
+    // Une racine de domaine invalide listes, fiches, stats et méta.
+    expect(queryKeys.submissions.all()).toEqual(["submissions"]);
+    expect(queryKeys.submissions.list({}).slice(0, 1)).toEqual(queryKeys.submissions.all());
+    expect(queryKeys.submissions.detail("id-1").slice(0, 1)).toEqual(queryKeys.submissions.all());
+    expect(queryKeys.submissions.stats("contact").slice(0, 1)).toEqual(queryKeys.submissions.all());
+    expect(queryKeys.submissions.meta().slice(0, 1)).toEqual(queryKeys.submissions.all());
 
-    // Les stats de demandes partagent leur propre racine.
-    expect(queryKeys.submissions.statsRoot()).toEqual(["submission-stats"]);
-    expect(queryKeys.submissions.stats("contact").slice(0, 1)).toEqual(
-      queryKeys.submissions.statsRoot(),
+    // Le détail d'un contenu reste sous la racine de sa collection.
+    expect(queryKeys.content.all("formations")).toEqual(["content", "formations"]);
+    expect(queryKeys.content.list("formations").slice(0, 2)).toEqual(
+      queryKeys.content.all("formations"),
     );
-
-    // Le détail d'un contenu reste sous la liste de sa collection.
-    expect(queryKeys.content.list("formations")).toEqual(["content", "formations"]);
     expect(queryKeys.content.detail("formations", "id-1").slice(0, 2)).toEqual(
-      queryKeys.content.list("formations"),
+      queryKeys.content.all("formations"),
     );
   });
 });
