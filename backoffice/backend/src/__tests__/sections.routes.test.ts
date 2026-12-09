@@ -102,6 +102,28 @@ describe("sections de pages", () => {
     ]);
   });
 
+  it("accepte les nouveaux contenus de Nos solutions : logo, légende, texte des services, « Passons à l'action »", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+    const save = (key: string, content: object) =>
+      asEditor.put(`${API}/admin/pages/solutions/sections/${key}`).send({ content, status: "published" });
+
+    const logoUrl = await uploadImage(asEditor);
+    const services = await save("services", {
+      title: "Simplon Solutions",
+      logoUrl,
+      logoCaption: "Agence IT & marketing digital",
+      items: [{ title: "Bootcamps", text: "Formation intensive et pratique." }],
+      ctaLabel: "Voir nos réalisations",
+      ctaUrl: "https://www.simplonsolution.com/",
+    }).expect(200);
+    expect(services.body.section.content.items[0].text).toBe("Formation intensive et pratique.");
+    expect(services.body.section.content.logoCaption).toBe("Agence IT & marketing digital");
+
+    await save("action", { title: "Passons à l'action", ctaLabel: "Contactez-nous", ctaUrl: "/contact" }).expect(200);
+    await save("action", { title: "" }).expect(400);
+  });
+
   it("répond 404 pour une page ou une section inconnue", async () => {
     const { app, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);
