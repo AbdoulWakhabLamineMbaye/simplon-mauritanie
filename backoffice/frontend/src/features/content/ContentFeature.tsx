@@ -1,5 +1,4 @@
 import { FieldsForm } from "@/components/forms/FieldsForm";
-import { Pagination } from "@/components/shared/pagination";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
@@ -8,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 import {
   ConfirmButton,
@@ -20,14 +20,6 @@ import {
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 
@@ -109,11 +101,48 @@ export function CollectionList({
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * PAGE_SIZE;
 
-    return visible.slice(startIndex, startIndex + PAGE_SIZE);
-  }, [visible, currentPage]);
+  const columns: DataTableColumn<ContentItem>[] = [
+    {
+      key: "title",
+      header: "Titre",
+      cell: (item) => (
+        <Link
+          to="/contenus/$collection/$id"
+          params={{ collection: collection.key, id: item.id }}
+          className="font-semibold hover:underline"
+        >
+          {String(item[collection.titleField] ?? "Sans titre")}
+        </Link>
+      ),
+      sortValue: (item) => String(item[collection.titleField] ?? ""),
+    },
+    ...collection.columns.map((column) => ({
+      key: column.field,
+      header: column.label,
+      cell: (item: ContentItem) => cellValue(collection, column, item),
+      sortValue: (item: ContentItem) => {
+        const value = item[column.field];
+        // Une colonne « option » affiche un libellé : on trie sur ce libellé, pas sur la valeur enregistrée.
+        if (column.format === "option") return optionLabel(collection, column.field, value);
+        if (typeof value === "number") return value;
+        if (typeof value === "boolean") return value ? 1 : 0;
+        return String(value ?? "");
+      },
+    })),
+    {
+      key: "status",
+      header: "Statut",
+      cell: (item) => <PublicationBadge status={item.status} />,
+      sortValue: (item) => item.status,
+    },
+    {
+      key: "updatedAt",
+      header: "Modifié",
+      cell: (item) => <span className="text-muted-foreground">{formatDate(item.updatedAt)}</span>,
+      sortValue: (item) => item.updatedAt ?? "",
+    },
+  ];
 
   const fields: FilterField<CollectionSearch>[] = [
     { type: "search", key: "search", label: "Rechercher", placeholder: "Rechercher…" },
@@ -168,62 +197,18 @@ export function CollectionList({
         )}
 
         {visible.length > 0 && (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow className="text-muted-foreground">
-                  <TableHead>Titre</TableHead>
-
-                  {collection.columns.map((column) => (
-                    <TableHead key={column.field}>{column.label}</TableHead>
-                  ))}
-
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Modifié</TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {paginatedItems.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-semibold">
-                      <Link
-                        to="/contenus/$collection/$id"
-                        params={{
-                          collection: collection.key,
-                          id: item.id,
-                        }}
-                        className="hover:underline"
-                      >
-                        {String(item[collection.titleField] ?? "Sans titre")}
-                      </Link>
-                    </TableCell>
-
-                    {collection.columns.map((column) => (
-                      <TableCell key={column.field}>
-                        {cellValue(collection, column, item)}
-                      </TableCell>
-                    ))}
-
-                    <TableCell>
-                      <PublicationBadge status={item.status} />
-                    </TableCell>
-
-                    <TableCell className="text-muted-foreground">
-                      {formatDate(item.updatedAt)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-
-            {/* Pagination mutualisée */}
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(next) => setFilters({ page: next })}
-            />
-          </>
+          <DataTable<ContentItem>
+            columns={columns}
+            data={visible}
+            getRowId={(item) => item.id}
+            caption={collection.label}
+            pageSize={PAGE_SIZE}
+            pagination={{
+              currentPage,
+              totalPages,
+              onPageChange: (next) => setFilters({ page: next }),
+            }}
+          />
         )}
       </Panel>
     </div>
