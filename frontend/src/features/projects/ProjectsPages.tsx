@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 
+import { ProjectSpotlightCard } from "@/components/cards";
 import { MissingContent } from "@/components/layout/DetailHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SlantedHero } from "@/components/layout/SlantedHero";
@@ -11,8 +12,9 @@ import { PhotoGrid } from "@/components/shared/PhotoGallery";
 import { Paragraphs } from "@/components/shared/Prose";
 import type { Project, PublicPage } from "@/lib/api/types";
 import { filled, sectionOf, type Heading } from "@/lib/content";
+import { paginate } from "@/lib/pagination";
 
-import { DetailBlock, ItemList, ProjectInfos, ProjectTile } from "./sections";
+import { DetailBlock, ItemList, ProjectInfos } from "./sections";
 
 const PARENT = { to: "/projets", label: "Projets" };
 
@@ -35,9 +37,7 @@ export function ProjectsPage({
 }) {
   const navigate = useNavigate();
   const hero = sectionOf<Heading>(page, "hero");
-  const pages = Math.max(1, Math.ceil(projects.length / PROJECTS_PER_PAGE));
-  const shown = Math.min(Math.max(current, 1), pages);
-  const visible = projects.slice((shown - 1) * PROJECTS_PER_PAGE, shown * PROJECTS_PER_PAGE);
+  const { page: shown, pages, visible } = paginate(projects, current, PROJECTS_PER_PAGE);
 
   return (
     <SiteLayout contactCta={false}>
@@ -48,7 +48,7 @@ export function ProjectsPage({
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((project) => (
                 <li key={project.id}>
-                  <ProjectTile project={project} />
+                  <ProjectSpotlightCard project={project} as="h2" />
                 </li>
               ))}
             </ul>

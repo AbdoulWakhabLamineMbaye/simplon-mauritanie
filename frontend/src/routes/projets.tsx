@@ -3,14 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ProjectsPage } from "@/features/projects/ProjectsPages";
 import { publicApi } from "@/lib/api/public";
 import { settle, settleOrNull } from "@/lib/content";
+import { pageSearch } from "@/lib/pagination";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/projets")({
   // `?page=` : page de la liste (la première reste absente de l'adresse).
-  validateSearch: (search: Record<string, unknown>): { page?: number } => {
-    const page = Number(search["page"]);
-    return Number.isInteger(page) && page > 1 ? { page } : {};
-  },
+  validateSearch: (search: Record<string, unknown>) => pageSearch(search["page"]),
   loader: async () => {
     const [page, projects] = await Promise.all([
       settleOrNull(publicApi.page("projects")),

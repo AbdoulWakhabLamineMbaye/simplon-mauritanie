@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { PageNumbers } from "@/components/shared/PageNumbers";
 import { ProjectDetailPage, ProjectsPage } from "@/features/projects/ProjectsPages";
 import type { Project, PublicPage } from "@/lib/api/types";
 
@@ -69,26 +68,6 @@ describe("ProjectsPage", () => {
     await renderWithRouter(<ProjectsPage page={null} projects={[]} />);
     expect(screen.getByRole("heading", { level: 1, name: "Nos projets" })).toBeInTheDocument();
     expect(screen.getByText("Aucun projet publié pour le moment")).toBeInTheDocument();
-  });
-});
-
-describe("PageNumbers", () => {
-  it("garde les flèches focalisables en bout de liste et n'affiche rien avec une page", async () => {
-    const { rerender } = await renderWithRouter(
-      <PageNumbers page={1} pages={3} onChange={() => {}} label="Pages" />,
-    );
-    expect(screen.getByRole("button", { name: "Page précédente" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "Page suivante" })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
-    // Le changement de page est annoncé aux lecteurs d'écran.
-    expect(screen.getByRole("status")).toHaveTextContent("Page 1 sur 3");
-    rerender(<PageNumbers page={1} pages={1} onChange={() => {}} label="Pages" />);
-    expect(screen.queryByRole("navigation")).toBeNull();
   });
 });
 

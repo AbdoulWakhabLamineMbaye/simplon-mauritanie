@@ -15,6 +15,7 @@ import { SmartLink } from "@/components/shared/SmartLink";
 import type { Article, PublicPage } from "@/lib/api/types";
 import { filled, sectionOf, type Heading } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { paginate } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
 import { OtherArticles } from "./components";
@@ -50,9 +51,7 @@ export function NewsPage({
   const filtered = category
     ? articles.filter((article) => article.category === category)
     : articles;
-  const pages = Math.max(1, Math.ceil(filtered.length / NEWS_PER_PAGE));
-  const current = Math.min(Math.max(search.page ?? 1, 1), pages);
-  const visible = filtered.slice((current - 1) * NEWS_PER_PAGE, current * NEWS_PER_PAGE);
+  const { page: current, pages, visible } = paginate(filtered, search.page, NEWS_PER_PAGE);
   // Changer de catégorie revient à la première page. `keepScroll` : la position reste sur les filtres
   // (comme le catalogue des formations) ; changer de page remonte en haut de la liste.
   const go = (next: NewsSearch, keepScroll = false) =>
