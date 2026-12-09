@@ -3,8 +3,8 @@ import { Download, Mail, Plus, Save, Send, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
-import { Pagination } from "@/components/shared/pagination";
 
 import { MediaInput } from "@/components/forms/inputs";
 import {
@@ -42,7 +42,7 @@ import {
   usersApi,
   type NewTeamUser,
 } from "@/lib/api/endpoints";
-import type { Role, TeamUser } from "@/lib/api/types";
+import type { ActivityEntry, Role, Subscriber, TeamUser } from "@/lib/api/types";
 import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { displayName, ROLE_LABELS, useCurrentUser } from "@/lib/session";
@@ -74,6 +74,71 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
       key: "search",
       label: "Rechercher",
       placeholder: "Rechercher une adresse…",
+    },
+  ];
+  const columns: DataTableColumn<Subscriber>[] = [
+    {
+      key: "email",
+      header: "E-mail",
+      cell: (subscriber) => <span className="font-medium">{subscriber.email}</span>,
+      sortValue: (subscriber) => subscriber.email,
+    },
+    {
+      key: "source",
+      header: "Origine",
+      cell: (subscriber) => <span className="text-muted-foreground">{subscriber.source}</span>,
+      sortValue: (subscriber) => subscriber.source,
+    },
+    {
+      key: "createdAt",
+      header: "Inscription",
+      cell: (subscriber) => (
+        <span className="text-muted-foreground">{formatDate(subscriber.createdAt)}</span>
+      ),
+      sortValue: (subscriber) => subscriber.createdAt,
+    },
+    {
+      key: "isActive",
+      header: "Abonné",
+      cell: (subscriber) => (
+        <Switch
+          checked={subscriber.isActive}
+          aria-label={`Abonnement de ${subscriber.email}`}
+          onCheckedChange={async (checked) => {
+            try {
+              await newsletterApi.update(subscriber.id, checked);
+              await refresh();
+            } catch (cause) {
+              toast.error(errorMessage(cause));
+            }
+          }}
+        />
+      ),
+      sortValue: (subscriber) => (subscriber.isActive ? 1 : 0),
+    },
+    {
+      key: "actions",
+      header: "",
+      cell: (subscriber) => (
+        <div className="flex justify-end">
+          <ConfirmButton
+            title={`Effacer ${subscriber.email} ?`}
+            description="L’adresse est supprimée définitivement (droit à l’effacement)."
+            size="icon"
+            variant="ghost"
+            onConfirm={async () => {
+              try {
+                await newsletterApi.delete(subscriber.id);
+                await refresh();
+              } catch (cause) {
+                toast.error(errorMessage(cause));
+              }
+            }}
+          >
+            <Trash2 className="size-4" />
+          </ConfirmButton>
+        </div>
+      ),
     },
   ];
 
@@ -109,58 +174,12 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
         {subscribers.isError && <ErrorState message={errorMessage(subscribers.error)} />}
         {subscribers.data?.length === 0 && <EmptyState title="Aucun abonné pour le moment" />}
         {visible.length > 0 && (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th className="py-2 font-medium">E-mail</th>
-                <th className="py-2 font-medium">Origine</th>
-                <th className="py-2 font-medium">Inscription</th>
-                <th className="py-2 font-medium">Abonné</th>
-                <th className="py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((subscriber) => (
-                <tr key={subscriber.id} className="border-b border-border last:border-0">
-                  <td className="py-2 font-medium">{subscriber.email}</td>
-                  <td className="py-2 text-muted-foreground">{subscriber.source}</td>
-                  <td className="py-2 text-muted-foreground">{formatDate(subscriber.createdAt)}</td>
-                  <td className="py-2">
-                    <Switch
-                      checked={subscriber.isActive}
-                      aria-label={`Abonnement de ${subscriber.email}`}
-                      onCheckedChange={async (checked) => {
-                        try {
-                          await newsletterApi.update(subscriber.id, checked);
-                          await refresh();
-                        } catch (cause) {
-                          toast.error(errorMessage(cause));
-                        }
-                      }}
-                    />
-                  </td>
-                  <td className="py-2 text-right">
-                    <ConfirmButton
-                      title={`Effacer ${subscriber.email} ?`}
-                      description="L’adresse est supprimée définitivement (droit à l’effacement)."
-                      size="icon"
-                      variant="ghost"
-                      onConfirm={async () => {
-                        try {
-                          await newsletterApi.delete(subscriber.id);
-                          await refresh();
-                        } catch (cause) {
-                          toast.error(errorMessage(cause));
-                        }
-                      }}
-                    >
-                      <Trash2 className="size-4" />
-                    </ConfirmButton>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable<Subscriber>
+            columns={columns}
+            data={visible}
+            getRowId={(subscriber) => subscriber.id}
+            caption="Abonnés à la newsletter"
+          />
         )}
       </Panel>
     </div>
@@ -315,7 +334,7 @@ function InviteDialog() {
   );
 }
 
-function UserRow({ user }: { user: TeamUser }) {
+function useTeamUserActions(user: TeamUser) {
   const queryClient = useQueryClient();
   const me = useCurrentUser();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["users"] });
@@ -332,79 +351,80 @@ function UserRow({ user }: { user: TeamUser }) {
     }
   };
 
+  return { manageable, me, run, self };
+}
+
+function TeamRoleCell({ user }: { user: TeamUser }) {
+  const { manageable, me, run, self } = useTeamUserActions(user);
   return (
-    <tr className="border-b border-border last:border-0">
-      <td className="py-3 pr-4">
-        <p className="font-semibold">{displayName(user)}</p>
-        <p className="text-xs text-muted-foreground">{user.email}</p>
-      </td>
-      <td className="py-3 pr-4">
-        <select
-          value={user.role}
-          disabled={!manageable || self}
-          aria-label={`Rôle de ${displayName(user)}`}
-          onChange={(event) =>
-            void run(
-              () => usersApi.update(user.id, { role: event.target.value as Role }),
-              "Rôle modifié.",
-            )
-          }
-          className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+    <select
+      value={user.role}
+      disabled={!manageable || self}
+      aria-label={`Rôle de ${displayName(user)}`}
+      onChange={(event) =>
+        void run(
+          () => usersApi.update(user.id, { role: event.target.value as Role }),
+          "Rôle modifié.",
+        )
+      }
+      className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+    >
+      {ROLES.filter(
+        (role) =>
+          role !== "super_admin" || me.role === "super_admin" || user.role === "super_admin",
+      ).map((role) => (
+        <option key={role} value={role}>
+          {ROLE_LABELS[role]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function TeamAccessCell({ user }: { user: TeamUser }) {
+  const { manageable, run, self } = useTeamUserActions(user);
+  return user.activatedAt ? (
+    <Switch
+      checked={user.isActive}
+      disabled={!manageable || self}
+      aria-label={`Accès de ${displayName(user)}`}
+      onCheckedChange={(checked) =>
+        void run(
+          () => usersApi.update(user.id, { isActive: checked }),
+          checked ? "Accès rétabli." : "Accès suspendu.",
+        )
+      }
+    />
+  ) : (
+    <Badge tone="pending">Invitation envoyée</Badge>
+  );
+}
+
+function TeamActionsCell({ user }: { user: TeamUser }) {
+  const { manageable, run, self } = useTeamUserActions(user);
+  return (
+    <div className="flex justify-end gap-1">
+      {!user.activatedAt && manageable && (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => void run(() => usersApi.resendInvitation(user.id), "Nouveau lien envoyé.")}
         >
-          {ROLES.filter(
-            (role) =>
-              role !== "super_admin" || me.role === "super_admin" || user.role === "super_admin",
-          ).map((role) => (
-            <option key={role} value={role}>
-              {ROLE_LABELS[role]}
-            </option>
-          ))}
-        </select>
-      </td>
-      <td className="py-3 pr-4">
-        {user.activatedAt ? (
-          <Switch
-            checked={user.isActive}
-            disabled={!manageable || self}
-            aria-label={`Accès de ${displayName(user)}`}
-            onCheckedChange={(checked) =>
-              void run(
-                () => usersApi.update(user.id, { isActive: checked }),
-                checked ? "Accès rétabli." : "Accès suspendu.",
-              )
-            }
-          />
-        ) : (
-          <Badge tone="pending">Invitation envoyée</Badge>
-        )}
-      </td>
-      <td className="py-3 text-right">
-        <div className="flex justify-end gap-1">
-          {!user.activatedAt && manageable && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                void run(() => usersApi.resendInvitation(user.id), "Nouveau lien envoyé.")
-              }
-            >
-              <Send className="size-4" /> Relancer
-            </Button>
-          )}
-          {manageable && !self && (
-            <ConfirmButton
-              title={`Supprimer le compte de ${displayName(user)} ?`}
-              description="Le compte et ses sessions sont supprimés. Ses contenus restent publiés."
-              size="icon"
-              variant="ghost"
-              onConfirm={() => run(() => usersApi.delete(user.id), "Compte supprimé.")}
-            >
-              <Trash2 className="size-4" />
-            </ConfirmButton>
-          )}
-        </div>
-      </td>
-    </tr>
+          <Send className="size-4" /> Relancer
+        </Button>
+      )}
+      {manageable && !self && (
+        <ConfirmButton
+          title={`Supprimer le compte de ${displayName(user)} ?`}
+          description="Le compte et ses sessions sont supprimés. Ses contenus restent publiés."
+          size="icon"
+          variant="ghost"
+          onConfirm={() => run(() => usersApi.delete(user.id), "Compte supprimé.")}
+        >
+          <Trash2 className="size-4" />
+        </ConfirmButton>
+      )}
+    </div>
   );
 }
 
@@ -422,6 +442,35 @@ export function TeamPage({ filters }: { filters: TeamSearch }) {
   const fields: FilterField<TeamSearch>[] = [
     { type: "search", key: "search", label: "Rechercher", placeholder: "Nom, e-mail, rôle…" },
   ];
+  const columns: DataTableColumn<TeamUser>[] = [
+    {
+      key: "member",
+      header: "Membre",
+      cell: (user) => (
+        <>
+          <p className="font-semibold">{displayName(user)}</p>
+          <p className="text-xs text-muted-foreground">{user.email}</p>
+        </>
+      ),
+      sortValue: (user) => displayName(user),
+    },
+    {
+      key: "role",
+      header: "Rôle",
+      cell: (user) => <TeamRoleCell user={user} />,
+      sortValue: (user) => ROLE_LABELS[user.role],
+    },
+    {
+      key: "access",
+      header: "Accès",
+      cell: (user) => <TeamAccessCell user={user} />,
+    },
+    {
+      key: "actions",
+      header: "",
+      cell: (user) => <TeamActionsCell user={user} />,
+    },
+  ];
   return (
     <div className="space-y-6">
       <PageHeader
@@ -435,21 +484,12 @@ export function TeamPage({ filters }: { filters: TeamSearch }) {
         {users.isError && <ErrorState message={errorMessage(users.error)} />}
         {users.data && visible.length === 0 && <EmptyState title="Aucun résultat" />}
         {visible.length > 0 && (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th className="py-2 font-medium">Membre</th>
-                <th className="py-2 font-medium">Rôle</th>
-                <th className="py-2 font-medium">Accès</th>
-                <th className="py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((user) => (
-                <UserRow key={user.id} user={user} />
-              ))}
-            </tbody>
-          </table>
+          <DataTable<TeamUser>
+            columns={columns}
+            data={visible}
+            getRowId={(user) => user.id}
+            caption="Équipe"
+          />
         )}
       </Panel>
     </div>
@@ -491,6 +531,35 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
       options: Object.entries(ACTIVITY_ACTIONS).map(([value, label]) => ({ value, label })),
     },
   ];
+  const columns: DataTableColumn<ActivityEntry>[] = [
+    {
+      key: "date",
+      header: "Date",
+      cell: (entry) => (
+        <span className="whitespace-nowrap text-muted-foreground">
+          {formatDateTime(entry.createdAt)}
+        </span>
+      ),
+    },
+    { key: "actor", header: "Auteur", cell: (entry) => entry.actorName },
+    {
+      key: "action",
+      header: "Action",
+      cell: (entry) => <Badge>{ACTIVITY_ACTIONS[entry.action] ?? entry.action}</Badge>,
+    },
+    {
+      key: "entity",
+      header: "Élément",
+      cell: (entry) => (
+        <>
+          {entry.entityLabel}
+          {entry.ipAddress && (
+            <span className="ml-2 text-xs text-muted-foreground">({entry.ipAddress})</span>
+          )}
+        </>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -519,44 +588,18 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
         {entries.isPending && <Loading />}
         {entries.isError && <ErrorState message={errorMessage(entries.error)} />}
         {entries.data && (
-          <>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-2 font-medium">Date</th>
-                  <th className="py-2 font-medium">Auteur</th>
-                  <th className="py-2 font-medium">Action</th>
-                  <th className="py-2 font-medium">Élément</th>
-                </tr>
-              </thead>
-              <tbody>
-                {entries.data.items.map((entry) => (
-                  <tr key={entry.id} className="border-b border-border last:border-0">
-                    <td className="whitespace-nowrap py-2 pr-4 text-muted-foreground">
-                      {formatDateTime(entry.createdAt)}
-                    </td>
-                    <td className="py-2 pr-4">{entry.actorName}</td>
-                    <td className="py-2 pr-4">
-                      <Badge>{ACTIVITY_ACTIONS[entry.action] ?? entry.action}</Badge>
-                    </td>
-                    <td className="py-2">
-                      {entry.entityLabel}
-                      {entry.ipAddress && (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          ({entry.ipAddress})
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(next) => setFilters({ page: next })}
-            />
-          </>
+          <DataTable<ActivityEntry>
+            columns={columns}
+            data={entries.data.items}
+            getRowId={(entry) => entry.id}
+            caption="Journal d’activité"
+            emptyState="Aucun résultat"
+            pagination={{
+              currentPage,
+              totalPages,
+              onPageChange: (next) => setFilters({ page: next }),
+            }}
+          />
         )}
       </Panel>
     </div>

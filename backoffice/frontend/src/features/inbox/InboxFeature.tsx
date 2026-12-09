@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
-import { Pagination } from "@/components/shared/pagination";
 import {
   Badge,
   ConfirmButton,
@@ -108,6 +108,66 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     ...statusField,
     { type: "checkbox", key: "unread", label: "Non lues" },
     { type: "checkbox", key: "trashed", label: "Corbeille" },
+  ];
+  const columns: DataTableColumn<Submission>[] = [
+    {
+      key: "demande",
+      header: "Demande",
+      cell: (submission) => (
+        <Link
+          to="/demandes/$id"
+          params={{ id: submission.id }}
+          className="flex min-w-0 items-center justify-between gap-4 rounded-lg px-2 py-1 hover:bg-muted/60"
+        >
+          <span className="min-w-0">
+            <span className={cn("flex items-center gap-2", !submission.readAt && "font-bold")}>
+              {!submission.readAt && (
+                <span
+                  className="size-2 shrink-0 rounded-full bg-brand-accent"
+                  aria-label="Non lue"
+                />
+              )}
+              <span className="truncate">{submission.fullName}</span>
+              <span className="hidden truncate text-sm font-normal text-muted-foreground sm:inline">
+                · {submission.email}
+              </span>
+            </span>
+            <span className="block truncate text-sm text-muted-foreground">
+              {submission.subject}
+            </span>
+          </span>
+        </Link>
+      ),
+    },
+    ...(kind
+      ? []
+      : [
+          {
+            key: "type",
+            header: "Type",
+            cell: (submission: Submission) => (
+              <Badge>{kindInfo(meta.data, submission.kind)?.label ?? submission.kind}</Badge>
+            ),
+          },
+        ]),
+    {
+      key: "statut",
+      header: "Statut",
+      cell: (submission) => (
+        <Badge tone={submission.status === "new" ? "accent" : "neutral"}>
+          {statusLabel(meta.data, submission.kind, submission.status)}
+        </Badge>
+      ),
+    },
+    {
+      key: "recu",
+      header: "Reçue",
+      cell: (submission) => (
+        <span className="whitespace-nowrap text-muted-foreground">
+          {formatRelative(submission.createdAt)}
+        </span>
+      ),
+    },
   ];
 
   return (
@@ -215,71 +275,20 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
           />
         )}
         {list.data && list.data.items.length > 0 && (
-          <ul className="divide-y divide-border">
-            {list.data.items.map((submission) => (
-              <li key={submission.id} className="flex items-center gap-3 py-3">
-                {!filters.trashed && (
-                  <input
-                    type="checkbox"
-                    aria-label={`Sélectionner la demande de ${submission.fullName}`}
-                    checked={selected.has(submission.id)}
-                    onChange={(event) => {
-                      const next = new Set(selected);
-                      if (event.target.checked) next.add(submission.id);
-                      else next.delete(submission.id);
-                      setSelected(next);
-                    }}
-                  />
-                )}
-                <Link
-                  to="/demandes/$id"
-                  params={{ id: submission.id }}
-                  className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-lg px-2 py-1 hover:bg-muted/60"
-                >
-                  <span className="min-w-0">
-                    <span
-                      className={cn("flex items-center gap-2", !submission.readAt && "font-bold")}
-                    >
-                      {!submission.readAt && (
-                        <span
-                          className="size-2 shrink-0 rounded-full bg-brand-accent"
-                          aria-label="Non lue"
-                        />
-                      )}
-                      <span className="truncate">{submission.fullName}</span>
-                      <span className="hidden truncate text-sm font-normal text-muted-foreground sm:inline">
-                        · {submission.email}
-                      </span>
-                    </span>
-                    <span className="block truncate text-sm text-muted-foreground">
-                      {submission.subject}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="flex gap-1">
-                      {!kind && (
-                        <Badge>
-                          {kindInfo(meta.data, submission.kind)?.label ?? submission.kind}
-                        </Badge>
-                      )}
-                      <Badge tone={submission.status === "new" ? "accent" : "neutral"}>
-                        {statusLabel(meta.data, submission.kind, submission.status)}
-                      </Badge>
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatRelative(submission.createdAt)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {list.data && (
-          <Pagination
-            currentPage={list.data.page}
-            totalPages={pageCount}
-            onPageChange={(page) => setFilters({ page })}
+          <DataTable<Submission>
+            columns={columns}
+            data={list.data.items}
+            getRowId={(submission) => submission.id}
+            caption="Demandes"
+            selectable={!filters.trashed}
+            selectedIds={selected}
+            onSelectionChange={setSelected}
+            selectionLabel={(submission) => `Sélectionner la demande de ${submission.fullName}`}
+            pagination={{
+              currentPage: list.data.page,
+              totalPages: pageCount,
+              onPageChange: (page) => setFilters({ page }),
+            }}
           />
         )}
       </Panel>
