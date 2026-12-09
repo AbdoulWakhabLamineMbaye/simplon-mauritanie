@@ -123,6 +123,8 @@ export function CollectionList({
       cell: (item: ContentItem) => cellValue(collection, column, item),
       sortValue: (item: ContentItem) => {
         const value = item[column.field];
+        // Une colonne « option » affiche un libellé : on trie sur ce libellé, pas sur la valeur enregistrée.
+        if (column.format === "option") return optionLabel(collection, column.field, value);
         if (typeof value === "number") return value;
         if (typeof value === "boolean") return value ? 1 : 0;
         return String(value ?? "");
