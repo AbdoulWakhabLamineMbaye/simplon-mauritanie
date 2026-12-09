@@ -11,15 +11,7 @@ import {
 
 import { Icon } from "@/components/shared/Icon";
 import { MediaImage } from "@/components/shared/MediaImage";
-import type {
-  Album,
-  Article,
-  Intake,
-  JobOffer,
-  PressArticle,
-  Project,
-  Training,
-} from "@/lib/api/types";
+import type { Album, Intake, JobOffer, PressArticle, Project, Training } from "@/lib/api/types";
 import { filled } from "@/lib/content";
 import { CONTRACT_TYPE_LABELS, formatDate, TRAINING_FORMAT_LABELS } from "@/lib/format";
 import { hasStarted } from "@/lib/intakes";
@@ -174,44 +166,6 @@ export function ProjectCard({ project }: { project: Project }) {
             className="size-4 transition-transform group-hover:translate-x-1"
           />
         </span>
-      </div>
-    </article>
-  );
-}
-
-export function ArticleCard({ article }: { article: Article }) {
-  return (
-    <article className={cn(cardClass, "relative")}>
-      <div className="overflow-hidden">
-        <MediaImage
-          src={article.coverImageUrl}
-          alt=""
-          className="aspect-[16/10] w-full transition duration-700 group-hover:scale-105"
-        />
-      </div>
-      <div className="flex flex-1 flex-col p-6">
-        <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-wider">
-          {filled(article.category) && (
-            <span className="text-brand-accent">{article.category}</span>
-          )}
-          {article.publishedAt && (
-            <time dateTime={article.publishedAt} className="text-muted-foreground">
-              {formatDate(article.publishedAt, "short")}
-            </time>
-          )}
-        </div>
-        <h3 className="mt-2 text-xl font-bold text-primary dark:text-foreground">
-          <Link
-            to="/actualites/$slug"
-            params={{ slug: article.slug }}
-            className="after:absolute after:inset-0 focus-visible:outline-none"
-          >
-            {article.title}
-          </Link>
-        </h3>
-        {filled(article.excerpt) && (
-          <p className="mt-3 line-clamp-3 leading-7 text-muted-foreground">{article.excerpt}</p>
-        )}
       </div>
     </article>
   );
