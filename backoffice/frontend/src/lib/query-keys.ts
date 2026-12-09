@@ -1,3 +1,6 @@
+import type { ActivityFilters, SubmissionFilters } from "@/lib/api/endpoints";
+import type { SubmissionKind } from "@/lib/api/types";
+
 /** Fabrique centralisée des clés TanStack Query. Garder les formes stables (invalidation par préfixe). */
 export const queryKeys = {
   session: {
@@ -20,11 +23,11 @@ export const queryKeys = {
   submissions: {
     /** Préfixe commun : invalide toutes les listes de demandes. */
     root: () => ["submissions"] as const,
-    list: (filters: unknown) => ["submissions", filters] as const,
+    list: (filters: SubmissionFilters) => ["submissions", filters] as const,
     meta: () => ["submissions-meta"] as const,
     detail: (id: string) => ["submission", id] as const,
     statsRoot: () => ["submission-stats"] as const,
-    stats: (kind?: string) => ["submission-stats", kind] as const,
+    stats: (kind?: SubmissionKind) => ["submission-stats", kind] as const,
   },
   notifications: {
     all: () => ["notifications"] as const,
@@ -39,7 +42,7 @@ export const queryKeys = {
     all: () => ["users"] as const,
   },
   activity: {
-    list: (query: unknown) => ["activity", query] as const,
+    list: (query: ActivityFilters) => ["activity", query] as const,
   },
   profile: {
     current: () => ["profile"] as const,
