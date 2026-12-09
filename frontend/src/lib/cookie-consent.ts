@@ -18,6 +18,12 @@ const STORAGE_KEY = "smr_cookie_consent";
 const VISITOR_KEY = "smr_visitor_id";
 
 export const CONSENT_CHANGED_EVENT = "smr:consent-changed";
+export const OPEN_COOKIE_SETTINGS_EVENT = "smr:open-cookie-settings";
+
+/** Rouvre le bandeau cookies sur le détail des choix (lien « Paramètres cookies » du pied de page). */
+export function openCookieSettings(): void {
+  window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT));
+}
 
 /** Choix déjà fait pour cette version du bandeau, ou `null` s'il faut le demander. */
 export function readConsent(version: string): StoredConsent | null {

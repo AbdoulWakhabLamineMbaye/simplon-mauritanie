@@ -229,7 +229,7 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
         label: "Pied de page",
         description: "Coordonnées, horaires et réseaux sociaux.",
         fields: [
-          textarea("description", "Présentation", 400),
+          textarea("description", "Présentation", 400, { help: "Texte affiché sous le logo." }),
           text("address", "Adresse", 200, { required: true }),
           text("phone", "Téléphone principal", 30),
           text("phoneSecondary", "Téléphone secondaire", 30),

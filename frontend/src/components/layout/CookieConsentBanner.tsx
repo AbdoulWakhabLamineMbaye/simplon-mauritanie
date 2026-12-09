@@ -7,7 +7,13 @@ import { Switch } from "@/components/ui/switch";
 import { startAnalytics } from "@/lib/analytics";
 import { recordCookieConsent } from "@/lib/api/public";
 import { filled } from "@/lib/content";
-import { readConsent, saveConsent, visitorId, type ConsentChoices } from "@/lib/cookie-consent";
+import {
+  OPEN_COOKIE_SETTINGS_EVENT,
+  readConsent,
+  saveConsent,
+  visitorId,
+  type ConsentChoices,
+} from "@/lib/cookie-consent";
 import { useSiteSettings } from "@/lib/site-settings";
 
 // La demande n'apparaît qu'après ce délai, pour ne pas masquer la page dès l'arrivée du visiteur.
@@ -29,6 +35,18 @@ export function CookieConsentBanner() {
     if (consent) return;
     const timer = window.setTimeout(() => setVisible(true), DISPLAY_DELAY_MS);
     return () => window.clearTimeout(timer);
+  }, [cookies.version]);
+
+  // « Paramètres cookies » (pied de page) : rouvre le bandeau sur le détail, avec les choix déjà faits.
+  useEffect(() => {
+    function reopen() {
+      const consent = readConsent(cookies.version);
+      if (consent) setChoices(consent.choices);
+      setCustomizing(true);
+      setVisible(true);
+    }
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
+    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
   }, [cookies.version]);
 
   if (!visible) return null;
