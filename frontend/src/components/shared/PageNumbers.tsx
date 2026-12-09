@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 /**
  * Pagination des listes (maquettes Projets, Actualités) : flèches et numéros ronds, la page en cours en rouge.
  * La page en cours porte `aria-current`, les flèches restent focalisables en bout de liste (`aria-disabled`),
- * et les numéros passent à la ligne sur petit écran. Rien avec une seule page.
+ * les numéros passent à la ligne sur petit écran, et « Page X sur Y » est annoncé aux lecteurs d'écran à
+ * chaque changement (WCAG 4.1.3). Rien avec une seule page.
  */
 export function PageNumbers({
   page,
@@ -27,6 +28,10 @@ export function PageNumbers({
 
   return (
     <nav aria-label={label} className="mt-10 flex flex-wrap justify-center gap-2">
+      {/* Annoncé par les lecteurs d'écran à chaque changement de page. */}
+      <p role="status" className="sr-only">
+        Page {page} sur {pages}
+      </p>
       <button
         type="button"
         aria-label="Page précédente"

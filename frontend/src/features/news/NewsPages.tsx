@@ -8,6 +8,7 @@ import { SlantedHero } from "@/components/layout/SlantedHero";
 import { EmptyState } from "@/components/shared/blocks";
 import { Container, Section } from "@/components/shared/layout";
 import { MediaImage } from "@/components/shared/MediaImage";
+import { PageNumbers } from "@/components/shared/PageNumbers";
 import { PhotoGrid } from "@/components/shared/PhotoGallery";
 import { RichText } from "@/components/shared/Prose";
 import { SmartLink } from "@/components/shared/SmartLink";
@@ -16,7 +17,7 @@ import { filled, sectionOf, type Heading } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-import { NewsPagination, OtherArticles } from "./components";
+import { OtherArticles } from "./components";
 
 const PARENT = { to: "/actualites", label: "Actualités" };
 
@@ -105,9 +106,10 @@ export function NewsPage({
                 </li>
               ))}
             </ul>
-            <NewsPagination
+            <PageNumbers
               page={current}
               pages={pages}
+              label="Pages des actualités"
               onChange={(next) => go({ rubrique: category, page: next })}
             />
           </>

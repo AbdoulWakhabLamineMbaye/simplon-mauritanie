@@ -85,6 +85,8 @@ describe("PageNumbers", () => {
       "aria-disabled",
       "false",
     );
+    // Le changement de page est annoncé aux lecteurs d'écran.
+    expect(screen.getByRole("status")).toHaveTextContent("Page 1 sur 3");
     rerender(<PageNumbers page={1} pages={1} onChange={() => {}} label="Pages" />);
     expect(screen.queryByRole("navigation")).toBeNull();
   });
