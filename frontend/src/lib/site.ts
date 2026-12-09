@@ -24,6 +24,23 @@ export const SECONDARY_NAV: NavLink[] = [
   { to: "/faq", label: "FAQ" },
 ];
 
+/**
+ * Colonnes du pied de page. Chaque page de `MAIN_NAV` et `SECONDARY_NAV` y garde un lien : sur ordinateur,
+ * l'en-tête n'affiche que `MAIN_NAV`, et le pied de page est le seul accès global aux autres pages.
+ */
+export const FOOTER_NAV: readonly { id: string; title: string; links: readonly NavLink[] }[] = [
+  {
+    id: "footer-liens",
+    title: "Liens rapides",
+    links: [{ to: "/", label: "Accueil" }, ...MAIN_NAV],
+  },
+  {
+    id: "footer-ressources",
+    title: "Ressources",
+    links: [...SECONDARY_NAV, { to: "/contact", label: "Contact" }],
+  },
+];
+
 export const LEGAL_NAV: NavLink[] = [
   { to: "/mentions-legales", label: "Mentions légales" },
   { to: "/politique-de-confidentialite", label: "Confidentialité" },

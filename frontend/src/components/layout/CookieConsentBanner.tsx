@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Cookie } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { startAnalytics } from "@/lib/analytics";
+import { startAnalytics, stopAnalytics } from "@/lib/analytics";
 import { recordCookieConsent } from "@/lib/api/public";
 import { filled } from "@/lib/content";
 import {
@@ -28,6 +28,10 @@ export function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   const [choices, setChoices] = useState<ConsentChoices>({ analytics: false, marketing: false });
+  const dialog = useRef<HTMLElement>(null);
+  // Élément qui a rouvert le bandeau (« Paramètres cookies ») : il retrouve le focus à la fermeture.
+  const opener = useRef<HTMLElement | null>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
 
   useEffect(() => {
     const consent = readConsent(cookies.version);
@@ -40,27 +44,41 @@ export function CookieConsentBanner() {
   // « Paramètres cookies » (pied de page) : rouvre le bandeau sur le détail, avec les choix déjà faits.
   useEffect(() => {
     function reopen() {
+      opener.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const consent = readConsent(cookies.version);
       if (consent) setChoices(consent.choices);
       setCustomizing(true);
       setVisible(true);
+      setFocusRequest((count) => count + 1);
     }
     window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
     return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
   }, [cookies.version]);
+
+  // Ouvert à la demande du visiteur : le focus entre dans le bandeau (clavier, lecteurs d'écran). À l'arrivée
+  // sur le site, il ne le prend pas : le visiteur n'a rien demandé.
+  useEffect(() => {
+    if (focusRequest > 0) dialog.current?.focus();
+  }, [focusRequest]);
 
   if (!visible) return null;
 
   function decide(decision: ConsentChoices) {
     saveConsent(cookies.version, decision);
     if (decision.analytics) startAnalytics();
+    else stopAnalytics();
     // La preuve du consentement ne doit pas gêner la navigation : un échec est sans conséquence visible.
     void recordCookieConsent(visitorId(), decision, cookies.version).catch(() => undefined);
     setVisible(false);
+    opener.current?.focus();
+    opener.current = null;
   }
 
   return (
     <section
+      ref={dialog}
+      tabIndex={-1}
       role="dialog"
       aria-labelledby="cookie-consent-title"
       aria-describedby="cookie-consent-description"

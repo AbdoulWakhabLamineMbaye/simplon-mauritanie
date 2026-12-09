@@ -42,7 +42,7 @@ export function FloatingActions() {
 
   function backToTop() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
   }
 
   return (
@@ -63,7 +63,7 @@ export function FloatingActions() {
           type="button"
           onClick={backToTop}
           aria-label="Revenir en haut de la page"
-          className="relative flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition animate-in fade-in hover:-translate-y-0.5 dark:bg-brand-green dark:text-primary-foreground"
+          className="relative flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition animate-in fade-in hover:-translate-y-0.5 dark:bg-brand-green dark:text-primary-foreground"
         >
           {/* Contour de progression : piste discrète, puis la part parcourue en rouge, depuis le haut. */}
           <svg

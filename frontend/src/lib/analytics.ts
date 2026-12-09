@@ -13,9 +13,16 @@ declare global {
 
 let started = false;
 
-/** Charge Google Analytics une seule fois. À n'appeler qu'après le consentement du visiteur. */
+// Interrupteur prévu par gtag.js : tant que `window["ga-disable-<ID>"]` vaut `true`, rien n'est envoyé.
+function setMeasurementDisabled(disabled: boolean) {
+  Object.assign(window, { [`ga-disable-${MEASUREMENT_ID}`]: disabled });
+}
+
+/** Charge Google Analytics une seule fois, ou le réactive. À n'appeler qu'après le consentement du visiteur. */
 export function startAnalytics() {
-  if (started || !MEASUREMENT_ID || typeof window === "undefined") return;
+  if (!MEASUREMENT_ID || typeof window === "undefined") return;
+  setMeasurementDisabled(false);
+  if (started) return;
   started = true;
 
   window.dataLayer = window.dataLayer ?? [];
@@ -31,4 +38,10 @@ export function startAnalytics() {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`;
   document.head.appendChild(script);
+}
+
+/** Retrait du consentement : coupe la mesure tout de suite, sans attendre le prochain chargement de page. */
+export function stopAnalytics() {
+  if (!MEASUREMENT_ID || typeof window === "undefined") return;
+  setMeasurementDisabled(true);
 }

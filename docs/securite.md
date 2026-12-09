@@ -36,7 +36,7 @@ Limitation de débit par adresse IP, piège à robots silencieux, reCAPTCHA v3 /
 - **Minimisation** : le bandeau cookies n'enregistre qu'un identifiant aléatoire, les choix et la version ; aucune adresse IP. Le journal ne garde l'adresse IP que pour les connexions de l'équipe.
 - **Pièces jointes privées** : CV et lettres hors du dossier public, téléchargeables uniquement par `inbox.manage`, jamais mis en cache ; fichiers de formulaires abandonnés supprimés après 24 h.
 - **Droit à l'effacement** : suppression définitive d'une demande (et de ses fichiers), d'un abonné, d'un compte.
-- **Mesure d'audience** chargée seulement après consentement.
+- **Mesure d'audience** chargée seulement après consentement, et coupée dès son retrait.
 - Désinscription de la newsletter par lien personnel, sans compte.
 
 ## Exploitation

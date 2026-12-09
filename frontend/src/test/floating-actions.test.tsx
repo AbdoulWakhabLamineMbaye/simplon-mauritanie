@@ -6,13 +6,11 @@ import { FloatingActions } from "@/components/layout/FloatingActions";
 import { renderWithRouter } from "./render";
 
 /** Simule une page de 3 000 px dans une fenêtre de 1 000 px, défilée jusqu'à `y`. */
-function scrollTo(y: number) {
-  Object.defineProperty(document.documentElement, "scrollHeight", {
-    configurable: true,
-    value: 3000,
-  });
-  Object.defineProperty(window, "innerHeight", { configurable: true, value: 1000 });
-  Object.defineProperty(window, "scrollY", { configurable: true, value: y });
+// Des espions plutôt que `Object.defineProperty` : `vi.restoreAllMocks()` rend les vraies valeurs après le test.
+function scrollPageTo(y: number) {
+  vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(3000);
+  vi.spyOn(window, "innerHeight", "get").mockReturnValue(1000);
+  vi.spyOn(window, "scrollY", "get").mockReturnValue(y);
   fireEvent.scroll(window);
 }
 
@@ -28,12 +26,12 @@ describe("FloatingActions", () => {
     await renderWithRouter(<FloatingActions />);
     expect(screen.queryByRole("button", { name: "Revenir en haut de la page" })).toBeNull();
 
-    act(() => scrollTo(1000));
+    act(() => scrollPageTo(1000));
     expect(screen.getByRole("button", { name: "Revenir en haut de la page" })).toBeInTheDocument();
     // 1 000 px parcourus sur 2 000 possibles : la moitié du contour est remplie.
     expect(screen.getByTestId("scroll-progress")).toHaveAttribute("stroke-dashoffset", "50");
 
-    act(() => scrollTo(2000));
+    act(() => scrollPageTo(2000));
     expect(screen.getByTestId("scroll-progress")).toHaveAttribute("stroke-dashoffset", "0");
   });
 });

@@ -1,12 +1,18 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CookieConsentBanner } from "@/components/layout/CookieConsentBanner";
 import { Footer } from "@/components/layout/Footer";
-import { saveConsent } from "@/lib/cookie-consent";
+import { stopAnalytics } from "@/lib/analytics";
+import { readConsent, saveConsent } from "@/lib/cookie-consent";
+import { MAIN_NAV, SECONDARY_NAV } from "@/lib/site";
 import { DEFAULT_SETTINGS } from "@/lib/site-settings";
 
 import { renderWithRouter } from "./render";
+
+// Ni Google Analytics ni l'API pendant les tests : on vérifie seulement que la mesure est coupée.
+vi.mock("@/lib/analytics", () => ({ startAnalytics: vi.fn(), stopAnalytics: vi.fn() }));
+vi.mock("@/lib/api/public", () => ({ recordCookieConsent: vi.fn(() => Promise.resolve()) }));
 
 const footer = {
   ...DEFAULT_SETTINGS.footer,
@@ -22,7 +28,10 @@ const footer = {
 };
 
 describe("Footer", () => {
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
 
   it("affiche les liens rapides, les ressources, la présentation, les réseaux, les coordonnées et le copyright", async () => {
     await renderWithRouter(<Footer />, {
@@ -34,13 +43,20 @@ describe("Footer", () => {
       within(liens)
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/", "/la-fabrique", "/formations", "/partenariats"]);
+    ).toEqual(["/", "/la-fabrique", "/formations", "/partenariats", "/nos-solutions", "/rentrees"]);
     const ressources = within(pied).getByRole("navigation", { name: "Ressources" });
     expect(
       within(ressources)
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/nos-solutions", "/rentrees", "/actualites", "/contact", "/faq"]);
+    ).toEqual([
+      "/projets",
+      "/actualites",
+      "/mediatheque",
+      "/la-fabrique/offres",
+      "/faq",
+      "/contact",
+    ]);
     expect(within(liens).getByRole("button", { name: "Paramètres cookies" })).toBeInTheDocument();
 
     const reseaux = within(pied).getByRole("list", { name: "Réseaux sociaux" });
@@ -78,5 +94,48 @@ describe("Footer", () => {
     expect(
       within(bandeau).getByRole("button", { name: "Enregistrer mes choix" }),
     ).toBeInTheDocument();
+  });
+
+  it("garde un lien vers chaque page de la navigation, seul accès sur ordinateur à celles hors de l'en-tête", async () => {
+    await renderWithRouter(<Footer />);
+    const hrefs = within(screen.getByRole("contentinfo"))
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    for (const link of [...MAIN_NAV, ...SECONDARY_NAV]) expect(hrefs).toContain(link.to);
+  });
+
+  it("coupe la mesure d'audience dès que le visiteur la retire", async () => {
+    saveConsent(DEFAULT_SETTINGS.cookies.version, { analytics: true, marketing: true });
+    await renderWithRouter(
+      <>
+        <Footer />
+        <CookieConsentBanner />
+      </>,
+    );
+    act(() => fireEvent.click(screen.getByRole("button", { name: "Paramètres cookies" })));
+    const bandeau = await screen.findByRole("dialog");
+    fireEvent.click(within(bandeau).getAllByRole("switch")[0]!);
+    fireEvent.click(within(bandeau).getByRole("button", { name: "Enregistrer mes choix" }));
+
+    expect(stopAnalytics).toHaveBeenCalledTimes(1);
+    expect(readConsent(DEFAULT_SETTINGS.cookies.version)?.choices.analytics).toBe(false);
+  });
+
+  it("met le focus dans le bandeau rouvert, puis le rend au bouton à la fermeture", async () => {
+    await renderWithRouter(
+      <>
+        <Footer />
+        <CookieConsentBanner />
+      </>,
+    );
+    const bouton = screen.getByRole("button", { name: "Paramètres cookies" });
+    bouton.focus();
+    act(() => fireEvent.click(bouton));
+    const bandeau = await screen.findByRole("dialog");
+    expect(bandeau).toHaveFocus();
+
+    fireEvent.click(within(bandeau).getByRole("button", { name: "Enregistrer mes choix" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(bouton).toHaveFocus();
   });
 });
