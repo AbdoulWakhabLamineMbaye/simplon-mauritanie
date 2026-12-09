@@ -26,6 +26,10 @@ export function NewsPagination({
 
   return (
     <nav aria-label="Pages des actualités" className="mt-10 flex flex-wrap justify-center gap-2">
+      {/* Annoncé par les lecteurs d'écran à chaque changement de page. */}
+      <p role="status" className="sr-only">
+        Page {page} sur {pages}
+      </p>
       <button
         type="button"
         aria-label="Page précédente"

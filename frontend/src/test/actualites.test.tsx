@@ -62,6 +62,9 @@ describe("NewsPage", () => {
     await renderWithRouter(<NewsPage page={page} articles={articles} search={{ page: 2 }} />);
     expect(screen.getAllByRole("article")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "Page 2" })).toHaveAttribute("aria-current", "page");
+    // Le changement de page est annoncé aux lecteurs d'écran.
+    const pagination = screen.getByRole("navigation", { name: "Pages des actualités" });
+    expect(within(pagination).getByRole("status")).toHaveTextContent("Page 2 sur 2");
   });
 
   it("filtre par catégorie, sans pagination quand tout tient sur une page", async () => {

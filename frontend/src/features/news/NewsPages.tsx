@@ -52,14 +52,16 @@ export function NewsPage({
   const pages = Math.max(1, Math.ceil(filtered.length / NEWS_PER_PAGE));
   const current = Math.min(Math.max(search.page ?? 1, 1), pages);
   const visible = filtered.slice((current - 1) * NEWS_PER_PAGE, current * NEWS_PER_PAGE);
-  // Changer de catégorie revient à la première page.
-  const go = (next: NewsSearch) =>
+  // Changer de catégorie revient à la première page. `keepScroll` : la position reste sur les filtres
+  // (comme le catalogue des formations) ; changer de page remonte en haut de la liste.
+  const go = (next: NewsSearch, keepScroll = false) =>
     void navigate({
       to: "/actualites",
       search: {
         ...(next.rubrique ? { rubrique: next.rubrique } : {}),
         ...(next.page && next.page > 1 ? { page: next.page } : {}),
       },
+      ...(keepScroll ? { resetScroll: false } : {}),
     });
 
   return (
@@ -79,7 +81,7 @@ export function NewsPage({
                   key={item ?? "toutes"}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => go({ rubrique: item })}
+                  onClick={() => go({ rubrique: item }, true)}
                   className={cn(
                     "rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2",
                     selected
