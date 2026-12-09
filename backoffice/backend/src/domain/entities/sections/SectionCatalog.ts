@@ -245,12 +245,17 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       {
         key: "newsletter",
         label: "Bloc newsletter",
-        description: "Invitation à s'abonner, affichée au-dessus du pied de page.",
+        description:
+          "Invitation à s'abonner, au-dessus du pied de page : illustration à gauche ; titre, texte, champ e-mail avec son bouton et lien « Vous avez une question ? » à droite.",
         fields: [
           ...heading(),
           text("buttonLabel", "Libellé du bouton", 40, { required: true }),
           text("placeholder", "Texte du champ e-mail", 80),
           image("imageUrl", "Illustration"),
+          text("questionText", "Question sous le formulaire", 80, {
+            help: "Par exemple « Vous avez une question ? ». Affichée seulement si le lien ci-dessous a un libellé et une adresse.",
+          }),
+          ...cta("question", "Lien de la question"),
         ],
       },
       {
