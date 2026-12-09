@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { Download, FileText, Mail, Phone, RotateCcw, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -31,6 +37,18 @@ const metaQuery = {
   queryFn: submissionsApi.meta,
   staleTime: Infinity,
 };
+
+/** Une demande a changé : listes, statistiques, cloche et tableau de bord sont à recharger. */
+function invalidateSubmissions(queryClient: QueryClient) {
+  for (const queryKey of [
+    queryKeys.submissions.root(),
+    queryKeys.submissions.statsRoot(),
+    queryKeys.notifications.all(),
+    queryKeys.dashboard.current(),
+  ]) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+}
 
 function useMeta() {
   return useQuery(metaQuery);
@@ -79,10 +97,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
     mutationFn: () => submissionsApi.trash([...selected]),
     onSuccess: ({ trashed }) => {
       toast.success(`${trashed} demande(s) mise(s) à la corbeille.`);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.statsRoot() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
+      invalidateSubmissions(queryClient);
     },
     onError: (cause) => toast.error(errorMessage(cause)),
   });
@@ -324,18 +339,12 @@ export function SubmissionDetail({ id }: { id: string }) {
     setStatus(detail.data.status);
     setNotes(detail.data.notes);
     // L'ouverture marque la demande comme lue : listes, compteurs et cloche sont rafraîchis.
-    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.statsRoot() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
+    invalidateSubmissions(queryClient);
   }, [detail.data, queryClient]);
 
   const refresh = (submission?: Submission) => {
     if (submission) queryClient.setQueryData(queryKeys.submissions.detail(id), submission);
-    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.root() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.statsRoot() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
+    invalidateSubmissions(queryClient);
   };
 
   const save = useMutation({
