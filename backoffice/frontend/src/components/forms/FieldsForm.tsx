@@ -15,10 +15,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { categoriesApi, contentApi } from "@/lib/api/endpoints";
-import { emptyValue, type FormField, type FormValues } from "@/lib/fields";
+import { emptyValue, type FormField, type FormValues, type ReferenceSource } from "@/lib/fields";
 import { ICON_NAMES } from "@/lib/icons";
-import { queryKeys } from "@/lib/query-keys";
+import { referenceQuery } from "@/lib/queries";
 
 const selectClass =
   "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -31,23 +30,11 @@ function ReferenceSelect({
   onChange,
 }: {
   id: string;
-  source: "trainingCategories" | "trainings";
+  source: ReferenceSource;
   value: string;
   onChange: (value: string) => void;
 }) {
-  const { data = [] } = useQuery({
-    queryKey: queryKeys.references.list(source),
-    queryFn: async () =>
-      source === "trainingCategories"
-        ? (await categoriesApi.list()).map((category) => ({
-            value: category.id,
-            label: category.name,
-          }))
-        : (await contentApi.list("trainings", "trainings")).map((training) => ({
-            value: training.id,
-            label: String(training["title"]),
-          })),
-  });
+  const { data = [] } = useQuery(referenceQuery(source));
   return (
     <select
       id={id}

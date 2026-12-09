@@ -19,6 +19,7 @@ import { categoriesApi } from "@/lib/api/endpoints";
 import type { TrainingCategory } from "@/lib/api/types";
 import { useFilterNavigation } from "@/lib/filters";
 import { queryKeys } from "@/lib/query-keys";
+import { categoriesQuery } from "@/lib/queries";
 import { useCan } from "@/lib/session";
 
 function CategoryRow({ category, canDelete }: { category: TrainingCategory; canDelete: boolean }) {
@@ -94,10 +95,7 @@ export interface CategoriesSearch {
 export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
   const queryClient = useQueryClient();
   const canDelete = useCan("content.delete");
-  const categories = useQuery({
-    queryKey: queryKeys.categories.all(),
-    queryFn: categoriesApi.list,
-  });
+  const categories = useQuery(categoriesQuery());
   const [name, setName] = useState("");
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/categories", filters);

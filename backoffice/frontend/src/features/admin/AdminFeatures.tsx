@@ -36,7 +36,6 @@ import { ACTIVITY_ACTIONS } from "@/lib/activity";
 import { downloadFile, errorMessage } from "@/lib/api/client";
 import {
   activityApi,
-  consentsApi,
   newsletterApi,
   profileApi,
   usersApi,
@@ -46,6 +45,13 @@ import type { ActivityEntry, Role, Subscriber, TeamUser } from "@/lib/api/types"
 import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
+import {
+  activityListQuery,
+  consentStatsQuery,
+  newsletterSubscribersQuery,
+  profileQuery,
+  usersQuery,
+} from "@/lib/queries";
 import { displayName, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 
 const PAGE_SIZE = 50;
@@ -61,10 +67,7 @@ export interface NewsletterSearch {
 
 export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
   const queryClient = useQueryClient();
-  const subscribers = useQuery({
-    queryKey: queryKeys.newsletter.subscribers(),
-    queryFn: newsletterApi.list,
-  });
+  const subscribers = useQuery(newsletterSubscribersQuery());
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/audience/newsletter", filters);
   const refresh = () =>
@@ -199,7 +202,7 @@ export interface CookiesSearch {
 }
 
 export function CookiesPage({ filters }: { filters: CookiesSearch }) {
-  const stats = useQuery({ queryKey: queryKeys.consents.stats(), queryFn: consentsApi.stats });
+  const stats = useQuery(consentStatsQuery());
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/audience/cookies", filters);
   const visibleVersions = (stats.data?.byVersion ?? []).filter((row) =>
@@ -441,7 +444,7 @@ export interface TeamSearch {
 }
 
 export function TeamPage({ filters }: { filters: TeamSearch }) {
-  const users = useQuery({ queryKey: queryKeys.users.all(), queryFn: usersApi.list });
+  const users = useQuery(usersQuery());
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/equipe", filters);
   const visible = (users.data ?? []).filter((user) =>
@@ -515,8 +518,7 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
   const page = filters.page ?? 1;
   const query = { action: filters.action, offset: (page - 1) * PAGE_SIZE };
   const entries = useQuery({
-    queryKey: queryKeys.activity.list(query),
-    queryFn: () => activityApi.list(query),
+    ...activityListQuery(query),
     placeholderData: keepPreviousData,
   });
   const setFilters = useFilterNavigation("/journal", filters);
@@ -618,7 +620,7 @@ export function ActivityPage({ filters }: { filters: ActivitySearch }) {
 
 export function ProfilePage() {
   const queryClient = useQueryClient();
-  const profile = useQuery({ queryKey: queryKeys.profile.current(), queryFn: profileApi.get });
+  const profile = useQuery(profileQuery());
   const [values, setValues] = useState({ firstName: "", lastName: "", phone: "", photo: "" });
   const [passwords, setPasswords] = useState({ current: "", next: "" });
 

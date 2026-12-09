@@ -55,6 +55,7 @@ src/
     ├── collections.ts   Description déclarative des onze collections (champs, colonnes)
     ├── fields.ts        Modèle des champs et conversions (dates, nombres)
     ├── navigation.ts    Menu, filtré par les permissions de la session
+    ├── queries.ts       Fabriques queryOptions (clé + chargement typés ensemble)
     ├── query-keys.ts    Clés du cache TanStack Query (source unique, invalidation par préfixe)
     └── session.ts       Session (TanStack Query), permissions, libellés des rôles
 ````
@@ -64,7 +65,7 @@ Principes :
 - **Un éditeur générique** sert toutes les collections : la liste et le formulaire sont déduits de `lib/collections.ts`. Les sections de pages utilisent le même moteur, avec le modèle envoyé par l'API.
 - **Les permissions de la session** (renvoyées par l'API) masquent menus et actions ; l'API refuse de toute façon ce qui n'est pas permis.
 - Session expirée : retour à la connexion, puis à la page en cours.
-- Données mises en cache et invalidées par TanStack Query après chaque modification. Les clés vivent dans `lib/query-keys.ts` (une règle ESLint interdit les tableaux écrits à la main).
+- Données mises en cache et invalidées par TanStack Query après chaque modification. Les clés vivent dans `lib/query-keys.ts` (une règle ESLint interdit les tableaux écrits à la main) et les requêtes sont déclarées par des fabriques `queryOptions` dans `lib/queries.ts`.
 - **Filtres et pagination dans l'adresse** : chaque liste décrit ses filtres dans `validateSearch` (helpers de `lib/filters.ts`) et les affiche avec la barre commune `FilterBar`. Un rechargement ou le bouton Précédent restitue les mêmes filtres et la même page.
 
 ### Commandes

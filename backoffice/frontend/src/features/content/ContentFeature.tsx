@@ -34,6 +34,7 @@ import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/f
 import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
+import { contentDetailQuery, contentListQuery } from "@/lib/queries";
 import { displayName, useCan } from "@/lib/session";
 
 function cellValue(
@@ -76,10 +77,7 @@ export function CollectionList({
   collection: CollectionDefinition;
   filters: CollectionSearch;
 }) {
-  const items = useQuery({
-    queryKey: queryKeys.content.list(collection.key),
-    queryFn: () => contentApi.list(collection.path, collection.many),
-  });
+  const items = useQuery(contentListQuery(collection));
 
   const search = filters.search ?? "";
   const status = filters.status;
@@ -229,8 +227,7 @@ export function CollectionEditor({
   const navigate = useNavigate();
   const canDelete = useCan(collection.deletePermission);
   const existing = useQuery({
-    queryKey: queryKeys.content.detail(collection.key, itemId),
-    queryFn: () => contentApi.get(collection.path, collection.one, itemId),
+    ...contentDetailQuery(collection, itemId),
     enabled: !creating,
   });
   const [values, setValues] = useState<FormValues>(() => ({
