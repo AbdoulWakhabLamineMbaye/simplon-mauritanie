@@ -86,6 +86,13 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
   const kind = filters.kind;
   const statuses = kind ? (kindInfo(meta.data, kind)?.statuses ?? []) : [];
   const pageCount = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
+  const page = filters.page ?? 1;
+  // Comme le journal : une page vidée (corbeille) ou hors limites revient à la dernière page.
+  useEffect(() => {
+    if (!list.data || list.isPlaceholderData) return;
+    if (page > pageCount) setFilters({ page: pageCount }, { replace: true });
+  }, [list.data, list.isPlaceholderData, page, pageCount, setFilters]);
+
   const statusField: FilterField<InboxSearch>[] =
     statuses.length > 0
       ? [
