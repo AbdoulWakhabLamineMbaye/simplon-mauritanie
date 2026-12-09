@@ -44,7 +44,7 @@ export function NewsletterForm({
   return (
     <form
       onSubmit={(event) => void onSubmit(event)}
-      className="relative mt-7 flex max-w-xl flex-col gap-2 rounded-3xl border border-border bg-card p-2 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.45)] transition focus-within:border-brand-accent sm:flex-row sm:items-center sm:rounded-2xl dark:bg-background"
+      className="relative mt-7 flex max-w-xl flex-col gap-2 rounded-3xl border border-border bg-card p-2 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.45)] transition focus-within:border-brand-accent has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-accent sm:flex-row sm:items-center sm:rounded-2xl dark:bg-background"
     >
       <HoneypotField value={website} onChange={(event) => setWebsite(event.target.value)} />
       <label htmlFor={`newsletter-${source}`} className="sr-only">

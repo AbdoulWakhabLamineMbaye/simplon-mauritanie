@@ -252,7 +252,9 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
           text("buttonLabel", "Libellé du bouton", 40, { required: true }),
           text("placeholder", "Texte du champ e-mail", 80),
           image("imageUrl", "Illustration"),
-          text("questionText", "Question sous le formulaire", 80, { help: "Par exemple « Vous avez une question ? »." }),
+          text("questionText", "Question sous le formulaire", 80, {
+            help: "Par exemple « Vous avez une question ? ». Affichée seulement si le lien ci-dessous a un libellé et une adresse.",
+          }),
           ...cta("question", "Lien de la question"),
         ],
       },
