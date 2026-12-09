@@ -7,11 +7,11 @@ import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/actualites_/$slug")({
   loader: async ({ params }) => {
-    const [article, related] = await Promise.all([
+    const [article, articles] = await Promise.all([
       settleOrNull(publicApi.article(params.slug)),
       settle(publicApi.articles(), []),
     ]);
-    return { article, related };
+    return { article, articles };
   },
   head: ({ loaderData, params }) =>
     seo({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/actualites_/$slug")({
       noindex: !loaderData?.article,
     }),
   component: function ArticleRoute() {
-    const { article, related } = Route.useLoaderData();
-    return <ArticleDetailPage article={article} related={related} />;
+    const { article, articles } = Route.useLoaderData();
+    return <ArticleDetailPage article={article} articles={articles} />;
   },
 });
