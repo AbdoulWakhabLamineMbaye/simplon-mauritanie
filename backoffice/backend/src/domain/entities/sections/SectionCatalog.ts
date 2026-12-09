@@ -677,7 +677,19 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
     ],
   },
   { id: "projects", label: "Projets", path: "/projets", permission: "content.edit", sections: [pageHero()] },
-  { id: "news", label: "Actualités", path: "/actualites", permission: "content.edit", sections: [pageHero()] },
+  {
+    id: "news",
+    label: "Actualités",
+    path: "/actualites",
+    permission: "content.edit",
+    sections: [
+      {
+        ...pageHero(),
+        description: "Bandeau rouge incliné : la pastille reprend le sur-titre, puis le titre.",
+        fields: withHelp(pageHero().fields as ScalarField[], { description: NOT_SHOWN, imageUrl: NOT_SHOWN }),
+      },
+    ],
+  },
   { id: "media", label: "Médiathèque", path: "/mediatheque", permission: "content.edit", sections: [pageHero()] },
   {
     id: "jobs",

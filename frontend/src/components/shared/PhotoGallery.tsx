@@ -68,13 +68,25 @@ export function Lightbox({
   );
 }
 
-/** Grille de photos cliquables, ouvertes dans la visionneuse. */
-export function PhotoGrid({ title, photos }: { title: string; photos: string[] }) {
+/** Grille de photos cliquables, ouvertes dans la visionneuse. `columns` : 2 ou 3 colonnes sur grand écran. */
+export function PhotoGrid({
+  title,
+  photos,
+  columns = 3,
+}: {
+  title: string;
+  photos: string[];
+  columns?: 2 | 3;
+}) {
   const [opened, setOpened] = useState<number | null>(null);
   if (photos.length === 0) return null;
   return (
     <>
-      <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <ul
+        className={
+          columns === 3 ? "grid grid-cols-2 gap-4 md:grid-cols-3" : "grid grid-cols-2 gap-4"
+        }
+      >
         {photos.map((photo, index) => (
           <li key={photo}>
             <button

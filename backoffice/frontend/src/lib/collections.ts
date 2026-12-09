@@ -269,7 +269,7 @@ export const COLLECTIONS: CollectionDefinition[] = [
         label: "Rubrique",
         type: "text",
         max: 60,
-        help: "« Événement », « Partenariat »…",
+        help: "Sert de filtre sur la page Actualités : écrivez-la toujours de la même façon (« Événement », « Partenariat »…).",
       },
       { name: "linkUrl", label: "Lien « Voir plus »", type: "url" },
       { name: "linkLabel", label: "Libellé du lien", type: "text", max: 60 },
