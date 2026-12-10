@@ -38,10 +38,14 @@ import {
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-/** Une demande a changé : listes, statistiques, cloche et tableau de bord sont à recharger. */
+/**
+ * Une demande a changé : listes, statistiques, cloche et tableau de bord sont à recharger. Pas `all()` : la
+ * fiche ouverte (déjà à jour) et les métadonnées (fixes) seraient rechargées à chaque ouverture.
+ */
 function invalidateSubmissions(queryClient: QueryClient) {
   for (const queryKey of [
-    queryKeys.submissions.all(),
+    queryKeys.submissions.lists(),
+    queryKeys.submissions.statsAll(),
     queryKeys.notifications.all(),
     queryKeys.dashboard.current(),
   ]) {

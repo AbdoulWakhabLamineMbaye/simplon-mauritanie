@@ -27,8 +27,12 @@ export const queryKeys = {
   submissions: {
     /** Préfixe commun : invalide listes, fiches, statistiques et métadonnées. */
     all: () => ["submissions"] as const,
+    /** Préfixe des listes : à utiliser pour invalider les listes sans recharger la fiche ouverte. */
+    lists: () => ["submissions", "list"] as const,
     list: (filters: SubmissionFilters) => ["submissions", "list", filters] as const,
     detail: (id: string) => ["submissions", "detail", id] as const,
+    /** Préfixe des statistiques : à utiliser pour les invalider sans recharger la fiche ou les métadonnées. */
+    statsAll: () => ["submissions", "stats"] as const,
     stats: (kind?: SubmissionKind) => ["submissions", "stats", kind] as const,
     meta: () => ["submissions", "meta"] as const,
   },

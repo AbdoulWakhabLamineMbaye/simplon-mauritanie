@@ -18,9 +18,13 @@ describe("queryKeys", () => {
   it("conserve les préfixes utilisés pour l'invalidation", () => {
     // Une racine de domaine invalide listes, fiches, stats et méta.
     expect(queryKeys.submissions.all()).toEqual(["submissions"]);
-    expect(queryKeys.submissions.list({}).slice(0, 1)).toEqual(queryKeys.submissions.all());
+    expect(queryKeys.submissions.lists()).toEqual(["submissions", "list"]);
+    expect(queryKeys.submissions.list({}).slice(0, 2)).toEqual(queryKeys.submissions.lists());
     expect(queryKeys.submissions.detail("id-1").slice(0, 1)).toEqual(queryKeys.submissions.all());
-    expect(queryKeys.submissions.stats("contact").slice(0, 1)).toEqual(queryKeys.submissions.all());
+    expect(queryKeys.submissions.statsAll()).toEqual(["submissions", "stats"]);
+    expect(queryKeys.submissions.stats("contact").slice(0, 2)).toEqual(
+      queryKeys.submissions.statsAll(),
+    );
     expect(queryKeys.submissions.meta().slice(0, 1)).toEqual(queryKeys.submissions.all());
 
     // Le détail d'un contenu reste sous la racine de sa collection.
