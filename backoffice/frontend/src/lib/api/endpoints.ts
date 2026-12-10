@@ -1,24 +1,32 @@
 import { api, query } from "./client";
 import type {
   ActivityEntry,
+  ActivityFilters,
   AppNotification,
   ConsentStats,
   ContentItem,
+  ContentWriteRequest,
   Dashboard,
+  NewTeamUser,
   PageSummary,
   Paginated,
+  ProfileUpdateRequest,
   PublicationStatus,
-  Role,
   SectionDetail,
   SessionUser,
   Submission,
+  SubmissionFilters,
   SubmissionKind,
   SubmissionsMeta,
   SubmissionStats,
   Subscriber,
   TeamUser,
+  TeamUserUpdateRequest,
   TrainingCategory,
+  TrainingCategoryRequest,
 } from "./types";
+
+export type { ActivityFilters, NewTeamUser, SubmissionFilters };
 
 // Un objet par domaine : les écrans n'écrivent jamais d'adresse d'API eux-mêmes.
 
@@ -40,12 +48,8 @@ export const authApi = {
 
 export const profileApi = {
   get: () => api.get<{ user: TeamUser }>("/me").then(({ user }) => user),
-  update: (changes: {
-    firstName?: string;
-    lastName?: string;
-    phone?: string;
-    photo?: string | null;
-  }) => api.patch<{ user: TeamUser }>("/me", changes).then(({ user }) => user),
+  update: (changes: ProfileUpdateRequest) =>
+    api.patch<{ user: TeamUser }>("/me", changes).then(({ user }) => user),
   changePassword: (currentPassword: string, newPassword: string) =>
     api.post<{ expiresAt: string }>("/me/password", { currentPassword, newPassword }),
 };
@@ -73,9 +77,9 @@ export const contentApi = {
     api.get<Record<string, ContentItem[]>>(`/admin/${path}`).then((body) => body[many] ?? []),
   get: (path: string, one: string, itemId: string) =>
     api.get<Record<string, ContentItem>>(`/admin/${path}/${id(itemId)}`).then((body) => body[one]!),
-  create: (path: string, one: string, values: Record<string, unknown>) =>
+  create: (path: string, one: string, values: ContentWriteRequest) =>
     api.post<Record<string, ContentItem>>(`/admin/${path}`, values).then((body) => body[one]!),
-  update: (path: string, one: string, itemId: string, values: Record<string, unknown>) =>
+  update: (path: string, one: string, itemId: string, values: ContentWriteRequest) =>
     api
       .patch<Record<string, ContentItem>>(`/admin/${path}/${id(itemId)}`, values)
       .then((body) => body[one]!),
@@ -87,27 +91,15 @@ export const categoriesApi = {
     api
       .get<{ categories: TrainingCategory[] }>("/admin/training-categories")
       .then(({ categories }) => categories),
-  create: (values: { name: string; description: string; displayOrder: number }) =>
+  create: (values: TrainingCategoryRequest) =>
     api.post<{ category: TrainingCategory }>("/admin/training-categories", values),
-  update: (
-    categoryId: string,
-    values: Partial<{ name: string; description: string; displayOrder: number }>,
-  ) =>
+  update: (categoryId: string, values: Partial<TrainingCategoryRequest>) =>
     api.patch<{ category: TrainingCategory }>(
       `/admin/training-categories/${id(categoryId)}`,
       values,
     ),
   delete: (categoryId: string) => api.delete(`/admin/training-categories/${id(categoryId)}`),
 };
-
-export interface SubmissionFilters {
-  kind?: SubmissionKind | undefined;
-  status?: string | undefined;
-  search?: string | undefined;
-  unread?: boolean | undefined;
-  trashed?: boolean | undefined;
-  page?: number | undefined;
-}
 
 export const submissionsApi = {
   meta: () => api.get<SubmissionsMeta>("/admin/submissions/meta"),
@@ -149,28 +141,14 @@ export const consentsApi = {
   stats: () => api.get<ConsentStats>("/admin/consents/stats"),
 };
 
-export interface NewTeamUser {
-  email: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  role: Role;
-}
-
 export const usersApi = {
   list: () => api.get<{ users: TeamUser[] }>("/admin/users").then((body) => body.users),
   create: (user: NewTeamUser) => api.post<{ user: TeamUser }>("/admin/users", user),
-  update: (userId: string, changes: Partial<NewTeamUser & { isActive: boolean }>) =>
+  update: (userId: string, changes: TeamUserUpdateRequest) =>
     api.patch<{ user: TeamUser }>(`/admin/users/${id(userId)}`, changes),
   resendInvitation: (userId: string) => api.post(`/admin/users/${id(userId)}/invitation`),
   delete: (userId: string) => api.delete(`/admin/users/${id(userId)}`),
 };
-
-export interface ActivityFilters {
-  action?: string | undefined;
-  entityType?: string | undefined;
-  offset?: number | undefined;
-}
 
 export const activityApi = {
   list: (filters: ActivityFilters) =>

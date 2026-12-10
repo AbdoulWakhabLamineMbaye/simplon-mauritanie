@@ -3,6 +3,7 @@ import type {
   Album,
   Article,
   Faq,
+  FormReceipt,
   Intake,
   JobOffer,
   Partner,
@@ -13,7 +14,10 @@ import type {
   Testimonial,
   Training,
   TrainingCategory,
+  UploadedAttachment,
 } from "./types";
+
+export type { FormReceipt, UploadedAttachment } from "./types";
 
 // Une fonction par point d'accès public de l'API : les pages n'écrivent jamais d'adresse elles-mêmes.
 
@@ -47,22 +51,11 @@ export type FormRoute =
   | "candidature-spontanee"
   | "partenariat";
 
-export interface FormReceipt {
-  received: true;
-  reference?: string;
-}
-
 export function submitForm(form: FormRoute, body: Record<string, unknown>) {
   return apiPost<FormReceipt>(`/forms/${form}`, body);
 }
 
 export const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
-
-export interface UploadedAttachment {
-  id: string;
-  fileName: string;
-  sizeBytes: number;
-}
 
 /** Envoie un PDF (CV, lettre) avant le formulaire qui y fait référence. */
 export function uploadAttachment(file: File): Promise<UploadedAttachment> {

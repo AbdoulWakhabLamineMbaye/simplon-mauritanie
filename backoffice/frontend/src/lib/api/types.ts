@@ -1,35 +1,17 @@
-// Réponses de l'API d'administration (voir docs/api.md). Dates en chaînes ISO 8601.
+import type { components } from "./schema";
 
-export type Role = "super_admin" | "admin" | "editor";
+// Types de l'API d'administration : générés depuis le contrat OpenAPI
+// (`backoffice/backend/openapi.yaml`), ne pas les redéfinir à la main.
 
-export type Permission =
-  | "content.edit"
-  | "content.delete"
-  | "settings.manage"
-  | "inbox.manage"
-  | "audience.manage"
-  | "users.manage"
-  | "audit.read";
+type Schemas = components["schemas"];
 
-export interface SessionUser {
-  id: string;
-  email: string;
-  role: Role;
-  permissions: Permission[];
-  firstName: string;
-  lastName: string;
-  photo: string | null;
-}
-
-export interface Author {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
+export type Role = Schemas["Role"];
+export type Permission = Schemas["Permission"];
+export type SessionUser = Schemas["SessionUser"];
+export type Author = Schemas["Author"];
 
 export const PUBLICATION_STATUSES = ["published", "draft"] as const;
-export type PublicationStatus = (typeof PUBLICATION_STATUSES)[number];
+export type PublicationStatus = Schemas["PublicationStatus"];
 
 /** Libellés des statuts de publication (filtres, badges). */
 export const PUBLICATION_STATUS_LABELS: Record<PublicationStatus, string> = {
@@ -38,74 +20,15 @@ export const PUBLICATION_STATUS_LABELS: Record<PublicationStatus, string> = {
 };
 
 /** Élément d'une collection publiable, tel que le back-office le reçoit. */
-export interface ContentItem {
-  id: string;
-  slug?: string;
-  status: PublicationStatus;
-  publishedAt: string | null;
-  publishedBy: Author | null;
-  createdBy: Author | null;
-  createdAt: string;
-  updatedAt: string;
-  [field: string]: unknown;
-}
-
-export interface TrainingCategory {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  displayOrder: number;
-}
+export type ContentItem = Schemas["ContentItem"];
+export type TrainingCategory = Schemas["TrainingCategory"];
 
 // --- Sections de pages -------------------------------------------------------------------------
 
-interface FieldBase {
-  name: string;
-  label: string;
-  required: boolean;
-  help: string;
-}
-
-export type ScalarField =
-  | (FieldBase & { type: "text" | "textarea"; max: number })
-  | (FieldBase & { type: "url" | "image" | "document" | "video" | "boolean" | "icon" })
-  | (FieldBase & { type: "number"; min: number; max: number })
-  | (FieldBase & { type: "select"; options: { value: string; label: string }[] });
-
-export type SectionField =
-  | ScalarField
-  | (FieldBase & { type: "list"; itemLabel: string; max: number; fields: ScalarField[] });
-
-export interface PageSummary {
-  id: string;
-  label: string;
-  path: string | null;
-  editable: boolean;
-  sections: {
-    key: string;
-    label: string;
-    description: string;
-    status: PublicationStatus | null;
-    updatedAt: string | null;
-    updatedBy: Author | null;
-  }[];
-}
-
-export interface SectionDetail {
-  page: string;
-  pageLabel: string;
-  pagePath: string | null;
-  key: string;
-  label: string;
-  description: string;
-  fields: SectionField[];
-  editable: boolean;
-  content: Record<string, unknown>;
-  status: PublicationStatus;
-  updatedAt: string | null;
-  updatedBy: Author | null;
-}
+export type ScalarField = Schemas["ScalarField"];
+export type SectionField = Schemas["SectionField"];
+export type PageSummary = Schemas["PageSummary"];
+export type SectionDetail = Schemas["SectionDetail"];
 
 // --- Demandes reçues -----------------------------------------------------------------------------
 
@@ -116,39 +39,13 @@ export const SUBMISSION_KINDS = [
   "job_application",
   "spontaneous_application",
   "partnership_request",
-] as const;
+] as const satisfies readonly SubmissionKind[];
 
-export type SubmissionKind = (typeof SUBMISSION_KINDS)[number];
+export type SubmissionKind = Schemas["SubmissionKind"];
+export type Submission = Schemas["Submission"];
+export type SubmissionsMeta = Schemas["SubmissionsMeta"];
 
-export interface Submission {
-  id: string;
-  kind: SubmissionKind;
-  status: string;
-  fullName: string;
-  email: string;
-  phone: string | null;
-  subject: string;
-  targetId: string | null;
-  data: Record<string, string | number | boolean | string[] | null>;
-  attachments: { id: string; role: string; fileName: string; sizeBytes: number }[];
-  notes: string;
-  readAt: string | null;
-  deletedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SubmissionsMeta {
-  kinds: {
-    kind: SubmissionKind;
-    label: string;
-    statuses: { value: string; label: string }[];
-    fields: { key: string; label: string }[];
-    breakdowns: string[];
-  }[];
-  valueLabels: Record<string, Record<string, string>>;
-}
-
+/** Réponse paginée générique, instanciée par les réponses du contrat. */
 export interface Paginated<T> {
   items: T[];
   total: number;
@@ -156,70 +53,54 @@ export interface Paginated<T> {
   pageSize: number;
 }
 
-export interface SubmissionStats {
-  total: number;
-  unread: number;
-  byKind: { kind: SubmissionKind; total: number; unread: number }[];
-  byStatus: { value: string; count: number }[];
-  breakdowns: Record<string, { value: string; count: number }[]>;
-}
+export type SubmissionStats = Schemas["SubmissionStats"];
 
 // --- Audience, équipe, journal -----------------------------------------------------------------
 
-export interface Subscriber {
-  id: string;
-  email: string;
-  isActive: boolean;
-  source: string;
-  unsubscribedAt: string | null;
-  createdAt: string;
-}
+export type Subscriber = Schemas["Subscriber"];
+export type ConsentStats = Schemas["ConsentStats"];
+export type TeamUser = Schemas["TeamUser"];
+export type ActivityEntry = Schemas["ActivityEntry"];
+export type AppNotification = Schemas["AppNotification"];
 
-export interface ConsentStats {
-  total: number;
-  acceptanceRate: { analytics: number; marketing: number };
-  byVersion: { version: string; count: number }[];
-}
-
-export interface TeamUser {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  photo: string | null;
-  role: Role;
-  isActive: boolean;
-  activatedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ActivityEntry {
-  id: string;
-  actorId: string | null;
-  actorName: string;
-  actorEmail: string;
-  action: string;
-  entityType: string;
-  entityId: string | null;
-  entityLabel: string;
-  ipAddress: string | null;
-  createdAt: string;
-}
-
-export interface AppNotification {
-  id: string;
-  type: "submission" | "newsletter_subscriber";
-  title: string;
-  body: string;
-  entityId: string | null;
-  readAt: string | null;
-  createdAt: string;
-}
-
-export interface Dashboard {
+/** Compteurs du tableau de bord ; `content` est indexé par statut de publication. */
+export type Dashboard = Omit<Schemas["Dashboard"], "content"> & {
   content: Record<string, Record<PublicationStatus, number>>;
-  submissions: (Omit<SubmissionStats, "breakdowns"> & { latest: Submission[] }) | null;
-  newsletter: { activeSubscribers: number } | null;
-}
+};
+
+// --- Requêtes ------------------------------------------------------------------------------
+export type LoginRequest = Schemas["LoginRequest"];
+export type PasswordTokenRequest = Schemas["PasswordTokenRequest"];
+export type ProfileUpdateRequest = Schemas["ProfileUpdateRequest"];
+export type ChangePasswordRequest = Schemas["ChangePasswordRequest"];
+export type PageSectionUpdateRequest = Schemas["PageSectionUpdateRequest"];
+export type ContentWriteRequest = Schemas["ContentWriteRequest"];
+export type TrainingCategoryRequest = Schemas["TrainingCategoryRequest"];
+export type TeamUserCreateRequest = Schemas["TeamUserCreateRequest"];
+export type NewTeamUser = TeamUserCreateRequest;
+export type TeamUserUpdateRequest = Schemas["TeamUserUpdateRequest"];
+
+/** Filtres de la liste des demandes ; les propriétés absentes ou `undefined` sont ignorées par l'API. */
+export type SubmissionFilters = Omit<
+  Schemas["SubmissionFilters"],
+  "kind" | "status" | "search" | "unread" | "trashed" | "page" | "pageSize"
+> & {
+  kind?: SubmissionKind | undefined;
+  status?: string | undefined;
+  search?: string | undefined;
+  unread?: boolean | undefined;
+  trashed?: boolean | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+};
+
+/** Filtres du journal d'activité. */
+export type ActivityFilters = Omit<
+  Schemas["ActivityFilters"],
+  "action" | "entityType" | "offset" | "limit"
+> & {
+  action?: string | undefined;
+  entityType?: string | undefined;
+  offset?: number | undefined;
+  limit?: number | undefined;
+};
