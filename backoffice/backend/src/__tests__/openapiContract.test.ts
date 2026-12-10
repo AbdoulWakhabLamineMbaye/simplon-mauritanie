@@ -78,7 +78,7 @@ const contact = {
 };
 
 describe("contrat OpenAPI (openapi.yaml)", () => {
-  it("valide la session anonyme et connects contre SessionResponse et UserResponse", async () => {
+  it("valide la session anonyme et connectée contre SessionResponse et UserResponse", async () => {
     const { app, editor } = await buildTestApp();
 
     const anonymous = await request(app).get(`${API}/auth/session`).expect(200);
