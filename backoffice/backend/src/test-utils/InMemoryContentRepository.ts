@@ -31,6 +31,27 @@ export interface InMemoryContentOptions {
   compare?: (a: Record<string, unknown>, b: Record<string, unknown>) => number;
 }
 
+/**
+ * Clonage explicite des champs stockés. `structuredClone` ne convient pas ici : sous
+ * Jest (VM), il transforme les dates venues de Zod (autre contexte JS) en objets vides,
+ * et le double cesserait de se comporter comme le dépôt MySQL.
+ */
+function cloneValue<T>(value: T): T {
+  if (Object.prototype.toString.call(value) === "[object Date]") {
+    return new Date((value as Date).getTime()) as T;
+  }
+  if (Array.isArray(value)) return value.map(cloneValue) as T;
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, cloneValue(entry)]),
+    ) as T;
+  }
+  return value;
+}
+
+const cloneFields = (fields: Record<string, unknown>) =>
+  cloneValue(fields) as Record<string, unknown>;
+
 const defaultCompare = (a: Record<string, unknown>, b: Record<string, unknown>) => {
   const order = Number(a["displayOrder"] ?? 0) - Number(b["displayOrder"] ?? 0);
   if (order !== 0) return order;
@@ -77,7 +98,7 @@ export class InMemoryContentRepository<F, T extends ContentItem<F> = ContentItem
     const now = new Date(Date.now() + this.sequence++);
     const item: StoredItem = {
       id: randomUUID(),
-      fields: structuredClone(fields) as Record<string, unknown>,
+      fields: cloneFields(fields),
       status,
       publishedAt,
       publishedById,
@@ -94,7 +115,7 @@ export class InMemoryContentRepository<F, T extends ContentItem<F> = ContentItem
     const item = this.items.get(id);
     if (!item) throw this.options.notFound();
     const { status, publishedAt, publishedById, ...fields } = changes as ContentChanges<F> & Record<string, unknown>;
-    for (const [key, value] of Object.entries(fields)) if (value !== undefined) item.fields[key] = structuredClone(value);
+    for (const [key, value] of Object.entries(fields)) if (value !== undefined) item.fields[key] = cloneValue(value);
     if (status !== undefined) item.status = status;
     if (publishedAt !== undefined) item.publishedAt = publishedAt;
     if (publishedById !== undefined) item.publishedById = publishedById;
@@ -113,7 +134,7 @@ export class InMemoryContentRepository<F, T extends ContentItem<F> = ContentItem
 
   protected async toEntity(item: StoredItem): Promise<T> {
     const entity: Record<string, unknown> = {
-      ...structuredClone(item.fields),
+      ...cloneFields(item.fields),
       id: item.id,
       status: item.status,
       publishedAt: item.publishedAt,
