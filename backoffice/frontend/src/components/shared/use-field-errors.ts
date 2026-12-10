@@ -15,13 +15,10 @@ export function useFieldErrors(prefix = "", fieldPrefix?: string) {
 
   return {
     errors,
-    fromError: (cause: unknown, apiPrefix = fieldPrefix) =>
-      setErrors(apiFieldErrors(cause, apiPrefix)),
+    fromError: (cause: unknown) => setErrors(apiFieldErrors(cause, fieldPrefix)),
     clear: (...names: string[]) => setErrors((current) => withoutFieldErrors(current, ...names)),
     reset: () => setErrors({}),
     replace: (next: Record<string, string>) => setErrors(next),
-    set: (name: string, message: string) =>
-      setErrors((current) => ({ ...current, [name]: message })),
     errorId,
     props: (name: string) => ({
       "aria-invalid": Boolean(errors[name]) || undefined,
