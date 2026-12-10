@@ -211,7 +211,7 @@ describe("Mises à jour optimistes des bascules", () => {
     await waitFor(() => expect(toggle).toBeChecked());
   });
 
-  it("publie une section dans le cache dès l’enregistrement et restaure en cas d’erreur", async () => {
+  it("applique le statut d’une section au cache dès l’enregistrement, restaure le cache en cas d’erreur mais garde la bascule", async () => {
     const pending = deferred<unknown>();
     pageSectionMock.mockResolvedValue({
       section: {
@@ -253,13 +253,15 @@ describe("Mises à jour optimistes des bascules", () => {
     );
 
     act(() => pending.reject(new Error("Réseau indisponible")));
-    await waitFor(() => expect(toggle).toBeChecked());
-    expect(
-      client.getQueryData<PageSummary[]>(pagesQuery().queryKey)?.[0]?.sections[0]?.status,
-    ).toBe("published");
+    await waitFor(() => {
+      expect(
+        client.getQueryData<PageSummary[]>(pagesQuery().queryKey)?.[0]?.sections[0]?.status,
+      ).toBe("published");
+      expect(toggle).not.toBeChecked();
+    });
   });
 
-  it("publie un contenu dans le cache dès l’enregistrement et restaure en cas d’erreur", async () => {
+  it("applique le statut d’un contenu au cache dès l’enregistrement, restaure le cache en cas d’erreur mais garde la bascule", async () => {
     const pending = deferred<unknown>();
     contentGetMock.mockResolvedValue(contentItem);
     contentUpdateMock.mockImplementation(() => pending.promise);
@@ -286,9 +288,11 @@ describe("Mises à jour optimistes des bascules", () => {
     );
 
     act(() => pending.reject(new Error("Réseau indisponible")));
-    await waitFor(() => expect(toggle).toBeChecked());
-    expect(
-      client.getQueryData<ContentItem[]>(contentListQuery(collection).queryKey)?.[0]?.status,
-    ).toBe("published");
+    await waitFor(() => {
+      expect(
+        client.getQueryData<ContentItem[]>(contentListQuery(collection).queryKey)?.[0]?.status,
+      ).toBe("published");
+      expect(toggle).not.toBeChecked();
+    });
   });
 });

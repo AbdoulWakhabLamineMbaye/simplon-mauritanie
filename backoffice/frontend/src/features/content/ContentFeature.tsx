@@ -272,7 +272,7 @@ export function CollectionEditor({
           ),
         );
       }
-      return { previousItems, previousStatus: existing.data?.status ?? "draft" };
+      return { previousItems };
     },
     onSuccess: async (item, { status: savedStatus }) => {
       toast.success(
@@ -292,7 +292,6 @@ export function CollectionEditor({
       if (context?.previousItems) {
         queryClient.setQueryData(contentListQuery(collection).queryKey, context.previousItems);
       }
-      if (context) setStatus(context.previousStatus);
       const validationErrors = apiFieldErrors(cause);
       if (Object.keys(validationErrors).length > 0) setFieldErrors(validationErrors);
       toast.error(errorMessage(cause));
