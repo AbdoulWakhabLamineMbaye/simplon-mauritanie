@@ -88,7 +88,7 @@ export function ApplicationSteps({ page }: { page: PublicPage | null }) {
                 >
                   <StepIcon className="size-7" strokeWidth={1.75} />
                 </span>
-                <h3 className="mt-4 font-semibold text-primary dark:text-foreground">
+                <h3 className="mt-4 font-semibold text-brand-blue dark:text-foreground">
                   {step.title}
                 </h3>
                 {filled(step.text) && (

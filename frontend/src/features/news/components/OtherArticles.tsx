@@ -29,7 +29,7 @@ export function OtherArticles({ current, articles }: { current: Article; article
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h2
           id={`${id}-titre`}
-          className="font-heading text-2xl font-extrabold tracking-tight text-primary sm:text-3xl dark:text-foreground"
+          className="font-heading text-2xl font-extrabold tracking-tight text-brand-blue sm:text-3xl dark:text-foreground"
         >
           D’autres actualités
         </h2>

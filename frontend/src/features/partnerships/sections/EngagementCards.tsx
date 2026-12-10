@@ -51,7 +51,7 @@ export function EngagementCards({
             >
               <Icon name={card.icon} className="size-6" />
             </span>
-            <h3 className="mt-5 font-bold text-primary transition-colors duration-500 group-hover/card:text-white group-focus-within/card:text-white dark:text-foreground">
+            <h3 className="mt-5 font-bold text-brand-blue transition-colors duration-500 group-hover/card:text-white group-focus-within/card:text-white dark:text-foreground">
               {card.title}
             </h3>
             {filled(card.text) && (

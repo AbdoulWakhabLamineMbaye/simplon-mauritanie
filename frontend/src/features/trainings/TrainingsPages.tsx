@@ -3,8 +3,8 @@ import { CircleCheck, Clock, MapPin } from "lucide-react";
 
 import { IntakeSessionCard } from "@/components/cards";
 import { MissingContent } from "@/components/layout/DetailHero";
-import { PageHero, type HeroContent } from "@/components/layout/PageHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { SlantedHero } from "@/components/layout/SlantedHero";
 import { FaqList } from "@/components/shared/FaqList";
 import { Container, Section } from "@/components/shared/layout";
 import { BulletList, RichText } from "@/components/shared/Prose";
@@ -12,7 +12,7 @@ import { MediaImage } from "@/components/shared/MediaImage";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import type { Faq, Intake, PublicPage, Training, TrainingCategory } from "@/lib/api/types";
 import { categorySlug } from "@/lib/categories";
-import { filled, sectionOf } from "@/lib/content";
+import { filled, sectionOf, type Heading } from "@/lib/content";
 import { TRAINING_FORMAT_LABELS } from "@/lib/format";
 
 import {
@@ -47,15 +47,13 @@ export function TrainingsPage({
   query?: string | undefined;
 }) {
   const { page } = data;
+  const hero = sectionOf<Heading>(page, "hero");
   const faq = sectionOf(page, "faq");
 
   return (
     <SiteLayout contactCta={false}>
-      <PageHero
-        hero={sectionOf<HeroContent>(page, "hero")}
-        fallbackTitle="Formations"
-        tone="accent"
-      />
+      {/* Même bandeau rouge incliné que Partenariats : pastille (sur-titre) et titre. */}
+      <SlantedHero title={filled(hero?.title) ? hero.title : "Formations"} badge={hero?.eyebrow} />
       <TrainingsStats page={page} />
       <ApplicationSteps page={page} />
       <TrainingsCatalog
@@ -116,7 +114,7 @@ export function TrainingDetailPage({
             alt=""
             className="aspect-[16/10] w-full rounded-3xl shadow-[0_24px_50px_-30px_rgba(0,0,0,0.45)]"
           />
-          <h2 className="mt-8 text-2xl font-extrabold text-primary dark:text-foreground sm:text-3xl">
+          <h2 className="mt-8 text-2xl font-extrabold text-brand-blue dark:text-foreground sm:text-3xl">
             {training.title}
           </h2>
           {filled(training.summary) && (

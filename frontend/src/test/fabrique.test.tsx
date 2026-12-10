@@ -5,7 +5,6 @@ import { VideoDialog } from "@/components/shared/VideoDialog";
 import { FabriquePage } from "@/features/fabrique/FabriquePage";
 import { gaugeWidth } from "@/features/fabrique/figures";
 import {
-  FabriqueHero,
   FiguresSection,
   JoinSection,
   MissionsSection,
@@ -31,32 +30,6 @@ describe("gaugeWidth", () => {
   it("ne dessine pas de jauge pour un chiffre qui n'est pas un pourcentage", () => {
     expect(gaugeWidth({ value: 120, suffix: "+", label: "" })).toBeNull();
     expect(gaugeWidth({ value: 12, label: "" })).toBeNull();
-  });
-});
-
-describe("FabriqueHero", () => {
-  it("affiche le titre, le texte et ouvre la vidéo de « Notre histoire »", async () => {
-    await renderWithRouter(
-      <FabriqueHero
-        hero={{ title: "Découvrez la Fabrique", description: "Un espace de formation." }}
-        videoUrl="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-      />,
-    );
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Découvrez la Fabrique" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Un espace de formation.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Voir la vidéo" }));
-    expect(await screen.findByTitle("Découvrez la Fabrique")).toHaveAttribute(
-      "src",
-      expect.stringContaining("youtube-nocookie.com/embed/dQw4w9WgXcQ"),
-    );
-  });
-
-  it("sans vidéo ni titre : pas de bouton vidéo, titre par défaut", async () => {
-    await renderWithRouter(<FabriqueHero hero={undefined} />);
-    expect(screen.getByRole("heading", { level: 1, name: "La Fabrique" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Voir la vidéo" })).not.toBeInTheDocument();
   });
 });
 
@@ -145,22 +118,50 @@ describe("MissionsSection", () => {
 });
 
 describe("FiguresSection", () => {
-  it("présente les 4 premiers chiffres en cartes, avec une jauge pour les pourcentages", async () => {
-    await renderWithRouter(
-      <FiguresSection
-        figures={{
-          eyebrow: "Nos chiffres",
-          title: "L'impact en quelques données",
-          figures: FIGURES,
-        }}
-      />,
+  const content = {
+    title: "Notre impact en chiffres",
+    highlight: "en chiffres",
+    figures: [
+      { prefix: "+", value: 61000, label: "bénéficiaires", icon: "users" },
+      ...FIGURES.slice(1),
+      { value: 87, suffix: "%", label: "Recrutés", icon: "" },
+    ],
+    reportTitle: "Découvrez notre rapport d'impact",
+    reportUrl: "/uploads/rapport.pdf",
+    reportLabel: "Télécharger notre rapport d'impact",
+    closing: "Vous partagez ces engagements ?",
+    ctaLabel: "Contactez-nous",
+    ctaUrl: "/contact",
+  };
+
+  it("affiche la mosaïque : photo, 5 premiers chiffres et carte du rapport", async () => {
+    await renderWithRouter(<FiguresSection figures={content} />);
+    const title = screen.getByRole("heading", { level: 2, name: "Notre impact en chiffres" });
+    expect(within(title).getByText("en chiffres")).toHaveClass("decoration-brand-accent");
+    // Photo + 5 chiffres + carte du rapport.
+    expect(screen.getAllByRole("listitem")).toHaveLength(7);
+    expect(screen.getByText("Femmes formées")).toBeInTheDocument();
+    expect(screen.queryByText("Recrutés")).not.toBeInTheDocument();
+    // Premier chiffre : fond bleu léger, « + » avant la valeur.
+    const first = screen.getByText("bénéficiaires").closest("li")!;
+    expect(first).toHaveClass("bg-brand-blue/10");
+    expect(first.textContent).toMatch(/^\+ /);
+    expect(
+      screen.getByRole("link", { name: /Télécharger notre rapport d'impact/ }),
+    ).toHaveAttribute("href", "/uploads/rapport.pdf");
+    expect(screen.getByText("Vous partagez ces engagements ?")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Contactez-nous/ })).toHaveAttribute(
+      "href",
+      "/contact",
     );
-    const cards = screen.getAllByRole("listitem");
-    expect(cards).toHaveLength(4);
-    expect(within(cards[0]!).getByText("Insertion")).toBeInTheDocument();
-    expect(screen.queryByText("Femmes formées")).not.toBeInTheDocument();
-    // Trois pourcentages : trois jauges ; « 120 + » n'en a pas.
-    expect(cards.filter((card) => card.querySelector("[style]"))).toHaveLength(3);
+  });
+
+  it("sans rapport ni bouton : seulement la photo et les chiffres", async () => {
+    await renderWithRouter(
+      <FiguresSection figures={{ title: "Nos chiffres", figures: FIGURES }} />,
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(6);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("n'affiche rien sans chiffre", async () => {
@@ -201,7 +202,7 @@ describe("FabriquePage", () => {
           page: {
             page: "fabrique",
             sections: {
-              hero: { title: "Découvrez la Fabrique" },
+              hero: { eyebrow: "Notre Fabrique", title: "Découvrez la Fabrique" },
               pedagogy: { title: "Une pédagogie active", items: [{ title: "Par projet" }] },
               figures: { title: "Nos chiffres", figures: FIGURES },
               jobs: { title: "Notre Fabrique" },
@@ -211,11 +212,22 @@ describe("FabriquePage", () => {
       />,
     );
     expect(screen.getByRole("heading", { level: 1, name: "Découvrez la Fabrique" })).toBeVisible();
+    // Bandeau rouge incliné, comme Formations : le sur-titre en pastille, sans bouton vidéo.
+    expect(screen.getByText("Notre Fabrique", { selector: "p" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Voir la vidéo" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Une pédagogie active" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Nos chiffres" })).toBeInTheDocument();
-    // Les chiffres au-delà des 4 cartes deviennent les jauges du bloc final.
+    // Le 5ᵉ chiffre est encore une carte ; les suivants deviendraient les jauges du bloc final.
     expect(screen.getByText("Femmes formées")).toBeInTheDocument();
     expect(screen.queryByText("Parlons de votre projet")).not.toBeInTheDocument();
+  });
+});
+
+describe("FabriquePage › bannière", () => {
+  it("garde un titre par défaut quand la bannière n'est pas publiée", async () => {
+    await renderWithRouter(<FabriquePage data={{ page: null }} />);
+    expect(screen.getByRole("heading", { level: 1, name: "La Fabrique" })).toBeInTheDocument();
+    expect(screen.getByText("Simplon Mauritanie")).toBeInTheDocument();
   });
 });
 

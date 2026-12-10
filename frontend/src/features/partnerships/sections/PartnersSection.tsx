@@ -65,7 +65,7 @@ export function PartnersSection({
               className={cn("max-w-md", index % 2 === 1 && "lg:order-last")}
             />
             <div className="max-w-xl">
-              <h3 className="text-2xl font-semibold leading-snug text-primary dark:text-foreground">
+              <h3 className="text-2xl font-semibold leading-snug text-brand-blue dark:text-foreground">
                 {group.title}
               </h3>
               {filled(group.text) && (

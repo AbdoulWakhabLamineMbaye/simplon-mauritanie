@@ -50,7 +50,7 @@ export function PlayVideoButton({ onClick }: { onClick: () => void }) {
           aria-hidden="true"
           className="absolute inset-0 rounded-full bg-white/50 motion-safe:animate-[banner-pulse_1.5s_ease-out_infinite]"
         />
-        <span className="relative flex size-14 items-center justify-center rounded-full bg-white text-brand-accent shadow-lg transition-transform duration-300 group-hover/play:scale-110">
+        <span className="relative flex size-14 items-center justify-center rounded-full bg-white text-brand-accent shadow-lg transition duration-300 group-hover/play:scale-110 group-hover/play:bg-brand-accent group-hover/play:text-white">
           <Play aria-hidden="true" className="ml-0.5 size-5 fill-current" />
         </span>
       </span>

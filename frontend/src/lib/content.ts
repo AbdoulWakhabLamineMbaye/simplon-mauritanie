@@ -18,6 +18,8 @@ export interface Cta {
 }
 
 export interface Figure {
+  /** Avant la valeur (« + 61 000 ») ; seulement dans les sections qui le proposent. */
+  prefix?: string | undefined;
   value: number;
   suffix?: string | undefined;
   label: string;

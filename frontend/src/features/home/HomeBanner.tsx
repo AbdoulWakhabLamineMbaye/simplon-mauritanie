@@ -135,7 +135,7 @@ function BannerSlide({
 }) {
   const words = slide.headline.trim().split(/\s+/);
   const headlineClass =
-    "font-heading text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl xl:text-[3.5rem]";
+    "font-heading text-2xl font-extrabold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl xl:text-[2.75rem]";
   const headline = words.map((word, i) => (
     <span key={i}>
       <span
@@ -163,56 +163,57 @@ function BannerSlide({
       />
       <BannerDecor />
 
-      {/* Logo flottant et cercle « tech », comme sur la bannière de Simplon Sénégal. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[14%] right-[6%] hidden lg:block xl:right-[14%]"
-      >
-        <TechRing className="absolute left-1/2 top-1/2 size-60 -translate-x-1/2 -translate-y-1/2" />
-        <div className="motion-safe:animate-[banner-float_2.5s_ease-in-out_infinite_alternate]">
-          <SimplonLogo variant="white" title="" className="h-14 drop-shadow-lg xl:h-16" />
-        </div>
-      </div>
-
       <div className="mx-auto flex min-h-[inherit] max-w-7xl flex-col justify-center px-5 pb-24 pt-12 lg:px-8">
-        <div key={active ? "on" : "off"} className="max-w-2xl">
-          {filled(slide.headline) &&
-            (active ? (
-              <h1 className={headlineClass}>{headline}</h1>
-            ) : (
-              <p className={headlineClass}>{headline}</p>
-            ))}
-          {filled(slide.text) && (
-            <p
-              className={cn("mt-6 max-w-xl text-lg leading-8 text-white/90 sm:text-xl", ENTER)}
-              style={delay(450)}
-            >
-              {slide.text}
-            </p>
-          )}
-          {slide.countdownTo && (
-            <div className={cn("mt-6", ENTER)} style={delay(550)}>
-              <Countdown
-                to={slide.countdownTo}
-                label={slide.countdownLabel}
-                doneLabel="C’est parti !"
-              />
-            </div>
-          )}
-          {(filled(slide.ctaLabel) || filled(slide.videoUrl)) && (
-            <div
-              className={cn("mt-10 flex flex-wrap items-center gap-x-6 gap-y-5", ENTER)}
-              style={delay(650)}
-            >
+        <div key={active ? "on" : "off"}>
+          <div className="max-w-2xl">
+            {filled(slide.headline) &&
+              (active ? (
+                <h1 className={headlineClass}>{headline}</h1>
+              ) : (
+                <p className={headlineClass}>{headline}</p>
+              ))}
+            {filled(slide.text) && (
+              <p
+                className={cn("mt-6 max-w-xl text-lg leading-8 text-white/90 sm:text-xl", ENTER)}
+                style={delay(450)}
+              >
+                {slide.text}
+              </p>
+            )}
+            {slide.countdownTo && (
+              <div className={cn("mt-6", ENTER)} style={delay(550)}>
+                <Countdown
+                  to={slide.countdownTo}
+                  label={slide.countdownLabel}
+                  doneLabel="C’est parti !"
+                />
+              </div>
+            )}
+          </div>
+          {/* Boutons à gauche ; à droite, le logo flottant et son cercle « tech », alignés sur les boutons. */}
+          <div
+            className={cn("mt-10 flex items-center justify-between gap-6", ENTER)}
+            style={delay(650)}
+          >
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
               <CtaButton
                 label={slide.ctaLabel}
                 href={slide.ctaUrl ?? undefined}
                 variant="light"
-                className="h-14 rounded-full px-8 text-brand-accent shadow-[0_12px_26px_-16px_rgba(0,0,0,0.45)] hover:bg-primary hover:text-white"
+                className="h-14 rounded-full px-8 text-brand-accent shadow-[0_12px_26px_-16px_rgba(0,0,0,0.45)] hover:bg-brand-accent hover:text-white"
               />
               {filled(slide.videoUrl) && <PlayVideoButton onClick={onPlay} />}
             </div>
-          )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative hidden lg:mr-6 lg:block xl:mr-20"
+            >
+              <TechRing className="absolute left-1/2 top-1/2 size-60 -translate-x-1/2 -translate-y-1/2" />
+              <div className="motion-safe:animate-[banner-float_2.5s_ease-in-out_infinite_alternate]">
+                <SimplonLogo variant="white" title="" className="h-14 drop-shadow-lg xl:h-16" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </>

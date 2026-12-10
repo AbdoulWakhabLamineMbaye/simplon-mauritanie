@@ -35,11 +35,12 @@ export function CommunitySection({ page }: { page: PublicPage | null }) {
 
   return (
     <Section tone="muted" labelledBy={`${id}-titre`} className="py-12 lg:py-16">
-      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      {/* Photos alignées en haut sur l'encadré rouge du titre. */}
+      <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16">
         <div>
           <h2
             id={`${id}-titre`}
-            className="rounded-2xl bg-brand-accent px-6 py-5 font-heading text-3xl font-extrabold leading-tight tracking-tight text-white shadow-[0_20px_40px_-24px_rgba(228,0,70,0.7)] sm:text-4xl lg:text-[2.75rem]"
+            className="rounded-2xl bg-brand-accent px-6 py-5 font-heading text-2xl font-extrabold leading-tight tracking-tight text-white shadow-[0_20px_40px_-24px_rgba(228,0,70,0.7)] sm:text-3xl lg:text-4xl"
           >
             {content.title}
           </h2>

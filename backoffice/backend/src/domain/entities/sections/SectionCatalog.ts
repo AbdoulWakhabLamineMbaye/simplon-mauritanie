@@ -136,8 +136,10 @@ const cta = (prefix = "cta", label = "Bouton") => [
   url(`${prefix}Url`, `${label} — lien`),
 ];
 
-const figures = () =>
+/** `prefix` : champ « Préfixe » en plus, pour les sections qui l'affichent (« + 61 000 »). */
+const figures = (options: { prefix?: boolean } = {}) =>
   list("figures", "Chiffres", "Chiffre", 8, [
+    ...(options.prefix ? [text("prefix", "Préfixe", 6, { help: "Affiché avant la valeur, par exemple « + »." })] : []),
     number("value", "Valeur", 0, 1_000_000_000, { required: true }),
     text("suffix", "Suffixe", 6, { help: "Par exemple « + » ou « % »." }),
     text("label", "Libellé", 80, { required: true }),
@@ -420,19 +422,22 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       {
         key: "hero",
         label: "Bannière",
-        description:
-          "Photo plein cadre, titre, texte et bouton facultatif. Sans image de fond, le site reprend l'image de « Notre histoire ».",
-        fields: [...withHelp(heading(), { eyebrow: NOT_SHOWN }), image("imageUrl", "Image de fond"), ...cta()],
+        description: "Bandeau rouge incliné, comme Formations et Partenariats : la pastille reprend le sur-titre, puis le titre.",
+        fields: [
+          ...withHelp(heading(), { description: NOT_SHOWN }),
+          { ...image("imageUrl", "Image de fond"), help: NOT_SHOWN },
+          ...cta().map((field) => ({ ...field, help: NOT_SHOWN })),
+        ],
       },
       {
         key: "story",
         label: "Notre histoire",
         description:
-          "Sur le site, seules l'image et la vidéo sont utilisées : l'image dans le bloc « Nous rejoindre » (et dans la bannière si elle n'a pas d'image), la vidéo derrière le bouton « Voir la vidéo » de la bannière.",
+          "Sur le site, seule l'image est utilisée, dans le bloc « Nous rejoindre ».",
         fields: [
           ...withHelp(heading(), { eyebrow: NOT_SHOWN, title: NOT_SHOWN, description: NOT_SHOWN }),
-          image("imageUrl", "Image", { help: "Bloc « Nous rejoindre », et bannière sans image de fond." }),
-          video("videoUrl", "Vidéo", { help: "Lue par le bouton « Voir la vidéo » de la bannière. Vidéo envoyée (MP4, WebM) ou lien YouTube / Vimeo." }),
+          image("imageUrl", "Image", { help: "Bloc « Nous rejoindre »." }),
+          video("videoUrl", "Vidéo", { help: NOT_SHOWN }),
         ],
       },
       {
@@ -460,8 +465,18 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
         key: "figures",
         label: "Chiffres clés",
         description:
-          "Les 4 premiers chiffres s'affichent en cartes. Les suivants ne s'affichent que s'ils sont en pourcentage (suffixe « % ») : en jauges dans le bloc « Nous rejoindre ». Un 5ᵉ chiffre sans « % » ne s'affiche nulle part.",
-        fields: [...heading(), figures()],
+          "« Notre impact en chiffres » : photo, les 5 premiers chiffres en cartes avec icône, carte rouge du rapport d'impact, puis une phrase et un bouton. Les chiffres suivants ne s'affichent que s'ils sont en pourcentage (suffixe « % ») : en jauges dans le bloc « Nous rejoindre ».",
+        fields: [
+          ...withHelp(heading(), { eyebrow: NOT_SHOWN, description: NOT_SHOWN }),
+          text("highlight", "Passage souligné dans le titre", 60, { help: "Par exemple « en chiffres », souligné en rouge." }),
+          figures({ prefix: true }),
+          image("imageUrl", "Photo"),
+          text("reportTitle", "Carte du rapport — titre", 120, { help: "Par exemple « Découvrez notre rapport d'impact »." }),
+          document("reportUrl", "Rapport à télécharger (PDF)"),
+          text("reportLabel", "Bouton de téléchargement — libellé", 60),
+          textarea("closing", "Phrase sous les chiffres", 300, { help: "À côté du bouton, par exemple « Vous partagez ces engagements ? »." }),
+          ...cta(),
+        ],
       },
       {
         key: "recruitment",
@@ -500,7 +515,11 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
     path: "/formations",
     permission: "content.edit",
     sections: [
-      pageHero(),
+      {
+        ...pageHero(),
+        description: "Bandeau rouge incliné : la pastille reprend le sur-titre, puis le titre.",
+        fields: withHelp(pageHero().fields as ScalarField[], { description: NOT_SHOWN, imageUrl: NOT_SHOWN }),
+      },
       {
         key: "stats",
         label: "Statistiques",

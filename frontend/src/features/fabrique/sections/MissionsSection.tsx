@@ -54,7 +54,7 @@ export function MissionsSection({ missions }: { missions: MissionsContent | unde
                   <article className="flex h-full flex-col rounded-2xl bg-card p-6 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-border/60 transition duration-300 hover:-translate-y-1 dark:bg-background">
                     <div className="flex items-center gap-4">
                       <Icon name={item.icon} className="size-9 shrink-0 text-brand-accent" />
-                      <h3 className="text-xl font-bold text-primary dark:text-foreground">
+                      <h3 className="text-xl font-bold text-brand-blue dark:text-foreground">
                         {item.title}
                       </h3>
                     </div>

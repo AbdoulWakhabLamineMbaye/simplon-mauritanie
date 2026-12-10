@@ -86,7 +86,7 @@ export function CookieConsentBanner() {
     >
       <h2
         id="cookie-consent-title"
-        className="flex items-center gap-2 text-base font-bold text-primary dark:text-foreground"
+        className="flex items-center gap-2 text-base font-bold text-brand-blue dark:text-foreground"
       >
         <Cookie aria-hidden="true" className="size-5 text-brand-accent" />
         {cookies.title}

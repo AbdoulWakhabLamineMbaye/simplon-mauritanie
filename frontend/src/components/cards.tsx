@@ -66,7 +66,7 @@ export function TrainingCard({
             {categoryName}
           </p>
         )}
-        <h3 className="mt-2 text-xl font-bold text-primary dark:text-foreground">
+        <h3 className="mt-2 text-xl font-bold text-brand-blue dark:text-foreground">
           <Link
             to="/formations/$slug"
             params={{ slug: training.slug }}
@@ -111,7 +111,7 @@ export function TrainingSpotlightCard({ training }: { training: Training }) {
         >
           <ArrowUpRight className="size-5" strokeWidth={2.5} />
         </span>
-        <h3 className="pr-8 font-heading text-lg font-bold text-primary dark:text-foreground sm:text-xl">
+        <h3 className="pr-8 font-heading text-lg font-bold text-brand-blue dark:text-foreground sm:text-xl">
           <Link
             to="/formations/$slug"
             params={{ slug: training.slug }}
@@ -169,7 +169,7 @@ export function ProjectSpotlightCard({
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5 pt-6">
-        <Title className="pr-10 font-bold text-primary dark:text-foreground">
+        <Title className="pr-10 font-bold text-brand-blue dark:text-foreground">
           <Link
             to="/projets/$slug"
             params={{ slug: project.slug }}
@@ -202,7 +202,7 @@ export function ArticleSpotlightCard({
   as?: "h2" | "h3";
 }) {
   return (
-    <article className="group relative h-[24rem] overflow-hidden rounded-3xl bg-primary shadow-[0_24px_50px_-28px_rgba(0,0,0,0.5)] sm:h-[26rem]">
+    <article className="group relative h-[21rem] overflow-hidden rounded-3xl bg-primary shadow-[0_24px_50px_-28px_rgba(0,0,0,0.5)] sm:h-[22rem]">
       <MediaImage
         src={article.coverImageUrl}
         alt=""
@@ -226,7 +226,7 @@ export function ArticleSpotlightCard({
             <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, "short")}</time>
           </p>
         )}
-        <Title className="mt-2 pr-8 font-heading text-lg font-bold leading-snug text-primary dark:text-foreground">
+        <Title className="mt-2 pr-8 font-heading text-lg font-bold leading-snug text-brand-blue dark:text-foreground">
           <Link
             to="/actualites/$slug"
             params={{ slug: article.slug }}
@@ -264,7 +264,7 @@ export function JobOfferCard({ offer }: { offer: JobOffer }) {
           {CONTRACT_TYPE_LABELS[offer.contractType]}
         </span>
       </div>
-      <h3 className="mt-5 text-xl font-bold text-primary dark:text-foreground">
+      <h3 className="mt-5 text-xl font-bold text-brand-blue dark:text-foreground">
         <Link
           to="/la-fabrique/offres/$slug"
           params={{ slug: offer.slug }}
@@ -396,7 +396,7 @@ export function IntakeSessionCard({
         <p className="text-sm font-medium text-primary/80 dark:text-foreground/80">
           {filled(intake.campus) ? intake.campus : "Simplon Mauritanie"}
         </p>
-        <h3 className="mt-2 line-clamp-3 font-heading text-xl font-bold leading-snug text-primary dark:text-foreground">
+        <h3 className="mt-2 line-clamp-3 font-heading text-xl font-bold leading-snug text-brand-blue dark:text-foreground">
           {intake.title}
         </h3>
         <div className="mt-auto pt-4">

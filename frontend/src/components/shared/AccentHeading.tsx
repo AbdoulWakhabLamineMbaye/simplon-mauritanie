@@ -31,7 +31,7 @@ export function AccentHeading({
       <h2
         id={id}
         className={cn(
-          "mt-3 text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-4xl lg:text-[2.75rem] dark:text-foreground",
+          "mt-3 text-3xl font-extrabold leading-tight tracking-tight text-brand-blue sm:text-4xl lg:text-[2.75rem] dark:text-foreground",
           underline &&
             "after:mt-3 after:block after:h-1 after:w-14 after:rounded-full after:bg-brand-accent",
           titleClassName,

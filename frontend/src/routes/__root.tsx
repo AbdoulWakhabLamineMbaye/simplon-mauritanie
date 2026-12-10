@@ -28,7 +28,7 @@ function NotFoundComponent() {
     <SiteLayout contactCta={false}>
       <div className="mx-auto max-w-md px-5 py-28 text-center">
         <p className="font-heading text-8xl font-extrabold text-brand-accent">404</p>
-        <h1 className="mt-4 text-2xl font-bold text-primary dark:text-foreground">
+        <h1 className="mt-4 text-2xl font-bold text-brand-blue dark:text-foreground">
           Page introuvable
         </h1>
         <p className="mt-2 text-muted-foreground">
@@ -48,7 +48,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold text-foreground">Cette page n’a pas pu s’afficher</h1>
+        <h1 className="text-xl font-semibold text-brand-blue dark:text-foreground">
+          Cette page n’a pas pu s’afficher
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Une erreur s’est produite de notre côté. Réessayez ou revenez à l’accueil.
         </p>

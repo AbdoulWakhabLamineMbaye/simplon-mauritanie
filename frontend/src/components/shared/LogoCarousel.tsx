@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { CarouselNav } from "@/components/shared/CarouselNav";
 import {
   Carousel,
   type CarouselApi,
@@ -13,11 +12,37 @@ import { cn } from "@/lib/utils";
 /** Délai entre deux diapositives de logos. */
 const SLIDE_DELAY_MS = 4000;
 
+// Classes écrites en entier : Tailwind ne génère que celles qu'il trouve telles quelles dans le code.
+const LINES = {
+  base: { right: "border-r", noRight: "border-r-0", bottom: "border-b", noBottom: "border-b-0" },
+  sm: {
+    right: "sm:border-r",
+    noRight: "sm:border-r-0",
+    bottom: "sm:border-b",
+    noBottom: "sm:border-b-0",
+  },
+} as const;
+
+/**
+ * Traits fins rouges entre les logos d'une grille de `columns` colonnes : à droite de chaque logo sauf en fin
+ * de ligne, en dessous sauf sur la dernière ligne.
+ */
+function separators(
+  index: number,
+  count: number,
+  columns: number,
+  lines: (typeof LINES)["base" | "sm"],
+) {
+  const endOfRow = index % columns === columns - 1 || index === count - 1;
+  const lastRow = index >= count - (count % columns || columns);
+  return cn(endOfRow ? lines.noRight : lines.right, lastRow ? lines.noBottom : lines.bottom);
+}
+
 /**
  * Logos de partenaires en diaporama (Partenariats, accueil) : `perSlide` logos par diapositive, sur
- * `columns` colonnes. Avec plusieurs diapositives, des flèches permettent de naviguer, et il avance seul
- * toutes les 4 secondes (sauf si l'utilisateur réduit les animations), en pause sous la souris ou quand le
- * clavier est dedans. Rien sans partenaire.
+ * `columns` colonnes, séparés par des traits fins rouges. Avec plusieurs diapositives, il avance seul toutes
+ * les 4 secondes, en pause sous la souris ou quand le clavier est dedans. Pas de flèches : si l'utilisateur
+ * réduit les animations, rien ne défile et tous les logos s'affichent d'un coup. Rien sans partenaire.
  */
 export function LogoCarousel({
   partners,
@@ -35,18 +60,24 @@ export function LogoCarousel({
 }) {
   const [api, setApi] = useState<CarouselApi>();
   const [paused, setPaused] = useState(false);
-  const slides = Array.from({ length: Math.ceil(partners.length / perSlide) }, (_, index) =>
-    partners.slice(index * perSlide, (index + 1) * perSlide),
-  );
+  // Animations réduites : pas de défilement, donc une seule grille avec tous les logos (lu après le rendu
+  // serveur, qui ne connaît pas ce réglage).
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  const slides = still
+    ? [partners]
+    : Array.from({ length: Math.ceil(partners.length / perSlide) }, (_, index) =>
+        partners.slice(index * perSlide, (index + 1) * perSlide),
+      );
   const moving = slides.length > 1;
 
   useEffect(() => {
-    if (!api || !moving || paused) return;
-    // Comme le reste du site : pas de défilement automatique si l'utilisateur réduit les animations.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!api || !moving || paused || still) return;
     const timer = window.setInterval(() => api.scrollNext(), SLIDE_DELAY_MS);
     return () => window.clearInterval(timer);
-  }, [api, moving, paused]);
+  }, [api, moving, paused, still]);
 
   if (partners.length === 0) return <div className={className} />;
 
@@ -63,17 +94,17 @@ export function LogoCarousel({
           {slides.map((slide, index) => (
             <CarouselItem key={slide[0]!.id} aria-label={`Logos ${index + 1} sur ${slides.length}`}>
               <ul
-                className={cn(
-                  "grid gap-4",
-                  columns === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2",
-                )}
+                className={cn("grid", columns === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}
               >
-                {slide.map((partner) => (
+                {slide.map((partner, position) => (
                   <li
                     key={partner.id}
                     className={cn(
-                      "flex items-center justify-center p-4",
+                      "flex items-center justify-center border-brand-accent/40 p-4",
                       columns === 3 ? "h-28" : "h-32",
+                      // Sur mobile, deux colonnes ; à partir de « sm », `columns` colonnes.
+                      separators(position, slide.length, 2, LINES.base),
+                      columns === 3 && separators(position, slide.length, 3, LINES.sm),
                     )}
                   >
                     <PartnerMark partner={partner} />
@@ -84,10 +115,6 @@ export function LogoCarousel({
           ))}
         </CarouselContent>
       </Carousel>
-      {/* Flèches : revenir sur un logo passé trop vite, ou voir la suite sans défilement automatique. */}
-      {moving && (
-        <CarouselNav api={api} label={`logos « ${label} »`} className="mt-4 justify-center" />
-      )}
     </div>
   );
 }

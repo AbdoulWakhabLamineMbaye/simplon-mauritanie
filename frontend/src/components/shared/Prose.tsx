@@ -55,7 +55,7 @@ export function BulletList({ title, items }: { title: string; items: string[] })
   if (items.length === 0) return null;
   return (
     <div>
-      <h3 className="text-xl font-bold text-primary dark:text-foreground">{title}</h3>
+      <h3 className="text-xl font-bold text-brand-blue dark:text-foreground">{title}</h3>
       <ul className="mt-4 space-y-3">
         {items.map((item, index) => (
           <li key={index} className="flex gap-3 text-base leading-7 text-muted-foreground">

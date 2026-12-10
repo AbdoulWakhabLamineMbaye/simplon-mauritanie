@@ -67,7 +67,7 @@ function Gallery({ title, albums }: { title: string; albums: Album[] }) {
 
   return (
     <section aria-labelledby={`${id}-titre`}>
-      <h2 id={`${id}-titre`} className="text-2xl font-bold text-primary dark:text-foreground">
+      <h2 id={`${id}-titre`} className="text-2xl font-bold text-brand-blue dark:text-foreground">
         {title}
       </h2>
       {categories.length > 2 && (
@@ -123,7 +123,7 @@ function Pressbook({ title, articles }: { title: string; articles: PressArticle[
 
   return (
     <section aria-labelledby={`${id}-titre`}>
-      <h2 id={`${id}-titre`} className="text-2xl font-bold text-primary dark:text-foreground">
+      <h2 id={`${id}-titre`} className="text-2xl font-bold text-brand-blue dark:text-foreground">
         {title}
       </h2>
       {outlets.length > 2 && (
@@ -158,7 +158,7 @@ function Pressbook({ title, articles }: { title: string; articles: PressArticle[
                   </time>
                 )}
               </span>
-              <span className="mt-1 flex items-start justify-between gap-3 text-sm font-semibold text-primary group-hover/press:text-brand-accent dark:text-foreground">
+              <span className="mt-1 flex items-start justify-between gap-3 text-sm font-semibold text-brand-blue group-hover/press:text-brand-accent dark:text-foreground">
                 {article.title}
                 <ExternalLink aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               </span>

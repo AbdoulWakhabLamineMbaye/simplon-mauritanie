@@ -408,7 +408,7 @@ describe("HomePage", () => {
 });
 
 describe("PartnersSection › diaporama", () => {
-  it("affiche les logos mis en avant par diapositives de six, avec des flèches", async () => {
+  it("affiche les logos mis en avant par diapositives de six, séparés par des traits, sans flèches", async () => {
     const partners = Array.from(
       { length: 12 },
       (_, index) =>
@@ -429,6 +429,12 @@ describe("PartnersSection › diaporama", () => {
     const slides = screen.getAllByRole("group", { name: /^Logos/ });
     expect(slides).toHaveLength(2);
     expect(within(slides[0]!).getAllByRole("listitem")).toHaveLength(6);
-    expect(screen.getByRole("button", { name: /vers la droite/ })).toBeInTheDocument();
+    // Trois colonnes à partir de « sm » : trait à droite des deux premiers logos d'une ligne, et sous la
+    // première ligne seulement.
+    const logos = within(slides[0]!).getAllByRole("listitem");
+    expect(logos[0]).toHaveClass("sm:border-r", "sm:border-b");
+    expect(logos[2]).toHaveClass("sm:border-r-0");
+    expect(logos[5]).toHaveClass("sm:border-r-0", "sm:border-b-0");
+    expect(screen.queryByRole("button", { name: /Faire défiler/ })).not.toBeInTheDocument();
   });
 });

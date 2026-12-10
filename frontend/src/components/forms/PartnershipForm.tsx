@@ -107,7 +107,7 @@ export function PartnershipForm({
     <form noValidate onSubmit={(event) => void onSubmit(event)} className="relative">
       <HoneypotField {...form.register("website")} />
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-primary dark:text-foreground">
+        <h2 className="text-2xl font-bold text-brand-blue dark:text-foreground">
           {chosen?.title ?? "Devenir partenaire"}
         </h2>
         <p className="mt-2 text-muted-foreground">

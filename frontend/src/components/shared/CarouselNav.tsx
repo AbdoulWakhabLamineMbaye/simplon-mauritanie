@@ -37,9 +37,9 @@ export function CarouselNav({
   if (!canPrev && !canNext) return null;
 
   const buttonClass =
-    "flex size-14 items-center justify-center rounded-full bg-card text-primary shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] ring-1 ring-border transition duration-300 hover:bg-brand-accent hover:text-white hover:ring-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent disabled:pointer-events-none disabled:opacity-40 dark:text-foreground lg:size-16";
+    "flex size-10 items-center justify-center rounded-full bg-card text-primary shadow-[0_8px_22px_-12px_rgba(0,0,0,0.35)] ring-1 ring-border transition duration-300 hover:bg-brand-accent hover:text-white hover:ring-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent disabled:pointer-events-none disabled:opacity-40 dark:text-foreground lg:size-11";
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div className={cn("flex items-center gap-3", className)}>
       <button
         type="button"
         onClick={() => api?.scrollPrev()}
@@ -47,7 +47,7 @@ export function CarouselNav({
         aria-label={`Faire défiler les ${label} vers la gauche`}
         className={buttonClass}
       >
-        <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2.5} />
+        <ChevronLeft aria-hidden="true" className="size-4 lg:size-5" strokeWidth={2.5} />
       </button>
       <button
         type="button"
@@ -56,7 +56,7 @@ export function CarouselNav({
         aria-label={`Faire défiler les ${label} vers la droite`}
         className={buttonClass}
       >
-        <ChevronRight aria-hidden="true" className="size-6" strokeWidth={2.5} />
+        <ChevronRight aria-hidden="true" className="size-4 lg:size-5" strokeWidth={2.5} />
       </button>
     </div>
   );
