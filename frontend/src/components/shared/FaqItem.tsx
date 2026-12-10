@@ -5,7 +5,7 @@ import type { Faq } from "@/lib/api/types";
 
 /**
  * Une question de FAQ, d'après la maquette : carte arrondie, question en bleu, en-tête rouge quand la
- * réponse est ouverte. À placer dans un `Accordion` (FAQ et Nos solutions).
+ * réponse est ouverte. À placer dans un `Accordion` (FAQ, Nos solutions et `FaqList`).
  */
 export function FaqItem({ faq }: { faq: Faq }) {
   return (

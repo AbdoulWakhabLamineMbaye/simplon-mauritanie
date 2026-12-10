@@ -8,14 +8,14 @@ import { Accordion } from "@/components/ui/accordion";
 import type { Faq, FaqScope } from "@/lib/api/types";
 import { filled, type Heading } from "@/lib/content";
 
-/** Ordre des rubriques : les questions générales d'abord, puis celles de chaque page. */
-const SCOPE_ORDER: readonly FaqScope[] = [
-  "general",
-  "trainings",
-  "intakes",
-  "solutions",
-  "partnerships",
-];
+/** Rang des rubriques, les questions générales d'abord : le `Record` oblige à classer chaque rubrique. */
+const SCOPE_RANK: Record<FaqScope, number> = {
+  general: 0,
+  trainings: 1,
+  intakes: 2,
+  solutions: 3,
+  partnerships: 4,
+};
 
 /**
  * FAQ › « Questions » : titre centré et texte (Pages › FAQ), puis toutes les questions publiées sur deux
@@ -24,9 +24,7 @@ const SCOPE_ORDER: readonly FaqScope[] = [
 export function FaqSection({ heading, faqs }: { heading: Heading | undefined; faqs: Faq[] }) {
   const id = useId();
   // `sort` est stable : dans une rubrique, l'ordre choisi dans le back-office est gardé.
-  const ordered = [...faqs].sort(
-    (a, b) => SCOPE_ORDER.indexOf(a.scope) - SCOPE_ORDER.indexOf(b.scope),
-  );
+  const ordered = [...faqs].sort((a, b) => SCOPE_RANK[a.scope] - SCOPE_RANK[b.scope]);
   const half = Math.ceil(ordered.length / 2);
   const columns = [ordered.slice(0, half), ordered.slice(half)].filter((column) => column.length);
 
