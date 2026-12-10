@@ -2,12 +2,11 @@ import { ExternalLink } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Section } from "@/components/shared/layout";
+import { FilterPills, Paginator } from "@/components/shared/MediaControls";
 import { Lightbox } from "@/components/shared/PhotoGallery";
 import type { Album, PressArticle, PublicPage } from "@/lib/api/types";
 import { filled, sectionOf } from "@/lib/content";
 import { formatDate } from "@/lib/format";
-
-import { FilterPills, Paginator } from "./MediaControls";
 
 const ALL = "Tous";
 const PHOTOS_PER_PAGE = 6;

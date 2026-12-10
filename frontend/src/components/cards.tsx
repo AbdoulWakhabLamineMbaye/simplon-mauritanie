@@ -30,6 +30,10 @@ import { cn } from "@/lib/utils";
 const cardClass =
   "group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.45)]";
 
+/** Anneau de focus clavier des cartes cliquables (charte : rouge Simplon). */
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2";
+
 function Meta({ icon: MetaIcon, children }: { icon: typeof Clock; children: string }) {
   if (!filled(children)) return null;
   return (
@@ -288,12 +292,16 @@ export function JobOfferCard({ offer }: { offer: JobOffer }) {
 
 export function AlbumCard({ album, onOpen }: { album: Album; onOpen: (album: Album) => void }) {
   return (
-    <button type="button" onClick={() => onOpen(album)} className={cn(cardClass, "text-left")}>
+    <button
+      type="button"
+      onClick={() => onOpen(album)}
+      className={cn(cardClass, focusRing, "text-left")}
+    >
       <div className="relative overflow-hidden">
         <MediaImage
           src={album.photos[0]}
           alt=""
-          className="aspect-[4/3] w-full transition duration-700 group-hover:scale-105"
+          className="aspect-[4/3] w-full transition duration-700 motion-safe:group-hover:scale-105"
         />
         <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white">
           {album.photos.length} photo{album.photos.length > 1 ? "s" : ""}
@@ -305,7 +313,7 @@ export function AlbumCard({ album, onOpen }: { album: Album; onOpen: (album: Alb
             {album.category}
           </span>
         )}
-        <span className="mt-1 block text-lg font-bold text-primary dark:text-foreground">
+        <span className="mt-1 block text-lg font-bold text-brand-blue dark:text-foreground">
           {album.title}
         </span>
         {album.takenOn && (
@@ -324,7 +332,7 @@ export function PressCard({ article }: { article: PressArticle }) {
       href={article.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(cardClass, "flex-row items-stretch")}
+      className={cn(cardClass, focusRing, "flex-row items-stretch")}
     >
       <MediaImage src={article.imageUrl} alt="" className="hidden w-36 shrink-0 sm:block" />
       <span className="flex flex-1 flex-col p-5">
@@ -332,12 +340,15 @@ export function PressCard({ article }: { article: PressArticle }) {
           {article.outlet}
           {article.publishedOn && ` · ${formatDate(article.publishedOn, "short")}`}
         </span>
-        <span className="mt-2 font-bold text-primary dark:text-foreground">{article.title}</span>
+        <span className="mt-2 font-bold text-brand-blue group-hover:text-brand-accent dark:text-foreground">
+          {article.title}
+        </span>
         {filled(article.excerpt) && (
           <span className="mt-2 line-clamp-2 text-sm text-muted-foreground">{article.excerpt}</span>
         )}
-        <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-bold text-primary dark:text-brand-green">
+        <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-bold text-brand-accent dark:text-brand-green">
           Lire l’article <ExternalLink aria-hidden="true" className="size-4" />
+          <span className="sr-only"> (nouvel onglet)</span>
         </span>
       </span>
     </a>

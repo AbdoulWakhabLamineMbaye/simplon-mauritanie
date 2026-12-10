@@ -16,7 +16,7 @@ Ce document met en regard chaque fonctionnalité des deux projets de refonte de 
 | `/solutions` | `/nos-solutions` | Services, Simplon Business (campus workforce), FAQ |
 | `/projets`, `/projets/:slug` | `/projets`, `/projets/:slug` | Projets (objectifs, résultats, galerie) |
 | `/blogs`, `/blogs/:slug` | `/actualites` (filtre par rubrique), `/actualites/:slug` | Articles (corps structuré, galerie, lien « Voir plus ») |
-| Galerie et pressbook (accueil) | `/mediatheque` | Albums photo (rubriques, visionneuse) et revue de presse |
+| Galerie et pressbook (accueil) | `/mediatheque` | Bannière inclinée, galerie (« Tous » : les albums ; une catégorie : toutes ses photos en grille, visionneuse) et revue de presse |
 | `/pages/faq` | `/faq` | Bannière inclinée, titre centré, toutes les questions sur deux colonnes (générales d'abord) |
 | `/pages/contact` | `/contact` | Formulaire (sujets paramétrables), centres (adresse, horaires, carte) |
 | Politique de cookies | `/mentions-legales`, `/politique-de-confidentialite` | Pages légales |

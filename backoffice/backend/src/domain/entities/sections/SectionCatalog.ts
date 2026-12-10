@@ -726,7 +726,32 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       },
     ],
   },
-  { id: "media", label: "Médiathèque", path: "/mediatheque", permission: "content.edit", sections: [pageHero()] },
+  {
+    id: "media",
+    label: "Médiathèque",
+    path: "/mediatheque",
+    permission: "content.edit",
+    sections: [
+      {
+        ...pageHero(),
+        description: "Bandeau rouge incliné : la pastille reprend le sur-titre, puis le titre.",
+        fields: withHelp(pageHero().fields as ScalarField[], { description: NOT_SHOWN, imageUrl: NOT_SHOWN }),
+      },
+      {
+        key: "gallery",
+        label: "Galerie",
+        description:
+          "En-tête de la galerie, puis les albums publiés dans « Galerie » : pastilles par catégorie, « Tous » montre les albums, une catégorie montre toutes ses photos.",
+        fields: heading(),
+      },
+      {
+        key: "press",
+        label: "Revue de presse",
+        description: "En-tête de la revue de presse, puis les articles publiés dans « Revue de presse », sur deux colonnes.",
+        fields: heading(),
+      },
+    ],
+  },
   {
     id: "jobs",
     label: "Offres d'emploi",
