@@ -56,16 +56,13 @@ describe("ConnectionBanner", () => {
 
     // Hors ligne, relancer la requête ne doit rien envoyer : TanStack la met en pause.
     fireEvent.click(screen.getByRole("button", { name: /Relancer/ }));
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
+    const status = () => client.getQueryState(queryKeys.dashboard.current())?.fetchStatus;
+    await waitFor(() => expect(status()).toBe("paused"));
     expect(queryFn).toHaveBeenCalledTimes(1);
 
     act(() => onlineManager.setOnline(true));
     expect(await screen.findByText("Valeur 2")).toBeInTheDocument();
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
+    await waitFor(() => expect(status()).toBe("idle"));
     expect(queryFn).toHaveBeenCalledTimes(2);
   });
 });
