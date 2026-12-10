@@ -17,6 +17,23 @@ describe("apiFieldErrors", () => {
     expect(apiFieldErrors(new Error("boom"))).toEqual({});
   });
 
+  it("retire le préfixe des champs quand l'API enveloppe les données dans un objet (sections)", () => {
+    const error = new ApiError("Données invalides", 400, "INVALID_INPUT", [
+      { field: "content.title", message: "Titre trop court" },
+      { field: "content.items.0.text", message: "Texte requis" },
+      { field: "content.title", message: "Autre raison" },
+    ]);
+
+    expect(apiFieldErrors(error, "content.")).toEqual({
+      title: "Titre trop court",
+      "items.0.text": "Texte requis",
+    });
+    expect(apiFieldErrors(error)).toEqual({
+      "content.title": "Titre trop court",
+      "content.items.0.text": "Texte requis",
+    });
+  });
+
   it("retire un champ modifié et ses sous-champs", () => {
     expect(
       withoutFieldErrors(

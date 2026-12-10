@@ -162,7 +162,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     onError: (cause, _variables, context) => {
       if (context?.previousPages)
         queryClient.setQueryData(pagesQuery().queryKey, context.previousPages);
-      const validationErrors = apiFieldErrors(cause);
+      const validationErrors = apiFieldErrors(cause, "content.");
       if (Object.keys(validationErrors).length > 0) setFieldErrors(validationErrors);
       toast.error(errorMessage(cause));
     },
