@@ -1,3 +1,4 @@
+import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -60,6 +61,9 @@ export function LogoCarousel({
 }) {
   const [api, setApi] = useState<CarouselApi>();
   const [paused, setPaused] = useState(false);
+  // Bouton pause, comme la bannière et les témoignages : sur écran tactile, ni survol ni focus n'arrêtent
+  // le défilement.
+  const [stopped, setStopped] = useState(false);
   // Animations réduites : pas de défilement, donc une seule grille avec tous les logos (lu après le rendu
   // serveur, qui ne connaît pas ce réglage).
   const [still, setStill] = useState(false);
@@ -74,10 +78,10 @@ export function LogoCarousel({
   const moving = slides.length > 1;
 
   useEffect(() => {
-    if (!api || !moving || paused || still) return;
+    if (!api || !moving || paused || stopped || still) return;
     const timer = window.setInterval(() => api.scrollNext(), SLIDE_DELAY_MS);
     return () => window.clearInterval(timer);
-  }, [api, moving, paused, still]);
+  }, [api, moving, paused, stopped, still]);
 
   if (partners.length === 0) return <div className={className} />;
 
@@ -115,6 +119,24 @@ export function LogoCarousel({
           ))}
         </CarouselContent>
       </Carousel>
+      {moving && (
+        <button
+          type="button"
+          onClick={() => setStopped((value) => !value)}
+          aria-label={
+            stopped
+              ? `Reprendre le défilement des logos « ${label} »`
+              : `Mettre le défilement des logos « ${label} » en pause`
+          }
+          className="mx-auto mt-4 flex size-9 items-center justify-center rounded-full text-muted-foreground ring-1 ring-border transition hover:text-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
+        >
+          {stopped ? (
+            <Play aria-hidden="true" className="size-4 fill-current" />
+          ) : (
+            <Pause aria-hidden="true" className="size-4 fill-current" />
+          )}
+        </button>
+      )}
     </div>
   );
 }

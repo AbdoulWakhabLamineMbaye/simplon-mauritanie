@@ -78,4 +78,17 @@ describe("animation au défilement", () => {
     render(<Page />);
     expect(screen.getByTestId("bas")).not.toHaveClass("scroll-reveal-pending");
   });
+
+  it("garde l'animation du bloc quand celle d'un enfant finit avant", () => {
+    placeBlocks();
+    render(<Page />);
+    const bas = screen.getByTestId("bas");
+    const carte = bas.appendChild(document.createElement("div"));
+    show(bas);
+    // `animationend` remonte : la fin de l'animation d'une carte ne doit pas couper celle du bloc.
+    carte.dispatchEvent(new Event("animationend", { bubbles: true }));
+    expect(bas).toHaveClass("scroll-reveal-in");
+    bas.dispatchEvent(new Event("animationend", { bubbles: true }));
+    expect(bas).not.toHaveClass("scroll-reveal-in");
+  });
 });

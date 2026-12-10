@@ -33,9 +33,13 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, key: string
           observer.unobserve(element);
           element.classList.replace(PENDING, SHOWN);
           // Classe retirée à la fin : une transformation laissée en place gênerait les éléments fixes.
-          element.addEventListener("animationend", () => element.classList.remove(SHOWN), {
-            once: true,
-          });
+          // Les `animationend` des enfants (cartes `Reveal`…) remontent jusqu'ici : seul le sien compte.
+          const done = (event: AnimationEvent) => {
+            if (event.target !== element) return;
+            element.classList.remove(SHOWN);
+            element.removeEventListener("animationend", done);
+          };
+          element.addEventListener("animationend", done);
         }
       },
       { rootMargin: "0px 0px -8% 0px" },
