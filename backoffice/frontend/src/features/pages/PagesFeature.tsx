@@ -15,7 +15,7 @@ import {
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { errorMessage } from "@/lib/api/client";
+import { apiFieldErrors, errorMessage, withoutFieldErrors } from "@/lib/api/client";
 import { pagesApi } from "@/lib/api/endpoints";
 import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
@@ -106,6 +106,14 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   const detail = useQuery(pageSectionQuery(pageId, sectionKey));
   const [values, setValues] = useState<FormValues>({});
   const [status, setStatus] = useState<PublicationStatus>("published");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const updateValues = (next: FormValues) => {
+    setFieldErrors((current) =>
+      withoutFieldErrors(current, ...Object.keys(next).filter((key) => next[key] !== values[key])),
+    );
+    setValues(next);
+  };
 
   useEffect(() => {
     if (!detail.data) return;
@@ -123,6 +131,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       status: PublicationStatus;
     }) => pagesApi.save(pageId, sectionKey, nextValues, nextStatus),
     onMutate: async ({ status: nextStatus }) => {
+      setFieldErrors({});
       const queryKey = pagesQuery().queryKey;
       await queryClient.cancelQueries({ queryKey });
       const previousPages = queryClient.getQueryData<PageSummary[]>(queryKey);
@@ -157,6 +166,8 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       if (context?.previousPages)
         queryClient.setQueryData(pagesQuery().queryKey, context.previousPages);
       if (context) setStatus(context.previousStatus);
+      const validationErrors = apiFieldErrors(cause);
+      if (Object.keys(validationErrors).length > 0) setFieldErrors(validationErrors);
       toast.error(errorMessage(cause));
     },
   });
@@ -209,7 +220,12 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
             onCheckedChange={(checked) => setStatus(checked ? "published" : "draft")}
           />
         </label>
-        <FieldsForm fields={section.fields as FormField[]} values={values} onChange={setValues} />
+        <FieldsForm
+          fields={section.fields as FormField[]}
+          values={values}
+          errors={fieldErrors}
+          onChange={updateValues}
+        />
       </Panel>
     </form>
   );

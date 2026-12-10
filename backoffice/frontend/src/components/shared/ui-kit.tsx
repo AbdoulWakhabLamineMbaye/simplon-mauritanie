@@ -95,6 +95,22 @@ export function PublicationBadge({ status }: { status: string | null }) {
   return <Badge>Jamais saisi</Badge>;
 }
 
+/** Message d'erreur d'un champ, renvoyé par l'API et associé au champ par `aria-describedby`. */
+export function FieldError({
+  id,
+  message,
+}: {
+  id?: string | undefined;
+  message?: string | undefined;
+}) {
+  if (!message) return null;
+  return (
+    <p id={id} className="text-sm text-destructive">
+      {message}
+    </p>
+  );
+}
+
 export function Loading({ label = "Chargement…" }: { label?: string }) {
   return (
     <div

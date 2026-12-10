@@ -1,9 +1,16 @@
-/** Erreur renvoyée par l'API : `{ error: { code, message } }`. Le message est déjà rédigé pour l'utilisateur. */
+/** Erreur de validation rattachée à un champ : `{ field: "email", message: "…" }`. */
+export interface ApiFieldError {
+  field: string;
+  message: string;
+}
+
+/** Erreur renvoyée par l'API : `{ error: { code, message, fields? } }`. Le message est déjà rédigé pour l'utilisateur. */
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly code?: string,
+    readonly fields: readonly ApiFieldError[] = [],
   ) {
     super(message);
     this.name = "ApiError";
@@ -29,16 +36,67 @@ function statusMessage(status: number) {
   return `Le serveur a refusé la requête (erreur ${status}).`;
 }
 
+function fieldPath(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const field = value
+    .trim()
+    .replace(/^\//, "")
+    .replace(/\[([^\]]+)\]/g, ".$1")
+    .replace(/\.\./g, ".");
+  return field || undefined;
+}
+
+function firstText(value: unknown): string | undefined {
+  if (typeof value === "string" && value.trim()) return value;
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const text = firstText(item);
+      if (text) return text;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Lit les erreurs par champ renvoyées par l'API. Le format actuel est une liste
+ * `{ field, message }` ; un dictionnaire `{ email: "…" }` est aussi accepté.
+ */
+function parseFieldErrors(value: unknown): ApiFieldError[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const record = item as Record<string, unknown>;
+      const field = fieldPath(record["field"] ?? record["path"] ?? record["name"]);
+      const message = firstText(record["message"] ?? record["error"]);
+      return field && message ? [{ field, message }] : [];
+    });
+  }
+
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([name, messageValue]) => {
+      const field = fieldPath(name);
+      const message = firstText(messageValue);
+      return field && message ? [{ field, message }] : [];
+    });
+  }
+
+  return [];
+}
+
 async function toApiError(response: Response): Promise<ApiError> {
   const payload = (await response.json().catch(() => undefined)) as
-    { error?: { message?: unknown; code?: unknown } } | undefined;
+    | {
+        error?: { message?: unknown; code?: unknown; fields?: unknown; details?: unknown };
+      }
+    | undefined;
   const message =
     typeof payload?.error?.message === "string"
       ? payload.error.message
       : statusMessage(response.status);
   const code = typeof payload?.error?.code === "string" ? payload.error.code : undefined;
+  const fields = parseFieldErrors(payload?.error?.fields ?? payload?.error?.details);
   if (code === "UNAUTHENTICATED") window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
-  return new ApiError(message, response.status, code);
+  return new ApiError(message, response.status, code, fields);
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -109,6 +167,29 @@ export function errorMessage(error: unknown): string {
   return error instanceof ApiError
     ? error.message
     : "Une erreur inattendue s’est produite. Réessayez.";
+}
+
+/** Erreurs de validation par champ, prêtes à afficher sous chaque champ fautif. */
+export function apiFieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError)) return {};
+  const errors: Record<string, string> = {};
+  for (const { field, message } of error.fields) {
+    if (!(field in errors)) errors[field] = message;
+  }
+  return errors;
+}
+
+/** Retire les erreurs des champs modifiés (et de leurs sous-champs) dès que l'utilisateur corrige la saisie. */
+export function withoutFieldErrors(
+  errors: Record<string, string>,
+  ...fields: string[]
+): Record<string, string> {
+  if (fields.length === 0) return errors;
+  return Object.fromEntries(
+    Object.entries(errors).filter(
+      ([field]) => !fields.some((changed) => field === changed || field.startsWith(`${changed}.`)),
+    ),
+  );
 }
 
 /** Chaîne de requête à partir d'un objet, sans les valeurs vides. */

@@ -18,13 +18,14 @@ import {
   ConfirmButton,
   EmptyState,
   ErrorState,
+  FieldError,
   Loading,
   PageHeader,
   Panel,
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { downloadFile, errorMessage } from "@/lib/api/client";
+import { apiFieldErrors, downloadFile, errorMessage, withoutFieldErrors } from "@/lib/api/client";
 import { submissionsApi } from "@/lib/api/endpoints";
 import type { Submission, SubmissionKind, SubmissionsMeta } from "@/lib/api/types";
 import { useFilterNavigation } from "@/lib/filters";
@@ -332,6 +333,7 @@ export function SubmissionDetail({ id }: { id: string }) {
   const detail = useQuery(submissionDetailQuery(id));
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!detail.data) return;
@@ -348,11 +350,15 @@ export function SubmissionDetail({ id }: { id: string }) {
 
   const save = useMutation({
     mutationFn: () => submissionsApi.update(id, { status, notes }),
+    onMutate: () => setFieldErrors({}),
     onSuccess: (submission) => {
       toast.success("Demande mise à jour.");
       refresh(submission);
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause) => {
+      setFieldErrors(apiFieldErrors(cause));
+      toast.error(errorMessage(cause));
+    },
   });
 
   if (detail.isPending) return <Loading />;
@@ -458,12 +464,23 @@ export function SubmissionDetail({ id }: { id: string }) {
                 save.mutate();
               }}
             >
-              <label className="block space-y-2 text-sm font-semibold">
-                Statut
+              <div className="space-y-2">
+                <label htmlFor="submission-status" className="block text-sm font-semibold">
+                  Statut
+                </label>
                 <select
+                  id="submission-status"
                   value={status}
-                  onChange={(event) => setStatus(event.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 font-normal"
+                  onChange={(event) => {
+                    setStatus(event.target.value);
+                    setFieldErrors((current) => withoutFieldErrors(current, "status"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors["status"]) || undefined}
+                  aria-describedby={fieldErrors["status"] ? "submission-status-error" : undefined}
+                  className={cn(
+                    "h-10 w-full rounded-md border border-input bg-background px-3 font-normal",
+                    fieldErrors["status"] && "border-destructive",
+                  )}
                 >
                   {info?.statuses.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -471,17 +488,27 @@ export function SubmissionDetail({ id }: { id: string }) {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="block space-y-2 text-sm font-semibold">
-                Notes internes
+                <FieldError id="submission-status-error" message={fieldErrors["status"]} />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="submission-notes" className="block text-sm font-semibold">
+                  Notes internes
+                </label>
                 <Textarea
+                  id="submission-notes"
                   rows={6}
                   value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
+                  onChange={(event) => {
+                    setNotes(event.target.value);
+                    setFieldErrors((current) => withoutFieldErrors(current, "notes"));
+                  }}
                   placeholder="Visibles uniquement par l’équipe."
-                  className="font-normal"
+                  aria-invalid={Boolean(fieldErrors["notes"]) || undefined}
+                  aria-describedby={fieldErrors["notes"] ? "submission-notes-error" : undefined}
+                  className={cn("font-normal", fieldErrors["notes"] && "border-destructive")}
                 />
-              </label>
+                <FieldError id="submission-notes-error" message={fieldErrors["notes"]} />
+              </div>
               <Button type="submit" disabled={save.isPending} className="w-full">
                 <Save className="size-4" /> Enregistrer
               </Button>

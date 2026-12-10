@@ -1,0 +1,132 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { GraduationCap } from "lucide-react";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+const { getMock, updateMock, navigateMock } = vi.hoisted(() => ({
+  getMock: vi.fn(),
+  updateMock: vi.fn(),
+  navigateMock: vi.fn(),
+}));
+
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => navigateMock,
+  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  linkOptions: (options: unknown) => options,
+}));
+
+vi.mock("@/lib/api/endpoints", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/endpoints")>();
+  return {
+    ...actual,
+    contentApi: { ...actual.contentApi, get: getMock, update: updateMock },
+  };
+});
+
+import { FieldsForm } from "@/components/forms/FieldsForm";
+import { CollectionEditor } from "@/features/content/ContentFeature";
+import { ApiError } from "@/lib/api/client";
+import type { ContentItem, SessionUser } from "@/lib/api/types";
+import type { CollectionDefinition } from "@/lib/collections";
+import { sessionQuery } from "@/lib/session";
+
+describe("FieldsForm", () => {
+  it("surligne le champ fautif et affiche son message, y compris dans une liste", () => {
+    render(
+      <FieldsForm
+        fields={[
+          { name: "title", label: "Titre", type: "text", required: true },
+          { name: "capacity", label: "Places", type: "number" },
+          {
+            name: "steps",
+            label: "Étapes",
+            type: "list",
+            itemLabel: "Étape",
+            max: 3,
+            fields: [{ name: "label", label: "Libellé", type: "text" }],
+          },
+        ]}
+        values={{ title: "", capacity: 0, steps: [{ label: "" }] }}
+        errors={{
+          title: "Titre trop court",
+          "steps.0.label": "Libellé requis",
+        }}
+        onChange={() => undefined}
+      />,
+    );
+
+    const title = screen.getByLabelText(/Titre/);
+    expect(title).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Titre trop court")).toBeInTheDocument();
+
+    const stepLabel = screen.getByLabelText(/Libellé/);
+    expect(stepLabel).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Libellé requis")).toBeInTheDocument();
+
+    expect(screen.getByLabelText(/Places/)).not.toHaveAttribute("aria-invalid");
+  });
+});
+
+describe("CollectionEditor", () => {
+  it("affiche l’erreur de champ renvoyée par l’API après un enregistrement refusé", async () => {
+    const item: ContentItem = {
+      id: "formation-1",
+      title: "Formation bureautique",
+      status: "published",
+      publishedAt: "2026-01-01T00:00:00.000Z",
+      publishedBy: null,
+      createdBy: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    const collection: CollectionDefinition = {
+      key: "formations",
+      path: "trainings",
+      one: "training",
+      many: "trainings",
+      label: "Formations",
+      singular: "formation",
+      article: "une",
+      description: "",
+      Icon: GraduationCap,
+      editPermission: "content.edit",
+      deletePermission: "content.delete",
+      titleField: "title",
+      columns: [],
+      fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+    };
+    const user: SessionUser = {
+      id: "me",
+      email: "admin@simplon.co",
+      role: "admin",
+      permissions: ["content.edit", "content.delete"],
+      firstName: "Admin",
+      lastName: "Système",
+      photo: null,
+    };
+
+    getMock.mockResolvedValue(item);
+    updateMock.mockRejectedValue(
+      new ApiError("Données invalides — titre : trop court.", 400, "INVALID_INPUT", [
+        { field: "title", message: "Le titre est trop court." },
+      ]),
+    );
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    client.setQueryData(sessionQuery.queryKey, user);
+
+    render(
+      <QueryClientProvider client={client}>
+        <CollectionEditor collection={collection} itemId="formation-1" />
+      </QueryClientProvider>,
+    );
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+
+    await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
+    expect(await screen.findByText("Le titre est trop court.")).toBeInTheDocument();
+  });
+});

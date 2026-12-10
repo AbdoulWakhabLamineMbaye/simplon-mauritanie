@@ -20,7 +20,7 @@ import {
 } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { errorMessage } from "@/lib/api/client";
+import { apiFieldErrors, errorMessage, withoutFieldErrors } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 
 import type { ContentItem, PublicationStatus } from "@/lib/api/types";
@@ -231,6 +231,14 @@ export function CollectionEditor({
     ...CREATE_DEFAULTS[collection.key],
   }));
   const [status, setStatus] = useState<PublicationStatus>("draft");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const updateValues = (next: FormValues) => {
+    setFieldErrors((current) =>
+      withoutFieldErrors(current, ...Object.keys(next).filter((key) => next[key] !== values[key])),
+    );
+    setValues(next);
+  };
 
   useEffect(() => {
     if (!existing.data) return;
@@ -252,6 +260,7 @@ export function CollectionEditor({
         : contentApi.update(collection.path, collection.one, itemId, body);
     },
     onMutate: async ({ status: nextStatus }) => {
+      setFieldErrors({});
       const queryKey = contentListQuery(collection).queryKey;
       await queryClient.cancelQueries({ queryKey });
       const previousItems = queryClient.getQueryData<ContentItem[]>(queryKey);
@@ -284,6 +293,8 @@ export function CollectionEditor({
         queryClient.setQueryData(contentListQuery(collection).queryKey, context.previousItems);
       }
       if (context) setStatus(context.previousStatus);
+      const validationErrors = apiFieldErrors(cause);
+      if (Object.keys(validationErrors).length > 0) setFieldErrors(validationErrors);
       toast.error(errorMessage(cause));
     },
   });
@@ -372,7 +383,12 @@ export function CollectionEditor({
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <Panel>
-          <FieldsForm fields={collection.fields} values={values} onChange={setValues} />
+          <FieldsForm
+            fields={collection.fields}
+            values={values}
+            errors={fieldErrors}
+            onChange={updateValues}
+          />
         </Panel>
         <aside className="space-y-4">
           <Panel title="Publication">
