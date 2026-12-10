@@ -36,57 +36,24 @@ function statusMessage(status: number) {
   return `Le serveur a refusé la requête (erreur ${status}).`;
 }
 
-function fieldPath(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const field = value
-    .trim()
-    .replace(/^\//, "")
-    .replace(/\[([^\]]+)\]/g, ".$1")
-    .replace(/\.\./g, ".");
-  return field || undefined;
-}
-
-function firstText(value: unknown): string | undefined {
-  if (typeof value === "string" && value.trim()) return value;
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const text = firstText(item);
-      if (text) return text;
-    }
-  }
-  return undefined;
-}
-
 /**
- * Lit les erreurs par champ renvoyées par l'API. Le format actuel est une liste
- * `{ field, message }` ; un dictionnaire `{ email: "…" }` est aussi accepté.
+ * Lit les erreurs par champ renvoyées par l'API, au format du contrat
+ * (`docs/api.md`) : une liste `{ field, message }`. Tout le reste est ignoré,
+ * pour ne pas masquer une divergence avec l'API.
  */
 function parseFieldErrors(value: unknown): ApiFieldError[] {
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => {
-      if (!item || typeof item !== "object") return [];
-      const record = item as Record<string, unknown>;
-      const field = fieldPath(record["field"] ?? record["path"] ?? record["name"]);
-      const message = firstText(record["message"] ?? record["error"]);
-      return field && message ? [{ field, message }] : [];
-    });
-  }
-
-  if (value && typeof value === "object") {
-    return Object.entries(value).flatMap(([name, messageValue]) => {
-      const field = fieldPath(name);
-      const message = firstText(messageValue);
-      return field && message ? [{ field, message }] : [];
-    });
-  }
-
-  return [];
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const { field, message } = item as Record<string, unknown>;
+    return typeof field === "string" && typeof message === "string" ? [{ field, message }] : [];
+  });
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
   const payload = (await response.json().catch(() => undefined)) as
     | {
-        error?: { message?: unknown; code?: unknown; fields?: unknown; details?: unknown };
+        error?: { message?: unknown; code?: unknown; fields?: unknown };
       }
     | undefined;
   const message =
@@ -94,7 +61,7 @@ async function toApiError(response: Response): Promise<ApiError> {
       ? payload.error.message
       : statusMessage(response.status);
   const code = typeof payload?.error?.code === "string" ? payload.error.code : undefined;
-  const fields = parseFieldErrors(payload?.error?.fields ?? payload?.error?.details);
+  const fields = parseFieldErrors(payload?.error?.fields);
   if (code === "UNAUTHENTICATED") window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
   return new ApiError(message, response.status, code, fields);
 }
