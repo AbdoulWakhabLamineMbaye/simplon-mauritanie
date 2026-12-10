@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, apiFieldErrors, withoutFieldErrors } from "@/lib/api/client";
+import { ApiError, apiFieldErrors, apiRequest, withoutFieldErrors } from "@/lib/api/client";
 
 describe("apiFieldErrors", () => {
   it("transforme les erreurs structurées en messages par champ", () => {
@@ -32,6 +32,66 @@ describe("apiFieldErrors", () => {
       "content.title": "Titre trop court",
       "content.items.0.text": "Texte requis",
     });
+  });
+
+  it("ne vient pas de formats hors contrat quand l'erreur arrive de l'API", async () => {
+    const fromPayload = async (payload: unknown) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: false,
+          status: 400,
+          json: () => Promise.resolve(payload),
+        }),
+      );
+      try {
+        await apiRequest("/contrat");
+        throw new Error("La requête aurait dû échouer.");
+      } catch (error) {
+        if (!(error instanceof ApiError)) throw error;
+        return error;
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    };
+
+    const error = await fromPayload({
+      error: {
+        code: "INVALID_INPUT",
+        message: "Données invalides",
+        fields: [
+          { field: "email", message: "Adresse invalide" },
+          { field: "content.items.0.text", message: "Texte requis" },
+          { field: 42, message: "Champ non textuel" },
+          { field: "password" },
+          { path: "name", message: "Mauvaise clé" },
+          { field: "title", message: ["Trop court"] },
+          null,
+        ],
+      },
+    });
+    expect(error.fields).toEqual([
+      { field: "email", message: "Adresse invalide" },
+      { field: "content.items.0.text", message: "Texte requis" },
+    ]);
+    expect(apiFieldErrors(error, "content.")).toEqual({
+      email: "Adresse invalide",
+      "items.0.text": "Texte requis",
+    });
+
+    const dictionary = await fromPayload({
+      error: { code: "INVALID_INPUT", message: "Données invalides", fields: { email: "…" } },
+    });
+    expect(apiFieldErrors(dictionary)).toEqual({});
+
+    const details = await fromPayload({
+      error: {
+        code: "INVALID_INPUT",
+        message: "Données invalides",
+        details: [{ field: "email", message: "Adresse invalide" }],
+      },
+    });
+    expect(apiFieldErrors(details)).toEqual({});
   });
 
   it("retire un champ modifié et ses sous-champs", () => {
