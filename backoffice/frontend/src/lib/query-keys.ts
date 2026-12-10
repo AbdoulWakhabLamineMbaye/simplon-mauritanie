@@ -15,20 +15,26 @@ export const queryKeys = {
     section: (pageId: string, sectionKey: string) => ["section", pageId, sectionKey] as const,
   },
   content: {
-    list: (collectionKey: string) => ["content", collectionKey] as const,
-    detail: (collectionKey: string, itemId: string) => ["content", collectionKey, itemId] as const,
+    /** Préfixe commun à une collection : invalide sa liste et ses fiches. */
+    all: (collectionKey: string) => ["content", collectionKey] as const,
+    list: (collectionKey: string) => ["content", collectionKey, "list"] as const,
+    detail: (collectionKey: string, itemId: string) =>
+      ["content", collectionKey, "detail", itemId] as const,
   },
   categories: {
     all: () => ["categories"] as const,
   },
   submissions: {
-    /** Préfixe commun : invalide toutes les listes de demandes. */
-    root: () => ["submissions"] as const,
-    list: (filters: SubmissionFilters) => ["submissions", filters] as const,
-    meta: () => ["submissions-meta"] as const,
-    detail: (id: string) => ["submission", id] as const,
-    statsRoot: () => ["submission-stats"] as const,
-    stats: (kind?: SubmissionKind) => ["submission-stats", kind] as const,
+    /** Préfixe commun : invalide listes, fiches, statistiques et métadonnées. */
+    all: () => ["submissions"] as const,
+    /** Préfixe des listes : à utiliser pour invalider les listes sans recharger la fiche ouverte. */
+    lists: () => ["submissions", "list"] as const,
+    list: (filters: SubmissionFilters) => ["submissions", "list", filters] as const,
+    detail: (id: string) => ["submissions", "detail", id] as const,
+    /** Préfixe des statistiques : à utiliser pour les invalider sans recharger la fiche ou les métadonnées. */
+    statsAll: () => ["submissions", "stats"] as const,
+    stats: (kind?: SubmissionKind) => ["submissions", "stats", kind] as const,
+    meta: () => ["submissions", "meta"] as const,
   },
   notifications: {
     all: () => ["notifications"] as const,

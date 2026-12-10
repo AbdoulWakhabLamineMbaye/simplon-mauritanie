@@ -11,10 +11,9 @@ import {
   StatTile,
 } from "@/components/shared/ui-kit";
 import { errorMessage } from "@/lib/api/client";
-import { dashboardApi, submissionsApi } from "@/lib/api/endpoints";
 import { COLLECTIONS } from "@/lib/collections";
 import { formatRelative } from "@/lib/format";
-import { queryKeys } from "@/lib/query-keys";
+import { dashboardQuery, submissionsMetaQuery } from "@/lib/queries";
 import { displayName, useCurrentUser } from "@/lib/session";
 
 // Correspondance entre les compteurs de l'API et les collections du back-office.
@@ -31,13 +30,9 @@ const COUNTED: Record<string, string> = {
 /** Tableau de bord : contenus publiés, demandes à traiter et audience, selon les droits de l'utilisateur. */
 export function DashboardPage() {
   const user = useCurrentUser();
-  const dashboard = useQuery({
-    queryKey: queryKeys.dashboard.current(),
-    queryFn: dashboardApi.get,
-  });
+  const dashboard = useQuery(dashboardQuery());
   const meta = useQuery({
-    queryKey: queryKeys.submissions.meta(),
-    queryFn: submissionsApi.meta,
+    ...submissionsMetaQuery(),
     enabled: Boolean(dashboard.data?.submissions),
   });
   const kindLabel = (kind: string) =>

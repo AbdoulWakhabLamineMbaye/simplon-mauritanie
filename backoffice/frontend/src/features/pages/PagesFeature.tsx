@@ -22,11 +22,12 @@ import type { FormField, FormValues } from "@/lib/fields";
 import { emptyValues } from "@/lib/fields";
 import { formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
+import { pageSectionQuery, pagesQuery } from "@/lib/queries";
 import { displayName } from "@/lib/session";
 
 /** Catalogue des pages du site et de leurs sections, avec l'état de chacune. */
 export function PagesCatalog() {
-  const pages = useQuery({ queryKey: queryKeys.pages.all(), queryFn: pagesApi.list });
+  const pages = useQuery(pagesQuery());
   if (pages.isPending) return <Loading />;
   if (pages.isError)
     return <ErrorState message={errorMessage(pages.error)} onRetry={() => void pages.refetch()} />;
@@ -102,10 +103,7 @@ export function PagesCatalog() {
 /** Édition d'une section : le formulaire est construit à partir du modèle envoyé par l'API. */
 export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionKey: string }) {
   const queryClient = useQueryClient();
-  const detail = useQuery({
-    queryKey: queryKeys.pages.section(pageId, sectionKey),
-    queryFn: () => pagesApi.section(pageId, sectionKey),
-  });
+  const detail = useQuery(pageSectionQuery(pageId, sectionKey));
   const [values, setValues] = useState<FormValues>({});
   const [status, setStatus] = useState<PublicationStatus>("published");
 

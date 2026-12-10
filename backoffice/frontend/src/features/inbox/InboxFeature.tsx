@@ -30,19 +30,22 @@ import type { Submission, SubmissionKind, SubmissionsMeta } from "@/lib/api/type
 import { useFilterNavigation } from "@/lib/filters";
 import { formatBytes, formatDateTime, formatPercent, formatRelative } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
+import {
+  submissionDetailQuery,
+  submissionStatsQuery,
+  submissionsListQuery,
+  submissionsMetaQuery,
+} from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-const metaQuery = {
-  queryKey: queryKeys.submissions.meta(),
-  queryFn: submissionsApi.meta,
-  staleTime: Infinity,
-};
-
-/** Une demande a changé : listes, statistiques, cloche et tableau de bord sont à recharger. */
+/**
+ * Une demande a changé : listes, statistiques, cloche et tableau de bord sont à recharger. Pas `all()` : la
+ * fiche ouverte (déjà à jour) et les métadonnées (fixes) seraient rechargées à chaque ouverture.
+ */
 function invalidateSubmissions(queryClient: QueryClient) {
   for (const queryKey of [
-    queryKeys.submissions.root(),
-    queryKeys.submissions.statsRoot(),
+    queryKeys.submissions.lists(),
+    queryKeys.submissions.statsAll(),
     queryKeys.notifications.all(),
     queryKeys.dashboard.current(),
   ]) {
@@ -51,7 +54,7 @@ function invalidateSubmissions(queryClient: QueryClient) {
 }
 
 function useMeta() {
-  return useQuery(metaQuery);
+  return useQuery(submissionsMetaQuery());
 }
 
 function kindInfo(meta: SubmissionsMeta | undefined, kind: SubmissionKind) {
@@ -84,8 +87,7 @@ export function InboxPage({ filters }: { filters: InboxSearch }) {
   const meta = useMeta();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const list = useQuery({
-    queryKey: queryKeys.submissions.list(filters),
-    queryFn: () => submissionsApi.list(filters),
+    ...submissionsListQuery(filters),
     placeholderData: keepPreviousData,
   });
 
@@ -327,10 +329,7 @@ export function SubmissionDetail({ id }: { id: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const meta = useMeta();
-  const detail = useQuery({
-    queryKey: queryKeys.submissions.detail(id),
-    queryFn: () => submissionsApi.get(id),
-  });
+  const detail = useQuery(submissionDetailQuery(id));
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -343,7 +342,7 @@ export function SubmissionDetail({ id }: { id: string }) {
   }, [detail.data, queryClient]);
 
   const refresh = (submission?: Submission) => {
-    if (submission) queryClient.setQueryData(queryKeys.submissions.detail(id), submission);
+    if (submission) queryClient.setQueryData(submissionDetailQuery(id).queryKey, submission);
     invalidateSubmissions(queryClient);
   };
 
@@ -556,10 +555,7 @@ export interface InboxStatsSearch {
 export function InboxStatsPage({ filters }: { filters: InboxStatsSearch }) {
   const meta = useMeta();
   const kind = filters.kind;
-  const stats = useQuery({
-    queryKey: queryKeys.submissions.stats(kind),
-    queryFn: () => submissionsApi.stats(kind),
-  });
+  const stats = useQuery(submissionStatsQuery(kind));
   const setFilters = useFilterNavigation("/demandes/statistiques", filters);
   const kindFields: FilterField<InboxStatsSearch>[] = [
     {

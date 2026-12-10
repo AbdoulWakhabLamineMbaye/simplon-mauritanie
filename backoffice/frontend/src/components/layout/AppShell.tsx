@@ -18,6 +18,7 @@ import { authApi, notificationsApi } from "@/lib/api/endpoints";
 import { formatRelative, SITE_URL } from "@/lib/format";
 import { NAVIGATION } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
+import { notificationsQuery } from "@/lib/queries";
 import { displayName, hasPermission, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -72,11 +73,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 function NotificationBell() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { data } = useQuery({
-    queryKey: queryKeys.notifications.all(),
-    queryFn: notificationsApi.list,
-    refetchInterval: 60_000,
-  });
+  const { data } = useQuery(notificationsQuery());
   const markAll = useMutation({
     mutationFn: notificationsApi.markAllRead,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() }),
