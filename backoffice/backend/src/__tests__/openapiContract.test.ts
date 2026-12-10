@@ -6,7 +6,7 @@ import request from "supertest";
 import { parse } from "yaml";
 
 import { TEST_PASSWORD } from "../test-utils/factories/user.factory.js";
-import { API, buildTestApp, loginAs } from "../test-utils/testApp.js";
+import { API, buildTestApp, loginAs, type Agent } from "../test-utils/testApp.js";
 
 /**
  * Le contrat servi aux frontends est `openapi.yaml`, écrit à la main : ces tests
@@ -21,21 +21,43 @@ if (!contractPath) throw new Error("openapi.yaml introuvable depuis " + process.
 
 const contract = parse(readFileSync(contractPath, "utf8")) as {
   components: { schemas: Record<string, unknown> };
+  paths: Record<
+    string,
+    {
+      get?: {
+        responses?: Record<
+          string,
+          { content?: Record<string, { schema?: unknown } | undefined> | undefined }
+        >;
+      };
+    }
+  >;
 };
 
 const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
 
-function expectConformsTo(schemaName: string, data: unknown) {
-  const validate = ajv.compile({
-    $ref: `#/components/schemas/${schemaName}`,
-    components: contract.components,
-  });
+function assertConforms(schema: Record<string, unknown>, label: string, data: unknown) {
+  const validate = ajv.compile({ ...schema, components: contract.components });
   if (!validate(data)) {
     throw new Error(
-      `Réponse non conforme au schéma ${schemaName} de openapi.yaml :\n` +
+      `Réponse non conforme au schéma ${label} de openapi.yaml :\n` +
         JSON.stringify(validate.errors, null, 2),
     );
   }
+}
+
+function expectConformsTo(schemaName: string, data: unknown) {
+  assertConforms({ $ref: `#/components/schemas/${schemaName}` }, schemaName, data);
+}
+
+/** Valide une réponse contre le schéma que le YAML déclare pour cette route : impossible de le lire au mauvais endroit. */
+function expectRouteConforms(pathTemplate: string, data: unknown) {
+  const schema =
+    contract.paths[pathTemplate]?.get?.responses?.["200"]?.content?.["application/json"]?.schema;
+  if (!schema || typeof schema !== "object" || Array.isArray(schema)) {
+    throw new Error(`Schéma de réponse introuvable pour GET ${pathTemplate} dans openapi.yaml`);
+  }
+  assertConforms(schema as Record<string, unknown>, `GET ${pathTemplate}`, data);
 }
 
 const hero = {
@@ -121,4 +143,152 @@ describe("contrat OpenAPI (openapi.yaml)", () => {
     expect(refused.body.error.fields?.length).toBeGreaterThan(0);
     expectConformsTo("Error", refused.body);
   });
+});
+
+/**
+ * Collections lues par le site vitrine (`frontend/src/lib/api/public.ts`) : chacune est
+ * créée publiée via l'admin, puis sa liste publique — et sa fiche par slug quand elle
+ * existe — est confrontée au schéma que le YAML déclare pour sa route. Une colonne qui
+ * disparaît ou devient facultative côté API sans suivre le YAML fait échouer ce test.
+ */
+const DAY = 24 * 60 * 60 * 1000;
+
+const publicCollections: {
+  label: string;
+  path: string;
+  detail?: boolean;
+  payload: () => Record<string, unknown>;
+}[] = [
+  {
+    label: "trainings",
+    path: "trainings",
+    detail: true,
+    payload: () => ({
+      title: "Développeur web et web mobile",
+      summary: "Sept mois pour devenir développeur·se.",
+      status: "published",
+    }),
+  },
+  {
+    label: "training-categories",
+    path: "training-categories",
+    payload: () => ({ name: "Développement" }),
+  },
+  {
+    label: "intakes",
+    path: "intakes",
+    payload: () => ({
+      title: "Rentrée — mars 2027",
+      status: "published",
+      applicationOpensAt: new Date(Date.now() - DAY).toISOString(),
+      applicationClosesAt: new Date(Date.now() + DAY).toISOString(),
+    }),
+  },
+  {
+    label: "projects",
+    path: "projects",
+    detail: true,
+    payload: () => ({ title: "Numérique pour tous", status: "published" }),
+  },
+  {
+    label: "articles",
+    path: "articles",
+    detail: true,
+    payload: () => ({
+      title: "Cérémonie de remise des certificats",
+      status: "published",
+    }),
+  },
+  {
+    label: "testimonials",
+    path: "testimonials",
+    payload: () => ({
+      fullName: "Aïcha",
+      quote: "Une expérience unique.",
+      status: "published",
+    }),
+  },
+  {
+    label: "partners",
+    path: "partners",
+    payload: () => ({
+      name: "Entreprise partenaire",
+      category: "recruiter",
+      status: "published",
+    }),
+  },
+  {
+    label: "albums",
+    path: "albums",
+    payload: () => ({ title: "Hackathon 2026", status: "published" }),
+  },
+  {
+    label: "press-articles",
+    path: "press-articles",
+    payload: () => ({
+      title: "Simplon à Nouakchott",
+      outlet: "Le Calame",
+      url: "https://exemple.mr/article",
+      status: "published",
+    }),
+  },
+  {
+    label: "faqs",
+    path: "faqs",
+    payload: () => ({
+      question: "La formation est-elle gratuite ?",
+      answer: "Oui.",
+      scope: "trainings",
+      status: "published",
+    }),
+  },
+  {
+    label: "job-offers",
+    path: "job-offers",
+    detail: true,
+    payload: () => ({
+      title: "Formateur·rice développement web",
+      contractType: "cdi",
+      deadline: new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10),
+      status: "published",
+    }),
+  },
+  {
+    label: "promotions",
+    path: "promotions",
+    payload: () => ({ title: "Bannière", kind: "slide", status: "published" }),
+  },
+];
+
+describe("contrat OpenAPI — collections publiques du site", () => {
+  let app: Awaited<ReturnType<typeof buildTestApp>>["app"];
+  let asAdmin: Agent;
+
+  beforeAll(async () => {
+    const context = await buildTestApp();
+    app = context.app;
+    asAdmin = await loginAs(app, context.admin.email);
+  });
+
+  it.each(publicCollections)(
+    "valide $label contre le schéma de GET /$path (et sa fiche)",
+    async ({ path: collectionPath, detail, payload }) => {
+      const created = await asAdmin
+        .post(`${API}/admin/${collectionPath}`)
+        .send(payload())
+        .expect(201);
+      const item = Object.values(created.body)[0] as { slug?: string };
+
+      // JSON brut du fil plutôt que `body` : supertest peut transformer les dates ISO en objets.
+      const list = await request(app).get(`${API}/${collectionPath}`).expect(200);
+      const listBody = JSON.parse(list.text) as unknown[];
+      expect(listBody).toHaveLength(1);
+      expectRouteConforms(`/${collectionPath}`, listBody);
+
+      if (detail) {
+        const one = await request(app).get(`${API}/${collectionPath}/${item.slug}`).expect(200);
+        expectRouteConforms(`/${collectionPath}/{slug}`, JSON.parse(one.text) as unknown);
+      }
+    },
+  );
 });

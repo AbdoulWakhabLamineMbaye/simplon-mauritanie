@@ -2881,7 +2881,7 @@ export interface components {
             headline: string;
             text: string;
             ctaLabel: string;
-            ctaUrl: string;
+            ctaUrl: string | null;
             videoUrl: string | null;
             /** Format: date-time */
             startsAt: string | null;

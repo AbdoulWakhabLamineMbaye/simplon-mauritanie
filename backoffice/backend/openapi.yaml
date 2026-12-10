@@ -387,7 +387,7 @@ components:
             headline: { type: string }
             text: { type: string }
             ctaLabel: { type: string }
-            ctaUrl: { type: string }
+            ctaUrl: { type: ["string", "null"] }
             videoUrl: { type: ["string", "null"] }
             startsAt: { type: ["string", "null"], format: date-time }
             endsAt: { type: ["string", "null"], format: date-time }
