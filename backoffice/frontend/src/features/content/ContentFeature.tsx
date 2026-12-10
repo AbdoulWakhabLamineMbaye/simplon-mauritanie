@@ -23,12 +23,8 @@ import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 
-import {
-  ContentItem,
-  PublicationStatus,
-  PUBLICATION_STATUSES,
-  PUBLICATION_STATUS_LABELS,
-} from "@/lib/api/types";
+import type { ContentItem, PublicationStatus } from "@/lib/api/types";
+import { PUBLICATION_STATUSES, PUBLICATION_STATUS_LABELS } from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
 import { useFilterNavigation } from "@/lib/filters";
@@ -243,15 +239,35 @@ export function CollectionEditor({
   }, [existing.data, collection.fields]);
 
   const save = useMutation({
-    mutationFn: () => {
-      const body = { ...toApiValues(collection.fields, values), status };
+    mutationFn: ({
+      values: nextValues,
+      status: nextStatus,
+    }: {
+      values: FormValues;
+      status: PublicationStatus;
+    }) => {
+      const body = { ...toApiValues(collection.fields, nextValues), status: nextStatus };
       return creating
         ? contentApi.create(collection.path, collection.one, body)
         : contentApi.update(collection.path, collection.one, itemId, body);
     },
-    onSuccess: async (item) => {
+    onMutate: async ({ status: nextStatus }) => {
+      const queryKey = contentListQuery(collection).queryKey;
+      await queryClient.cancelQueries({ queryKey });
+      const previousItems = queryClient.getQueryData<ContentItem[]>(queryKey);
+      if (previousItems && !creating) {
+        queryClient.setQueryData<ContentItem[]>(
+          queryKey,
+          previousItems.map((item) =>
+            item.id === itemId ? { ...item, status: nextStatus } : item,
+          ),
+        );
+      }
+      return { previousItems, previousStatus: existing.data?.status ?? "draft" };
+    },
+    onSuccess: async (item, { status: savedStatus }) => {
       toast.success(
-        status === "published" ? "Enregistré et publié sur le site." : "Brouillon enregistré.",
+        savedStatus === "published" ? "Enregistré et publié sur le site." : "Brouillon enregistré.",
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.content.all(collection.key) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
@@ -263,7 +279,13 @@ export function CollectionEditor({
           params: { collection: collection.key, id: item.id },
         });
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause, _variables, context) => {
+      if (context?.previousItems) {
+        queryClient.setQueryData(contentListQuery(collection).queryKey, context.previousItems);
+      }
+      if (context) setStatus(context.previousStatus);
+      toast.error(errorMessage(cause));
+    },
   });
 
   const remove = async () => {
@@ -296,7 +318,7 @@ export function CollectionEditor({
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate();
+        save.mutate({ values, status });
       }}
     >
       <Breadcrumb

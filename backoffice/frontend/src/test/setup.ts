@@ -5,6 +5,18 @@ Object.defineProperty(window, "scrollTo", {
   value: () => {},
 });
 
+// Radix Switch (dans un label) s'appuie sur ResizeObserver, absent de jsdom.
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+Object.defineProperty(window, "ResizeObserver", {
+  writable: true,
+  value: ResizeObserverMock,
+});
+
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: (query: string) => ({
