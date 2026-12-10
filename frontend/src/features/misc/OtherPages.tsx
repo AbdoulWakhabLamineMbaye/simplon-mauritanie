@@ -4,12 +4,11 @@ import { AlbumCard, PressCard } from "@/components/cards";
 import { PageHero, type HeroContent } from "@/components/layout/PageHero";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { EmptyState } from "@/components/shared/blocks";
-import { FaqList } from "@/components/shared/FaqList";
 import { Container, Section } from "@/components/shared/layout";
 import { Lightbox } from "@/components/shared/PhotoGallery";
 import { Paragraphs } from "@/components/shared/Prose";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import type { Album, Faq, FaqScope, PressArticle, PublicPage } from "@/lib/api/types";
+import type { Album, PressArticle, PublicPage } from "@/lib/api/types";
 import { filled, sectionOf } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
@@ -97,46 +96,6 @@ export function MediaPage({
           </div>
         </Section>
       )}
-    </SiteLayout>
-  );
-}
-
-const SCOPE_TITLES: Record<FaqScope, string> = {
-  general: "Questions générales",
-  trainings: "Formations",
-  intakes: "Rentrées et candidatures",
-  solutions: "Nos solutions",
-  partnerships: "Partenariats",
-};
-
-/** Toutes les questions fréquentes, regroupées par rubrique. */
-export function FaqPage({ page, faqs }: { page: PublicPage | null; faqs: Faq[] }) {
-  const scopes = (Object.keys(SCOPE_TITLES) as FaqScope[]).filter((scope) =>
-    faqs.some((faq) => faq.scope === scope),
-  );
-  return (
-    <SiteLayout>
-      <PageHero hero={sectionOf<HeroContent>(page, "hero")} fallbackTitle="Questions fréquentes" />
-      <Container className="max-w-4xl space-y-12 py-16">
-        {scopes.length > 0 ? (
-          scopes.map((scope) => (
-            <section key={scope} aria-labelledby={`faq-${scope}`}>
-              <h2
-                id={`faq-${scope}`}
-                className="mb-5 text-2xl font-bold text-brand-blue dark:text-foreground"
-              >
-                {SCOPE_TITLES[scope]}
-              </h2>
-              <FaqList faqs={faqs} scope={scope} />
-            </section>
-          ))
-        ) : (
-          <EmptyState
-            title="Aucune question publiée pour le moment"
-            text="Une question ? Écrivez-nous depuis la page Contact."
-          />
-        )}
-      </Container>
     </SiteLayout>
   );
 }

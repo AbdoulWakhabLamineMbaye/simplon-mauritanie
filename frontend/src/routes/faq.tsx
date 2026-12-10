@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { FaqPage } from "@/features/misc/OtherPages";
+import { FaqPage } from "@/features/faq/FaqPage";
 import { publicApi } from "@/lib/api/public";
 import { settle, settleOrNull } from "@/lib/content";
 import { seo } from "@/lib/seo";

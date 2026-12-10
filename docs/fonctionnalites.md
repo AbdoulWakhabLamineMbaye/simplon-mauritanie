@@ -17,7 +17,7 @@ Ce document met en regard chaque fonctionnalité des deux projets de refonte de 
 | `/projets`, `/projets/:slug` | `/projets`, `/projets/:slug` | Projets (objectifs, résultats, galerie) |
 | `/blogs`, `/blogs/:slug` | `/actualites` (filtre par rubrique), `/actualites/:slug` | Articles (corps structuré, galerie, lien « Voir plus ») |
 | Galerie et pressbook (accueil) | `/mediatheque` | Albums photo (rubriques, visionneuse) et revue de presse |
-| `/pages/faq` | `/faq` | Questions par rubrique |
+| `/pages/faq` | `/faq` | Bannière inclinée, titre centré, toutes les questions sur deux colonnes (générales d'abord) |
 | `/pages/contact` | `/contact` | Formulaire (sujets paramétrables), centres (adresse, horaires, carte) |
 | Politique de cookies | `/mentions-legales`, `/politique-de-confidentialite` | Pages légales |
 | `/pages/error-404` | Page 404 | — |
