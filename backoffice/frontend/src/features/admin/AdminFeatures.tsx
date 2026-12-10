@@ -827,6 +827,10 @@ export function ProfilePage() {
                   id="profile-photo"
                   kind="images"
                   value={values.photo}
+                  invalid={Boolean(profileErrors.errors["photo"])}
+                  describedBy={
+                    profileErrors.errors["photo"] ? profileErrors.errorId("photo") : undefined
+                  }
                   onChange={(photo) => {
                     setValues({ ...values, photo });
                     profileErrors.clear("photo");
