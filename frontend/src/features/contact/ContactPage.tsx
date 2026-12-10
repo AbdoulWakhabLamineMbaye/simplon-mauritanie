@@ -103,7 +103,7 @@ export function ContactPage({ page }: { page: PublicPage | null }) {
           )}
 
           <div className="rounded-3xl bg-ice p-6 ring-1 ring-border/70 dark:bg-card sm:p-8">
-            <h3 className="mb-6 font-heading text-xl font-bold text-primary dark:text-foreground sm:text-2xl">
+            <h3 className="mb-6 font-heading text-xl font-bold text-brand-blue dark:text-foreground sm:text-2xl">
               {filled(form?.formTitle) ? form.formTitle : "Contactez-nous selon votre besoin"}
             </h3>
             <ContactForm

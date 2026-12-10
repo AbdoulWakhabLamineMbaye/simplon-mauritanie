@@ -111,7 +111,7 @@ export function CardGrid({
             <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-green-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-brand-green dark:bg-primary/30 dark:text-brand-green">
               <Icon name={card.icon} className="size-7" />
             </span>
-            <h3 className="mt-6 text-xl font-bold text-primary dark:text-foreground">
+            <h3 className="mt-6 text-xl font-bold text-brand-blue dark:text-foreground">
               {card.title}
             </h3>
             {filled(card.text) && (
@@ -160,7 +160,7 @@ export function StepsList({
             <h3
               className={cn(
                 "mt-5 text-lg font-bold",
-                inverse ? "text-primary-foreground" : "text-primary dark:text-foreground",
+                inverse ? "text-primary-foreground" : "text-brand-blue dark:text-foreground",
               )}
             >
               {step.title}

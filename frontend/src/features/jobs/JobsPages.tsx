@@ -119,7 +119,7 @@ export function JobDetailPage({ offer }: { offer: JobOffer | null }) {
           id="candidater"
           className="h-fit rounded-3xl border border-border bg-card p-7 lg:sticky lg:top-28"
         >
-          <h2 className="text-2xl font-bold text-primary dark:text-foreground">Postuler</h2>
+          <h2 className="text-2xl font-bold text-brand-blue dark:text-foreground">Postuler</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Joignez votre CV et, si vous le souhaitez, une lettre de motivation.
           </p>

@@ -7,7 +7,7 @@ Ce document met en regard chaque fonctionnalité des deux projets de refonte de 
 | Simplon Sénégal | Simplon Mauritanie | Contenu géré dans le back-office |
 | --- | --- | --- |
 | `/acceuil` | `/` | Sections : bannière, qui sommes-nous, formations, impact (chiffres), recruter nos talents, témoignages, projets, actualités, galerie et presse, partenaires, devenir partenaire ; pop-up et diaporama |
-| `/fabrique` | `/la-fabrique` | Bannière, histoire (vidéo), pédagogie, valeurs, chiffres, processus de recrutement, nous rejoindre |
+| `/fabrique` | `/la-fabrique` | Bannière inclinée, pédagogie, valeurs, impact en chiffres (cartes, photo, rapport à télécharger), processus de recrutement, nous rejoindre |
 | `/offres` | `/la-fabrique/offres` et `/la-fabrique/offres/:slug` | Offres d'emploi (missions, profil, compétences, date limite) + candidature avec CV et lettre |
 | Candidature spontanée | `/la-fabrique/candidature-spontanee` | Formulaire avec CV |
 | `/formations`, `/formations/:slug` | `/formations` (filtre par catégorie), `/formations/:slug` | Formations, catégories, statistiques, étapes de candidature, FAQ |

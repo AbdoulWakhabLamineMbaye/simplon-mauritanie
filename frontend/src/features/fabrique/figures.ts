@@ -1,7 +1,7 @@
 import type { Figure } from "@/lib/content";
 
 /** Nombre de chiffres présentés en cartes ; les suivants deviennent les jauges du bloc « Notre Fabrique ». */
-export const FIGURE_CARDS = 4;
+export const FIGURE_CARDS = 5;
 
 /** Part d'une jauge, pour un chiffre en pourcentage ; `null` sinon (pas de jauge). */
 export function gaugeWidth(figure: Figure): number | null {

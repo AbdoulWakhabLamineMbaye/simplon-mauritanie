@@ -26,7 +26,7 @@ export function TrainingTile({ training }: { training: Training }) {
         <Icon name={training.icon} className="size-10" />
       </span>
 
-      <h3 className="mt-10 font-heading text-2xl font-bold text-primary transition-colors group-hover:text-white group-focus-within:text-white dark:text-foreground">
+      <h3 className="mt-10 font-heading text-2xl font-bold text-brand-blue transition-colors group-hover:text-white group-focus-within:text-white dark:text-foreground">
         <Link
           to="/formations/$slug"
           params={{ slug: training.slug }}

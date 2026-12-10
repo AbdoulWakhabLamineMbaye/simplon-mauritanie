@@ -52,7 +52,7 @@ export function SectionHeading({
           display
             ? "mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
             : "mt-3 text-3xl font-extrabold leading-tight sm:text-4xl",
-          inverse ? "text-primary-foreground" : "text-primary dark:text-foreground",
+          inverse ? "text-primary-foreground" : "text-brand-blue dark:text-foreground",
           titleClassName,
         )}
       >

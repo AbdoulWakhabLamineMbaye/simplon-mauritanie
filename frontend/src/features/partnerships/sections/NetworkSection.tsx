@@ -87,7 +87,7 @@ function CardsCarousel({ cards, label }: { cards: Card[]; label: string }) {
                   <Icon name={card.icon} className="size-6" />
                 </span>
                 <div>
-                  <h3 className="text-lg font-bold text-primary dark:text-foreground">
+                  <h3 className="text-lg font-bold text-brand-blue dark:text-foreground">
                     {card.title}
                   </h3>
                   {filled(card.text) && (

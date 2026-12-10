@@ -11,10 +11,10 @@ import { MAIN_NAV, SECONDARY_NAV } from "@/lib/site";
 import { useSiteSettings } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 
-// Fond blanc, liens noirs ; survol et page active en rouge Simplon. En thème sombre, le rouge manque de
+// Fond blanc, liens en bleu canard (celui du logo) ; survol et page active en rouge Simplon. En thème sombre, le rouge manque de
 // contraste sur le noir pour un texte de cette taille : le vert d'eau prend le relais.
 const navLinkClass =
-  "relative whitespace-nowrap py-2 text-sm font-medium text-foreground transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-accent after:transition-transform after:duration-300 after:ease-out hover:text-brand-accent hover:after:scale-x-100 focus-visible:outline-none focus-visible:after:scale-x-100 data-[status=active]:font-semibold data-[status=active]:text-brand-accent data-[status=active]:after:scale-x-100 dark:after:bg-brand-green dark:hover:text-brand-green dark:data-[status=active]:text-brand-green xl:text-base";
+  "relative whitespace-nowrap py-2 text-sm font-medium text-brand-blue transition-colors dark:text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-accent after:transition-transform after:duration-300 after:ease-out hover:text-brand-accent hover:after:scale-x-100 focus-visible:outline-none focus-visible:after:scale-x-100 data-[status=active]:font-semibold data-[status=active]:text-brand-accent data-[status=active]:after:scale-x-100 dark:after:bg-brand-green dark:hover:text-brand-green dark:data-[status=active]:text-brand-green xl:text-base";
 
 /** Bandeau d'annonce facultatif (Paramètres › En-tête) : rentrée ouverte, événement… */
 function AnnouncementBar() {
@@ -103,7 +103,7 @@ export function Header() {
                       <Link
                         key={item.to}
                         to={item.to}
-                        className="border-b border-border py-4 text-lg font-bold text-foreground transition-colors hover:text-brand-accent data-[status=active]:text-brand-accent"
+                        className="border-b border-border py-4 text-lg font-bold text-brand-blue transition-colors dark:text-foreground hover:text-brand-accent data-[status=active]:text-brand-accent"
                       >
                         {item.label}
                       </Link>

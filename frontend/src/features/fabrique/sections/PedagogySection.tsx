@@ -109,7 +109,7 @@ export function PedagogySection({ pedagogy }: { pedagogy: PedagogyContent | unde
               />
             </div>
             <div key={current.title} className="motion-safe:animate-[reveal_500ms_ease-out_both]">
-              <h3 className="text-2xl font-bold text-primary sm:text-3xl dark:text-foreground">
+              <h3 className="text-2xl font-bold text-brand-blue sm:text-3xl dark:text-foreground">
                 {current.title}
               </h3>
               {filled(current.text) && (

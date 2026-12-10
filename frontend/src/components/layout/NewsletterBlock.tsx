@@ -17,7 +17,7 @@ export function NewsletterBlock() {
   const hasQuestion = filled(newsletter.questionLabel) && filled(newsletter.questionUrl);
 
   return (
-    <section aria-labelledby="newsletter-title" className="bg-background">
+    <section aria-labelledby="newsletter-title" data-scroll-reveal className="bg-background">
       <Container className="grid items-center gap-10 py-12 md:grid-cols-2 lg:gap-16 lg:py-16">
         <MediaImage
           src={newsletter.imageUrl}
@@ -32,7 +32,7 @@ export function NewsletterBlock() {
           )}
           <h2
             id="newsletter-title"
-            className="mt-2 font-heading text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-4xl dark:text-foreground"
+            className="mt-2 font-heading text-3xl font-extrabold leading-tight tracking-tight text-brand-blue sm:text-4xl dark:text-foreground"
           >
             {newsletter.title}
           </h2>

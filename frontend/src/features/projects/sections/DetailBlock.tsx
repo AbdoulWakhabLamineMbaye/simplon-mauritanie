@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="mb-3 text-xl font-bold text-primary dark:text-foreground">{title}</h2>
+      <h2 className="mb-3 text-xl font-bold text-brand-blue dark:text-foreground">{title}</h2>
       {children}
     </section>
   );

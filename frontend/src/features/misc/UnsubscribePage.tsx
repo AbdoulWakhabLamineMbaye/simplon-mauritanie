@@ -29,7 +29,7 @@ export function UnsubscribePage({ token }: { token: string | undefined }) {
         {state === "done" ? (
           <>
             <CheckCircle2 aria-hidden="true" className="mx-auto size-14 text-success" />
-            <h1 className="mt-6 text-3xl font-extrabold text-primary dark:text-foreground">
+            <h1 className="mt-6 text-3xl font-extrabold text-brand-blue dark:text-foreground">
               Vous êtes désinscrit·e
             </h1>
             <p className="mt-4 text-muted-foreground">
@@ -39,7 +39,7 @@ export function UnsubscribePage({ token }: { token: string | undefined }) {
         ) : (
           <>
             <MailX aria-hidden="true" className="mx-auto size-14 text-brand-accent" />
-            <h1 className="mt-6 text-3xl font-extrabold text-primary dark:text-foreground">
+            <h1 className="mt-6 text-3xl font-extrabold text-brand-blue dark:text-foreground">
               Se désinscrire de la newsletter
             </h1>
             {token ? (

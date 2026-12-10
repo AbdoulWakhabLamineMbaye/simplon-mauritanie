@@ -201,7 +201,16 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
         { icon: "handshake", title: "Solidarité", text: "Une communauté qui s'entraide, avant, pendant et après la formation." },
       ],
     },
-    figures: { eyebrow: "En chiffres", title: "La Fabrique aujourd'hui", figures: [] },
+    figures: {
+      title: "Notre impact en chiffres",
+      highlight: "en chiffres",
+      figures: [],
+      reportTitle: "Découvrez notre rapport d'impact",
+      reportLabel: "Télécharger notre rapport d'impact",
+      closing: "Chaque chiffre raconte une trajectoire : celle d'apprenantes et d'apprenants qui ont trouvé leur place dans le numérique.",
+      ctaLabel: "Contactez-nous",
+      ctaUrl: "/contact",
+    },
     recruitment: {
       eyebrow: "Recrutement",
       title: "Comment rejoindre une formation ?",

@@ -39,7 +39,7 @@ export function MediaPage({
     <SiteLayout>
       <PageHero hero={sectionOf<HeroContent>(page, "hero")} fallbackTitle="Médiathèque" />
       <Section labelledBy="galerie">
-        <h2 id="galerie" className="text-3xl font-extrabold text-primary dark:text-foreground">
+        <h2 id="galerie" className="text-3xl font-extrabold text-brand-blue dark:text-foreground">
           Galerie
         </h2>
         {categories.length > 1 && (
@@ -87,7 +87,7 @@ export function MediaPage({
       </Section>
       {press.length > 0 && (
         <Section tone="muted" labelledBy="presse">
-          <h2 id="presse" className="text-3xl font-extrabold text-primary dark:text-foreground">
+          <h2 id="presse" className="text-3xl font-extrabold text-brand-blue dark:text-foreground">
             Revue de presse
           </h2>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -123,7 +123,7 @@ export function FaqPage({ page, faqs }: { page: PublicPage | null; faqs: Faq[] }
             <section key={scope} aria-labelledby={`faq-${scope}`}>
               <h2
                 id={`faq-${scope}`}
-                className="mb-5 text-2xl font-bold text-primary dark:text-foreground"
+                className="mb-5 text-2xl font-bold text-brand-blue dark:text-foreground"
               >
                 {SCOPE_TITLES[scope]}
               </h2>

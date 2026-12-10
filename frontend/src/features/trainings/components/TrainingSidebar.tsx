@@ -7,7 +7,7 @@ import { categorySlug } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 
 const panelClass = "rounded-2xl bg-ice p-6 ring-1 ring-border/70 dark:bg-card";
-const panelTitleClass = "font-heading text-lg font-bold text-primary dark:text-foreground";
+const panelTitleClass = "font-heading text-lg font-bold text-brand-blue dark:text-foreground";
 
 /**
  * Colonne d'une fiche formation : recherche (ouvre le catalogue filtré) et catégories en accordéon — un clic

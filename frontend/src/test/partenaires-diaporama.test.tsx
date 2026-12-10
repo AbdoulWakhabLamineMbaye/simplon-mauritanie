@@ -7,7 +7,7 @@ import { PartnersSection } from "@/features/partnerships/sections";
 import type { Partner } from "@/lib/api/types";
 
 // Dans jsdom, le carrousel ne défile pas vraiment : on le remplace par une version simple dont l'API est
-// espionnée (`scrollNext`, `scrollPrev`), avec ce qu'utilisent les flèches (`CarouselNav`).
+// espionnée (`scrollNext`, `scrollPrev`).
 const scrollNext = vi.fn();
 const scrollPrev = vi.fn();
 const fakeApi = {
@@ -117,6 +117,21 @@ describe("PartnersSection › défilement automatique", () => {
     expect(scrollNext).toHaveBeenCalledTimes(1);
   });
 
+  it("s'arrête avec le bouton pause, puis reprend (écrans tactiles)", () => {
+    render(
+      <PartnersSection
+        partners={Array.from({ length: 8 }, (_, i) => partner(i))}
+        content={content}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Mettre le défilement .* en pause/ }));
+    act(() => vi.advanceTimersByTime(12000));
+    expect(scrollNext).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Reprendre le défilement/ }));
+    act(() => vi.advanceTimersByTime(4000));
+    expect(scrollNext).toHaveBeenCalledTimes(1);
+  });
+
   it("ne défile pas quand une seule diapositive suffit", () => {
     render(<PartnersSection partners={[partner(0), partner(1)]} content={content} />);
     act(() => vi.advanceTimersByTime(12000));
@@ -124,7 +139,7 @@ describe("PartnersSection › défilement automatique", () => {
   });
 });
 
-describe("PartnersSection › réduire les animations et flèches", () => {
+describe("PartnersSection › réduire les animations, sans flèches", () => {
   const eight = () => Array.from({ length: 8 }, (_, i) => partner(i));
 
   it("ne défile pas seul quand l'utilisateur réduit les animations", () => {
@@ -134,17 +149,17 @@ describe("PartnersSection › réduire les animations et flèches", () => {
     expect(scrollNext).not.toHaveBeenCalled();
   });
 
-  it("propose des flèches pour passer d'une diapositive à l'autre", () => {
+  it("affiche alors tous les logos d'un coup, sans diapositives", () => {
     reduceMotion(true);
     render(<PartnersSection partners={eight()} content={content} />);
-    fireEvent.click(screen.getByRole("button", { name: /vers la droite/ }));
-    expect(scrollNext).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: /vers la gauche/ }));
-    expect(scrollPrev).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByRole("group")).toHaveLength(1);
+    expect(screen.getAllByRole("listitem")).toHaveLength(8);
+    // Rien ne défile : pas de bouton pause non plus.
+    expect(screen.queryByRole("button", { name: /en pause/ })).not.toBeInTheDocument();
   });
 
-  it("n'affiche pas de flèches quand une seule diapositive suffit", () => {
-    render(<PartnersSection partners={[partner(0)]} content={content} />);
+  it("n'affiche aucune flèche : le diaporama avance seul", () => {
+    render(<PartnersSection partners={eight()} content={content} />);
     expect(screen.queryByRole("button", { name: /Faire défiler/ })).not.toBeInTheDocument();
   });
 });

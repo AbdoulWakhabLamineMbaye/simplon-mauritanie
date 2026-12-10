@@ -55,7 +55,7 @@ export function ApplyPage({
   return (
     <FocusLayout aside={<ApplyAside content={sectionOf<ApplyAsideContent>(data.page, "apply")} />}>
       <div className="mx-auto max-w-3xl">
-        <h2 className="text-3xl font-extrabold tracking-tight text-primary dark:text-foreground sm:text-4xl">
+        <h2 className="text-3xl font-extrabold tracking-tight text-brand-blue dark:text-foreground sm:text-4xl">
           {filled(form?.title) ? form.title : "Je candidate"}
         </h2>
         <p className="mt-3 text-muted-foreground">

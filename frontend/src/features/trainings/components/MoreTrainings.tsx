@@ -31,7 +31,7 @@ function TrainingPreviewCard({
             {categoryName}
           </p>
         )}
-        <h3 className="mt-3 font-heading text-lg font-bold text-primary dark:text-foreground">
+        <h3 className="mt-3 font-heading text-lg font-bold text-brand-blue dark:text-foreground">
           <Link
             to="/formations/$slug"
             params={{ slug: training.slug }}
@@ -95,7 +95,7 @@ export function MoreTrainings({
     <Section labelledBy="more-trainings-title">
       <h2
         id="more-trainings-title"
-        className="text-center text-3xl font-extrabold tracking-tight text-primary dark:text-foreground sm:text-4xl lg:text-5xl"
+        className="text-center text-3xl font-extrabold tracking-tight text-brand-blue dark:text-foreground sm:text-4xl lg:text-5xl"
       >
         Voir plus de formations
       </h2>
