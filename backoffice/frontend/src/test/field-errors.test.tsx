@@ -4,10 +4,12 @@ import { GraduationCap } from "lucide-react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-const { getMock, updateMock, navigateMock } = vi.hoisted(() => ({
+const { getMock, updateMock, navigateMock, pageSectionMock, pageSaveMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
   updateMock: vi.fn(),
   navigateMock: vi.fn(),
+  pageSectionMock: vi.fn(),
+  pageSaveMock: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -21,11 +23,13 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
   return {
     ...actual,
     contentApi: { ...actual.contentApi, get: getMock, update: updateMock },
+    pagesApi: { ...actual.pagesApi, section: pageSectionMock, save: pageSaveMock },
   };
 });
 
 import { FieldsForm } from "@/components/forms/FieldsForm";
 import { CollectionEditor } from "@/features/content/ContentFeature";
+import { SectionEditor } from "@/features/pages/PagesFeature";
 import { ApiError } from "@/lib/api/client";
 import type { ContentItem, SessionUser } from "@/lib/api/types";
 import type { CollectionDefinition } from "@/lib/collections";
@@ -120,6 +124,48 @@ describe("CollectionEditor", () => {
     render(
       <QueryClientProvider client={client}>
         <CollectionEditor collection={collection} itemId="formation-1" />
+      </QueryClientProvider>,
+    );
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+
+    await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
+    expect(await screen.findByText("Le titre est trop court.")).toBeInTheDocument();
+  });
+});
+
+describe("SectionEditor", () => {
+  it("affiche l’erreur de champ préfixée « content. » renvoyée par l’API", async () => {
+    pageSectionMock.mockResolvedValue({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable: true,
+        content: { title: "Accueil" },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    pageSaveMock.mockRejectedValue(
+      new ApiError("Données invalides — contenu › titre : trop court.", 400, "INVALID_INPUT", [
+        { field: "content.title", message: "Le titre est trop court." },
+      ]),
+    );
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
       </QueryClientProvider>,
     );
 

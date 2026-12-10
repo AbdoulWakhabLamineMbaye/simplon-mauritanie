@@ -169,12 +169,17 @@ export function errorMessage(error: unknown): string {
     : "Une erreur inattendue s’est produite. Réessayez.";
 }
 
-/** Erreurs de validation par champ, prêtes à afficher sous chaque champ fautif. */
-export function apiFieldErrors(error: unknown): Record<string, string> {
+/**
+ * Erreurs de validation par champ, prêtes à afficher sous chaque champ fautif.
+ * `prefix`, quand il est fourni, est retiré du nom des champs : l'enregistrement d'une section
+ * envoie `{ content, status }`, l'API répond donc `content.titre` pour le champ `titre` du formulaire.
+ */
+export function apiFieldErrors(error: unknown, prefix?: string): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
   const errors: Record<string, string> = {};
   for (const { field, message } of error.fields) {
-    if (!(field in errors)) errors[field] = message;
+    const name = prefix && field.startsWith(prefix) ? field.slice(prefix.length) : field;
+    if (name && !(name in errors)) errors[name] = message;
   }
   return errors;
 }
