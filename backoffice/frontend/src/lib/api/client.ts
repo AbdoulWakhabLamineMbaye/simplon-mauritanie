@@ -1,8 +1,7 @@
-/** Erreur de validation rattachée à un champ : `{ field: "email", message: "…" }`. */
-export interface ApiFieldError {
-  field: string;
-  message: string;
-}
+import type { components } from "./schema";
+
+/** Erreur de validation rattachée à un champ (`{ field: "email", message: "…" }`), selon le contrat. */
+export type ApiFieldError = components["schemas"]["FieldError"];
 
 /** Erreur renvoyée par l'API : `{ error: { code, message, fields? } }`. Le message est déjà rédigé pour l'utilisateur. */
 export class ApiError extends Error {
