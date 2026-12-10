@@ -75,6 +75,36 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
       queryClient.invalidateQueries({ queryKey: queryKeys.newsletter.subscribers() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() }),
     ]);
+  const toggleSubscriber = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      newsletterApi.update(id, isActive),
+    onMutate: async ({ id, isActive }) => {
+      const queryKey = newsletterSubscribersQuery().queryKey;
+      await queryClient.cancelQueries({ queryKey });
+      const previousSubscribers = queryClient.getQueryData<Subscriber[]>(queryKey);
+      if (previousSubscribers) {
+        queryClient.setQueryData<Subscriber[]>(
+          queryKey,
+          previousSubscribers.map((subscriber) =>
+            subscriber.id === id ? { ...subscriber, isActive } : subscriber,
+          ),
+        );
+      }
+      return { previousSubscribers };
+    },
+    onError: (cause, _variables, context) => {
+      if (context?.previousSubscribers) {
+        queryClient.setQueryData(
+          newsletterSubscribersQuery().queryKey,
+          context.previousSubscribers,
+        );
+      }
+      toast.error(errorMessage(cause));
+    },
+    onSettled: () => {
+      void refresh();
+    },
+  });
   const visible = (subscribers.data ?? []).filter((subscriber) =>
     subscriber.email.toLowerCase().includes(search),
   );
@@ -115,14 +145,9 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
         <Switch
           checked={subscriber.isActive}
           aria-label={`Abonnement de ${subscriber.email}`}
-          onCheckedChange={async (checked) => {
-            try {
-              await newsletterApi.update(subscriber.id, checked);
-              await refresh();
-            } catch (cause) {
-              toast.error(errorMessage(cause));
-            }
-          }}
+          onCheckedChange={(checked) =>
+            toggleSubscriber.mutate({ id: subscriber.id, isActive: checked })
+          }
         />
       ),
       sortValue: (subscriber) => (subscriber.isActive ? 1 : 0),
@@ -352,12 +377,29 @@ function useTeamUserActions(user: TeamUser) {
   const manageable = me.role === "super_admin" || user.role !== "super_admin";
   const self = me.id === user.id;
 
-  const run = async (action: () => Promise<unknown>, success: string) => {
+  const run = async (
+    action: () => Promise<unknown>,
+    success: string,
+    optimisticUser?: TeamUser,
+  ) => {
+    const queryKey = usersQuery().queryKey;
+    await queryClient.cancelQueries({ queryKey });
+    const previousUsers = queryClient.getQueryData<TeamUser[]>(queryKey);
+    if (optimisticUser && previousUsers) {
+      queryClient.setQueryData<TeamUser[]>(
+        queryKey,
+        previousUsers.map((currentUser) =>
+          currentUser.id === optimisticUser.id ? optimisticUser : currentUser,
+        ),
+      );
+    }
+
     try {
       await action();
       toast.success(success);
       await refresh();
     } catch (cause) {
+      if (previousUsers) queryClient.setQueryData(queryKey, previousUsers);
       toast.error(errorMessage(cause));
     }
   };
@@ -403,6 +445,7 @@ function TeamAccessCell({ user }: { user: TeamUser }) {
         void run(
           () => usersApi.update(user.id, { isActive: checked }),
           checked ? "Accès rétabli." : "Accès suspendu.",
+          { ...user, isActive: checked },
         )
       }
     />
