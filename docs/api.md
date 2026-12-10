@@ -2,7 +2,7 @@
 
 Base : `/api/v1`. Corps JSON, dates ISO 8601 (UTC), identifiants UUID. Les fichiers sont renvoyés en adresses complètes ; on renvoie à l'API soit l'adresse reçue, soit le chemin `/uploads/…`.
 
-Le contrat OpenAPI de référence est [`backoffice/backend/openapi.yaml`](../backoffice/backend/openapi.yaml). Les types TypeScript des deux frontends en sont générés (`src/lib/api/schema.d.ts`, à ne pas modifier à la main) : après toute modification du contrat, lancer `npm run generate:api-types` à la racine et committer les fichiers générés. La CI lance `npm run check:api-types` et échoue si les types générés ont divergé du contrat.
+Le contrat OpenAPI de référence est [`backoffice/backend/openapi.yaml`](../backoffice/backend/openapi.yaml). Les types TypeScript des deux frontends en sont générés (`src/lib/api/schema.d.ts`, à ne pas modifier à la main) : après toute modification du contrat, lancer `npm run generate:api-types` à la racine et committer les fichiers générés. La CI lance `npm run check:api-types` et échoue si les types générés ont divergé du contrat. Des tests de l'API (`openapiContract.test.ts`) valident en outre des réponses réelles (session, page publique, demandes, erreur de validation) contre les schémas du YAML, pour que l'API et le contrat ne divergent pas en silence.
 
 ## Erreurs
 
