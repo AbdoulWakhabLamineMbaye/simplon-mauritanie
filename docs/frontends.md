@@ -32,6 +32,7 @@ src/
 Principes :
 
 - **Les données d'une page sont chargées côté serveur** dans le `loader` de la route : le HTML envoyé contient le contenu (SEO). Chaque appel a une valeur de repli (`settle`) : une API indisponible affiche une page dégradée, jamais une erreur.
+- **Types d'API générés** depuis le contrat OpenAPI (`backoffice/backend/openapi.yaml`) : `src/lib/api/schema.d.ts` ne se modifie pas à la main ; après un changement de contrat, lancer `npm run generate:api-types` à la racine (la CI vérifie avec `npm run check:api-types`).
 - **Tout ce qui s'affiche vient du back-office** : textes des sections, collections, paramètres (coordonnées, réseaux sociaux, bandeau cookies). Les composants ne contiennent que des libellés d'interface.
 - **Mises à jour en direct** : le site écoute `GET /content-updates` et relit ses chargeurs après une publication.
 - **Accessibilité** : lien d'évitement, titres hiérarchisés, libellés de formulaires, focus visibles, animations désactivées si le visiteur réduit les animations.
@@ -66,6 +67,7 @@ Principes :
 - **Les permissions de la session** (renvoyées par l'API) masquent menus et actions ; l'API refuse de toute façon ce qui n'est pas permis.
 - Session expirée : retour à la connexion, puis à la page en cours.
 - Données mises en cache et invalidées par TanStack Query après chaque modification. Les clés vivent dans `lib/query-keys.ts` (une règle ESLint interdit les tableaux écrits à la main) et les requêtes sont déclarées par des fabriques `queryOptions` dans `lib/queries.ts`.
+- **Types d'API générés** depuis le contrat OpenAPI (`backoffice/backend/openapi.yaml`) : `src/lib/api/schema.d.ts` ne se modifie pas à la main ; après un changement de contrat, lancer `npm run generate:api-types` à la racine (la CI vérifie avec `npm run check:api-types`).
 - **Filtres et pagination dans l'adresse** : chaque liste décrit ses filtres dans `validateSearch` (helpers de `lib/filters.ts`) et les affiche avec la barre commune `FilterBar`. Un rechargement ou le bouton Précédent restitue les mêmes filtres et la même page.
 
 ### Commandes

@@ -2,6 +2,8 @@
 
 Base : `/api/v1`. Corps JSON, dates ISO 8601 (UTC), identifiants UUID. Les fichiers sont renvoyés en adresses complètes ; on renvoie à l'API soit l'adresse reçue, soit le chemin `/uploads/…`.
 
+Le contrat OpenAPI de référence est [`backoffice/backend/openapi.yaml`](../backoffice/backend/openapi.yaml). Les types TypeScript des deux frontends en sont générés (`src/lib/api/schema.d.ts`, à ne pas modifier à la main) : après toute modification du contrat, lancer `npm run generate:api-types` à la racine et committer les fichiers générés. La CI lance `npm run check:api-types` et échoue si les types générés ont divergé du contrat.
+
 ## Erreurs
 
 Toute erreur a la forme `{ "error": { "code": "…", "message": "…" } }`. Le message est rédigé pour l'utilisateur, en français. Les erreurs de validation (`INVALID_INPUT`) ajoutent `fields: [{ "field": "…", "message": "…" }]`, où `field` est le chemin du champ refusé (par exemple `email` ou `content.2.text`) et `message` sa raison ; le back-office s'en sert pour surligner chaque champ fautif.

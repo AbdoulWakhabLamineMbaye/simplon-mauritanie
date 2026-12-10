@@ -14,6 +14,8 @@
     "dev:admin": "npm run dev --prefix backoffice/frontend",
     "db:up": "npm run db:up --prefix backoffice/backend",
     "db:seed": "npm run db:seed --prefix backoffice/backend",
+    "generate:api-types": "node scripts/generate-api-types.mjs",
+    "check:api-types": "node scripts/generate-api-types.mjs --check",
     "test": "npm test --prefix backoffice/backend && npm test --prefix frontend && npm test --prefix backoffice/frontend",
     "lint": "npm run lint --prefix frontend && npm run lint --prefix backoffice/frontend",
     "build": "npm run build --prefix backoffice/backend && npm run build --prefix frontend && npm run build --prefix backoffice/frontend",

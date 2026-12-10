@@ -10,3 +10,6 @@ pnpm-lock.yaml
 package-lock.json
 bun.lock
 routeTree.gen.ts
+
+# Types générés depuis le contrat OpenAPI
+src/lib/api/schema.d.ts
