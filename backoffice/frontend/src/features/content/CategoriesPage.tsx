@@ -13,9 +13,10 @@ import {
   PageHeader,
   Panel,
 } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apiFieldErrors, errorMessage, withoutFieldErrors } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { categoriesApi } from "@/lib/api/endpoints";
 import type { TrainingCategory } from "@/lib/api/types";
 import { useFilterNavigation } from "@/lib/filters";
@@ -28,7 +29,7 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
   const [name, setName] = useState(category.name);
   const [description, setDescription] = useState(category.description);
   const [order, setOrder] = useState(category.displayOrder);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const rowErrors = useFieldErrors(`category-${category.id}`);
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.all() }),
@@ -39,13 +40,13 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
 
   const save = useMutation({
     mutationFn: () => categoriesApi.update(category.id, { name, description, displayOrder: order }),
-    onMutate: () => setFieldErrors({}),
+    onMutate: () => rowErrors.reset(),
     onSuccess: () => {
       toast.success("Catégorie enregistrée.");
       void refresh();
     },
     onError: (cause) => {
-      setFieldErrors(apiFieldErrors(cause));
+      rowErrors.fromError(cause);
       toast.error(errorMessage(cause));
     },
   });
@@ -57,27 +58,30 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
           value={name}
           onChange={(event) => {
             setName(event.target.value);
-            setFieldErrors((current) => withoutFieldErrors(current, "name"));
+            rowErrors.clear("name");
           }}
           aria-label="Nom"
-          aria-invalid={Boolean(fieldErrors["name"]) || undefined}
-          className={fieldErrors["name"] ? "border-destructive" : undefined}
+          {...rowErrors.props("name")}
+          className={rowErrors.errors["name"] ? "border-destructive" : undefined}
         />
-        <FieldError message={fieldErrors["name"]} />
+        <FieldError id={rowErrors.errorId("name")} message={rowErrors.errors["name"]} />
       </div>
       <div className="space-y-1">
         <Input
           value={description}
           onChange={(event) => {
             setDescription(event.target.value);
-            setFieldErrors((current) => withoutFieldErrors(current, "description"));
+            rowErrors.clear("description");
           }}
           aria-label="Description"
           placeholder="Description"
-          aria-invalid={Boolean(fieldErrors["description"]) || undefined}
-          className={fieldErrors["description"] ? "border-destructive" : undefined}
+          {...rowErrors.props("description")}
+          className={rowErrors.errors["description"] ? "border-destructive" : undefined}
         />
-        <FieldError message={fieldErrors["description"]} />
+        <FieldError
+          id={rowErrors.errorId("description")}
+          message={rowErrors.errors["description"]}
+        />
       </div>
       <div className="space-y-1">
         <Input
@@ -86,13 +90,16 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
           value={order}
           onChange={(event) => {
             setOrder(Number(event.target.value));
-            setFieldErrors((current) => withoutFieldErrors(current, "displayOrder"));
+            rowErrors.clear("displayOrder");
           }}
           aria-label="Ordre"
-          aria-invalid={Boolean(fieldErrors["displayOrder"]) || undefined}
-          className={fieldErrors["displayOrder"] ? "border-destructive" : undefined}
+          {...rowErrors.props("displayOrder")}
+          className={rowErrors.errors["displayOrder"] ? "border-destructive" : undefined}
         />
-        <FieldError message={fieldErrors["displayOrder"]} />
+        <FieldError
+          id={rowErrors.errorId("displayOrder")}
+          message={rowErrors.errors["displayOrder"]}
+        />
       </div>
       <div className="flex gap-2">
         <Button size="sm" variant="outline" onClick={() => save.mutate()} disabled={save.isPending}>
@@ -131,7 +138,7 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
   const canDelete = useCan("content.delete");
   const categories = useQuery(categoriesQuery());
   const [name, setName] = useState("");
-  const [createFieldErrors, setCreateFieldErrors] = useState<Record<string, string>>({});
+  const createErrors = useFieldErrors("new-category");
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/categories", filters);
   const visible = (categories.data ?? []).filter((category) =>
@@ -148,7 +155,7 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
         description: "",
         displayOrder: (categories.data?.length ?? 0) + 1,
       }),
-    onMutate: () => setCreateFieldErrors({}),
+    onMutate: () => createErrors.reset(),
     onSuccess: () => {
       setName("");
       toast.success("Catégorie ajoutée.");
@@ -158,7 +165,7 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
       });
     },
     onError: (cause) => {
-      setCreateFieldErrors(apiFieldErrors(cause));
+      createErrors.fromError(cause);
       toast.error(errorMessage(cause));
     },
   });
@@ -182,14 +189,14 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
               value={name}
               onChange={(event) => {
                 setName(event.target.value);
-                setCreateFieldErrors((current) => withoutFieldErrors(current, "name"));
+                createErrors.clear("name");
               }}
               placeholder="Nom de la catégorie"
               aria-label="Nom de la catégorie"
-              aria-invalid={Boolean(createFieldErrors["name"]) || undefined}
-              className={createFieldErrors["name"] ? "border-destructive" : undefined}
+              {...createErrors.props("name")}
+              className={createErrors.errors["name"] ? "border-destructive" : undefined}
             />
-            <FieldError message={createFieldErrors["name"]} />
+            <FieldError id={createErrors.errorId("name")} message={createErrors.errors["name"]} />
           </div>
           <Button type="submit" disabled={create.isPending}>
             <Plus className="size-4" /> Ajouter
