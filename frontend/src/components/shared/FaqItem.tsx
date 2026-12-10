@@ -13,7 +13,7 @@ export function FaqItem({ faq }: { faq: Faq }) {
       value={faq.id}
       className="overflow-hidden rounded-xl border-none bg-card shadow-[0_10px_30px_-20px_rgba(0,0,0,0.45)] ring-1 ring-border/60 dark:bg-background"
     >
-      <AccordionTrigger className="group/faq gap-4 px-5 py-4 text-left text-base font-bold text-brand-blue transition-colors hover:no-underline data-[state=open]:bg-brand-accent data-[state=open]:text-white dark:text-foreground dark:data-[state=open]:text-white [&>svg]:hidden">
+      <AccordionTrigger className="group/faq gap-4 px-5 py-4 text-left text-base font-bold text-brand-blue transition-colors hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current data-[state=open]:bg-brand-accent data-[state=open]:text-white dark:text-foreground dark:data-[state=open]:text-white [&>svg]:hidden">
         {faq.question}
         <span
           aria-hidden="true"
