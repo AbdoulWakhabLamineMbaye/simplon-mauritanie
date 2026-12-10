@@ -12,6 +12,7 @@ import {
   ConfirmButton,
   EmptyState,
   ErrorState,
+  FieldError,
   Loading,
   PageHeader,
   Panel,
@@ -33,7 +34,7 @@ import { Switch } from "@/components/ui/switch";
 import { isValidPassword, PASSWORD_RULE } from "@/lib/password";
 
 import { ACTIVITY_ACTIONS } from "@/lib/activity";
-import { downloadFile, errorMessage } from "@/lib/api/client";
+import { apiFieldErrors, downloadFile, errorMessage, withoutFieldErrors } from "@/lib/api/client";
 import {
   activityApi,
   newsletterApi,
@@ -288,6 +289,7 @@ function InviteDialog() {
   const queryClient = useQueryClient();
   const me = useCurrentUser();
   const [open, setOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [user, setUser] = useState<NewTeamUser>({
     email: "",
     firstName: "",
@@ -297,24 +299,40 @@ function InviteDialog() {
   });
   const invite = useMutation({
     mutationFn: () => usersApi.create(user),
+    onMutate: () => setFieldErrors({}),
     onSuccess: () => {
       toast.success("Compte créé : un lien d’activation a été envoyé par e-mail.");
       setOpen(false);
       setUser({ email: "", firstName: "", lastName: "", phone: "+222 ", role: "editor" });
       void queryClient.invalidateQueries({ queryKey: queryKeys.users.all() });
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause) => {
+      setFieldErrors(apiFieldErrors(cause));
+      toast.error(errorMessage(cause));
+    },
   });
   const field = (key: keyof NewTeamUser, label: string, type = "text") => (
     <div className="space-y-2">
-      <Label htmlFor={`invite-${key}`}>{label}</Label>
+      <Label
+        htmlFor={`invite-${key}`}
+        className={fieldErrors[key] ? "text-destructive" : undefined}
+      >
+        {label}
+      </Label>
       <Input
         id={`invite-${key}`}
         type={type}
         required
         value={user[key]}
-        onChange={(event) => setUser({ ...user, [key]: event.target.value })}
+        onChange={(event) => {
+          setUser({ ...user, [key]: event.target.value });
+          setFieldErrors((current) => withoutFieldErrors(current, key));
+        }}
+        aria-invalid={Boolean(fieldErrors[key]) || undefined}
+        aria-describedby={fieldErrors[key] ? `invite-${key}-error` : undefined}
+        className={fieldErrors[key] ? "border-destructive" : undefined}
       />
+      <FieldError id={`invite-${key}-error`} message={fieldErrors[key]} />
     </div>
   );
 
@@ -343,12 +361,22 @@ function InviteDialog() {
           </div>
           {field("phone", "Téléphone", "tel")}
           <div className="space-y-2">
-            <Label htmlFor="invite-role">Rôle</Label>
+            <Label
+              htmlFor="invite-role"
+              className={fieldErrors["role"] ? "text-destructive" : undefined}
+            >
+              Rôle
+            </Label>
             <select
               id="invite-role"
               value={user.role}
-              onChange={(event) => setUser({ ...user, role: event.target.value as Role })}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              onChange={(event) => {
+                setUser({ ...user, role: event.target.value as Role });
+                setFieldErrors((current) => withoutFieldErrors(current, "role"));
+              }}
+              aria-invalid={Boolean(fieldErrors["role"]) || undefined}
+              aria-describedby={fieldErrors["role"] ? "invite-role-error" : undefined}
+              className={`h-10 w-full rounded-md border bg-background px-3 text-sm ${fieldErrors["role"] ? "border-destructive" : "border-input"}`}
             >
               {ROLES.filter((role) => role !== "super_admin" || me.role === "super_admin").map(
                 (role) => (
@@ -358,6 +386,7 @@ function InviteDialog() {
                 ),
               )}
             </select>
+            <FieldError id="invite-role-error" message={fieldErrors["role"]} />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={invite.isPending}>
@@ -666,6 +695,8 @@ export function ProfilePage() {
   const profile = useQuery(profileQuery());
   const [values, setValues] = useState({ firstName: "", lastName: "", phone: "", photo: "" });
   const [passwords, setPasswords] = useState({ current: "", next: "" });
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [passwordErrors, setPasswordErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (profile.data) {
@@ -680,18 +711,23 @@ export function ProfilePage() {
 
   const save = useMutation({
     mutationFn: () => profileApi.update({ ...values, photo: values.photo || null }),
+    onMutate: () => setFieldErrors({}),
     onSuccess: () => {
       toast.success("Profil enregistré.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.session.current() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause) => {
+      setFieldErrors(apiFieldErrors(cause));
+      toast.error(errorMessage(cause));
+    },
   });
 
   async function changePassword(event: FormEvent) {
     event.preventDefault();
+    setPasswordErrors({});
     if (!isValidPassword(passwords.next)) {
-      toast.error(`Le mot de passe doit contenir ${PASSWORD_RULE}.`);
+      setPasswordErrors({ next: `Le mot de passe doit contenir ${PASSWORD_RULE}.` });
       return;
     }
     try {
@@ -699,6 +735,11 @@ export function ProfilePage() {
       setPasswords({ current: "", next: "" });
       toast.success("Mot de passe modifié. Vos autres sessions ont été fermées.");
     } catch (cause) {
+      const errors = apiFieldErrors(cause);
+      setPasswordErrors({
+        ...(errors["currentPassword"] ? { current: errors["currentPassword"] } : {}),
+        ...(errors["newPassword"] ? { next: errors["newPassword"] } : {}),
+      });
       toast.error(errorMessage(cause));
     }
   }
@@ -724,32 +765,73 @@ export function ProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {(["firstName", "lastName"] as const).map((key) => (
                 <div key={key} className="space-y-2">
-                  <Label htmlFor={`profile-${key}`}>{key === "firstName" ? "Prénom" : "Nom"}</Label>
+                  <Label
+                    htmlFor={`profile-${key}`}
+                    className={fieldErrors[key] ? "text-destructive" : undefined}
+                  >
+                    {key === "firstName" ? "Prénom" : "Nom"}
+                  </Label>
                   <Input
                     id={`profile-${key}`}
                     value={values[key]}
-                    onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+                    onChange={(event) => {
+                      setValues({ ...values, [key]: event.target.value });
+                      setFieldErrors((current) => withoutFieldErrors(current, key));
+                    }}
+                    aria-invalid={Boolean(fieldErrors[key]) || undefined}
+                    aria-describedby={fieldErrors[key] ? `profile-${key}-error` : undefined}
+                    className={fieldErrors[key] ? "border-destructive" : undefined}
                   />
+                  <FieldError id={`profile-${key}-error`} message={fieldErrors[key]} />
                 </div>
               ))}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profile-phone">Téléphone</Label>
+              <Label
+                htmlFor="profile-phone"
+                className={fieldErrors["phone"] ? "text-destructive" : undefined}
+              >
+                Téléphone
+              </Label>
               <Input
                 id="profile-phone"
                 type="tel"
                 value={values.phone}
-                onChange={(event) => setValues({ ...values, phone: event.target.value })}
+                onChange={(event) => {
+                  setValues({ ...values, phone: event.target.value });
+                  setFieldErrors((current) => withoutFieldErrors(current, "phone"));
+                }}
+                aria-invalid={Boolean(fieldErrors["phone"]) || undefined}
+                aria-describedby={fieldErrors["phone"] ? "profile-phone-error" : undefined}
+                className={fieldErrors["phone"] ? "border-destructive" : undefined}
               />
+              <FieldError id="profile-phone-error" message={fieldErrors["phone"]} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profile-photo">Photo</Label>
-              <MediaInput
-                id="profile-photo"
-                kind="images"
-                value={values.photo}
-                onChange={(photo) => setValues({ ...values, photo })}
-              />
+              <Label
+                htmlFor="profile-photo"
+                className={fieldErrors["photo"] ? "text-destructive" : undefined}
+              >
+                Photo
+              </Label>
+              <div
+                className={
+                  fieldErrors["photo"]
+                    ? "rounded-xl ring-2 ring-destructive ring-offset-2"
+                    : undefined
+                }
+              >
+                <MediaInput
+                  id="profile-photo"
+                  kind="images"
+                  value={values.photo}
+                  onChange={(photo) => {
+                    setValues({ ...values, photo });
+                    setFieldErrors((current) => withoutFieldErrors(current, "photo"));
+                  }}
+                />
+              </div>
+              <FieldError id="profile-photo-error" message={fieldErrors["photo"]} />
             </div>
             <Button type="submit" disabled={save.isPending}>
               <Save className="size-4" /> Enregistrer
@@ -759,27 +841,51 @@ export function ProfilePage() {
         <Panel title="Mot de passe">
           <form className="space-y-4" onSubmit={(event) => void changePassword(event)}>
             <div className="space-y-2">
-              <Label htmlFor="current-password">Mot de passe actuel</Label>
+              <Label
+                htmlFor="current-password"
+                className={passwordErrors["current"] ? "text-destructive" : undefined}
+              >
+                Mot de passe actuel
+              </Label>
               <Input
                 id="current-password"
                 type="password"
                 autoComplete="current-password"
                 required
                 value={passwords.current}
-                onChange={(event) => setPasswords({ ...passwords, current: event.target.value })}
+                onChange={(event) => {
+                  setPasswords({ ...passwords, current: event.target.value });
+                  setPasswordErrors((current) => withoutFieldErrors(current, "current"));
+                }}
+                aria-invalid={Boolean(passwordErrors["current"]) || undefined}
+                aria-describedby={passwordErrors["current"] ? "current-password-error" : undefined}
+                className={passwordErrors["current"] ? "border-destructive" : undefined}
               />
+              <FieldError id="current-password-error" message={passwordErrors["current"]} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="new-password">Nouveau mot de passe</Label>
+              <Label
+                htmlFor="new-password"
+                className={passwordErrors["next"] ? "text-destructive" : undefined}
+              >
+                Nouveau mot de passe
+              </Label>
               <Input
                 id="new-password"
                 type="password"
                 autoComplete="new-password"
                 required
                 value={passwords.next}
-                onChange={(event) => setPasswords({ ...passwords, next: event.target.value })}
+                onChange={(event) => {
+                  setPasswords({ ...passwords, next: event.target.value });
+                  setPasswordErrors((current) => withoutFieldErrors(current, "next"));
+                }}
+                aria-invalid={Boolean(passwordErrors["next"]) || undefined}
+                aria-describedby={passwordErrors["next"] ? "new-password-error" : undefined}
+                className={passwordErrors["next"] ? "border-destructive" : undefined}
               />
               <p className="text-xs text-muted-foreground">{PASSWORD_RULE}.</p>
+              <FieldError id="new-password-error" message={passwordErrors["next"]} />
             </div>
             <Button type="submit">Changer le mot de passe</Button>
           </form>

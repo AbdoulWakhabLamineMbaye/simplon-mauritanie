@@ -4,7 +4,7 @@ Base : `/api/v1`. Corps JSON, dates ISO 8601 (UTC), identifiants UUID. Les fichi
 
 ## Erreurs
 
-Toute erreur a la forme `{ "error": { "code": "…", "message": "…" } }`. Le message est rédigé pour l'utilisateur, en français.
+Toute erreur a la forme `{ "error": { "code": "…", "message": "…" } }`. Le message est rédigé pour l'utilisateur, en français. Les erreurs de validation (`INVALID_INPUT`) ajoutent `fields: [{ "field": "…", "message": "…" }]`, où `field` est le chemin du champ refusé (par exemple `email` ou `content.2.text`) et `message` sa raison ; le back-office s'en sert pour surligner chaque champ fautif.
 
 | Statut | Codes fréquents |
 | --- | --- |

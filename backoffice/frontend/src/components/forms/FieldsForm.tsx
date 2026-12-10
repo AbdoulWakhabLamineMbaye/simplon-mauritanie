@@ -10,6 +10,7 @@ import {
   RichBlocksInput,
   StringsInput,
 } from "@/components/forms/inputs";
+import { FieldError } from "@/components/shared/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { emptyValue, type FormField, type FormValues, type ReferenceSource } from "@/lib/fields";
 import { ICON_NAMES } from "@/lib/icons";
 import { referenceQuery } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 
 const selectClass =
   "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -28,17 +30,23 @@ function ReferenceSelect({
   source,
   value,
   onChange,
+  invalid = false,
+  describedBy,
 }: {
   id: string;
   source: ReferenceSource;
   value: string;
   onChange: (value: string) => void;
+  invalid?: boolean;
+  describedBy?: string | undefined;
 }) {
   const { data = [] } = useQuery(referenceQuery(source));
   return (
     <select
       id={id}
-      className={selectClass}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      className={cn(selectClass, invalid && "border-destructive")}
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
@@ -52,20 +60,45 @@ function ReferenceSelect({
   );
 }
 
+/** Erreurs des sous-champs d'un élément de liste, préfixe retiré (`champ.2.titre` → `titre`). */
+function scopedFieldErrors(
+  errors: Record<string, string> | undefined,
+  prefix: string,
+): Record<string, string> | undefined {
+  if (!errors) return undefined;
+  const scoped = Object.fromEntries(
+    Object.entries(errors)
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([key, message]) => [key.slice(prefix.length), message]),
+  );
+  return Object.keys(scoped).length > 0 ? scoped : undefined;
+}
+
 /** Liste d'éléments structurés (chiffres, étapes, cartes…) : chaque élément reprend les sous-champs du modèle. */
 function ListInput({
   field,
   value,
   onChange,
+  errors,
+  invalid = false,
 }: {
   field: Extract<FormField, { type: "list" }>;
   value: FormValues[];
   onChange: (value: FormValues[]) => void;
+  errors?: Record<string, string> | undefined;
+  invalid?: boolean;
 }) {
   return (
-    <div className="space-y-3">
+    <div className={cn("space-y-3", invalid && "rounded-xl ring-2 ring-destructive ring-offset-2")}>
       {value.map((item, index) => (
-        <fieldset key={index} className="rounded-xl border border-border bg-background p-4">
+        <fieldset
+          key={index}
+          className={cn(
+            "rounded-xl border border-border bg-background p-4",
+            scopedFieldErrors(errors, `${field.name}.${index}.`) &&
+              "border-destructive ring-2 ring-destructive ring-offset-2",
+          )}
+        >
           <div className="mb-3 flex items-center justify-between">
             <legend className="text-sm font-bold text-foreground">
               {field.itemLabel} {index + 1}
@@ -90,6 +123,7 @@ function ListInput({
           <FieldsForm
             fields={field.fields}
             values={item}
+            errors={scopedFieldErrors(errors, `${field.name}.${index}.`)}
             onChange={(next) => onChange(value.map((current, i) => (i === index ? next : current)))}
             compact
           />
@@ -119,14 +153,21 @@ function FieldInput({
   value,
   onChange,
   id,
+  invalid = false,
+  describedBy,
+  errors,
 }: {
   field: FormField;
   value: unknown;
   onChange: (value: unknown) => void;
   id: string;
+  invalid?: boolean;
+  describedBy?: string | undefined;
+  errors?: Record<string, string> | undefined;
 }) {
   const text =
     typeof value === "string" ? value : value === null || value === undefined ? "" : String(value);
+  const invalidClass = invalid ? "border-destructive focus-visible:ring-destructive" : undefined;
   switch (field.type) {
     case "text":
     case "url":
@@ -137,6 +178,9 @@ function FieldInput({
           maxLength={field.type === "text" ? field.max : 2048}
           placeholder={field.type === "url" ? "https://… ou /page-du-site" : undefined}
           onChange={(event) => onChange(event.target.value)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={invalidClass}
         />
       );
     case "textarea":
@@ -147,6 +191,9 @@ function FieldInput({
           maxLength={field.max}
           rows={field.rows ?? 5}
           onChange={(event) => onChange(event.target.value)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={invalidClass}
         />
       );
     case "number":
@@ -160,10 +207,22 @@ function FieldInput({
           onChange={(event) =>
             onChange(event.target.value === "" ? null : Number(event.target.value))
           }
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={invalidClass}
         />
       );
     case "boolean":
-      return <Switch id={id} checked={value === true} onCheckedChange={onChange} />;
+      return (
+        <Switch
+          id={id}
+          checked={value === true}
+          onCheckedChange={onChange}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={invalid ? "ring-2 ring-destructive ring-offset-2" : undefined}
+        />
+      );
     case "date":
       return (
         <Input
@@ -171,6 +230,9 @@ function FieldInput({
           type="date"
           value={text}
           onChange={(event) => onChange(event.target.value)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={invalidClass}
         />
       );
     case "datetime":
@@ -180,13 +242,18 @@ function FieldInput({
           type="datetime-local"
           value={text}
           onChange={(event) => onChange(event.target.value)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={invalidClass}
         />
       );
     case "select":
       return (
         <select
           id={id}
-          className={selectClass}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={cn(selectClass, invalid && "border-destructive")}
           value={text}
           onChange={(event) => onChange(event.target.value)}
         >
@@ -202,7 +269,9 @@ function FieldInput({
       return (
         <select
           id={id}
-          className={selectClass}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={cn(selectClass, invalid && "border-destructive")}
           value={text}
           onChange={(event) => onChange(event.target.value)}
         >
@@ -215,42 +284,69 @@ function FieldInput({
         </select>
       );
     case "image":
-      return <MediaInput id={id} kind="images" value={text} onChange={onChange} />;
     case "document":
-      return <MediaInput id={id} kind="documents" value={text} onChange={onChange} />;
     case "video":
-      return <MediaInput id={id} kind="videos" value={text} onChange={onChange} />;
     case "images":
-      return (
-        <ImagesInput
-          value={Array.isArray(value) ? (value as string[]) : []}
-          max={field.max ?? 12}
-          onChange={onChange}
-        />
-      );
     case "strings":
-      return (
-        <StringsInput
-          value={Array.isArray(value) ? (value as string[]) : []}
-          max={field.max ?? 15}
-          onChange={onChange}
-        />
+    case "richtext": {
+      const composite = (
+        <>
+          {field.type === "image" && (
+            <MediaInput id={id} kind="images" value={text} onChange={onChange} />
+          )}
+          {field.type === "document" && (
+            <MediaInput id={id} kind="documents" value={text} onChange={onChange} />
+          )}
+          {field.type === "video" && (
+            <MediaInput id={id} kind="videos" value={text} onChange={onChange} />
+          )}
+          {field.type === "images" && (
+            <ImagesInput
+              value={Array.isArray(value) ? (value as string[]) : []}
+              max={field.max ?? 12}
+              onChange={onChange}
+            />
+          )}
+          {field.type === "strings" && (
+            <StringsInput
+              value={Array.isArray(value) ? (value as string[]) : []}
+              max={field.max ?? 15}
+              onChange={onChange}
+            />
+          )}
+          {field.type === "richtext" && (
+            <RichBlocksInput
+              value={Array.isArray(value) ? (value as never[]) : []}
+              onChange={onChange}
+            />
+          )}
+        </>
       );
-    case "richtext":
-      return (
-        <RichBlocksInput
-          value={Array.isArray(value) ? (value as never[]) : []}
-          onChange={onChange}
-        />
+      return invalid ? (
+        <div className="rounded-xl ring-2 ring-destructive ring-offset-2">{composite}</div>
+      ) : (
+        composite
       );
+    }
     case "reference":
-      return <ReferenceSelect id={id} source={field.source} value={text} onChange={onChange} />;
+      return (
+        <ReferenceSelect
+          id={id}
+          source={field.source}
+          value={text}
+          onChange={onChange}
+          invalid={invalid}
+          describedBy={describedBy}
+        />
+      );
     case "list":
       return (
         <ListInput
           field={field}
           value={Array.isArray(value) ? (value as FormValues[]) : []}
           onChange={onChange}
+          errors={errors}
+          invalid={invalid}
         />
       );
   }
@@ -263,11 +359,13 @@ function FieldInput({
 export function FieldsForm({
   fields,
   values,
+  errors,
   onChange,
   compact = false,
 }: {
   fields: FormField[];
   values: FormValues;
+  errors?: Record<string, string> | undefined;
   onChange: (values: FormValues) => void;
   compact?: boolean;
 }) {
@@ -276,12 +374,16 @@ export function FieldsForm({
     <div className={compact ? "grid gap-4 md:grid-cols-2" : "space-y-6"}>
       {fields.map((field) => {
         const id = `${baseId}-${field.name}`;
+        const error = errors?.[field.name];
+        const helpId = field.help ? `${id}-help` : undefined;
+        const errorId = error ? `${id}-error` : undefined;
+        const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined;
         const wide =
           compact &&
           ["textarea", "list", "images", "richtext", "strings", "image"].includes(field.type);
         return (
           <div key={field.name} className={wide ? "space-y-2 md:col-span-2" : "space-y-2"}>
-            <Label htmlFor={id} className="font-semibold">
+            <Label htmlFor={id} className={cn("font-semibold", error && "text-destructive")}>
               {field.label}
               {field.required && <span className="text-brand-accent"> *</span>}
             </Label>
@@ -289,9 +391,17 @@ export function FieldsForm({
               field={field}
               id={id}
               value={values[field.name]}
+              invalid={Boolean(error)}
+              describedBy={describedBy}
+              errors={errors}
               onChange={(value) => onChange({ ...values, [field.name]: value })}
             />
-            {field.help && <p className="text-xs text-muted-foreground">{field.help}</p>}
+            {field.help && (
+              <p id={helpId} className="text-xs text-muted-foreground">
+                {field.help}
+              </p>
+            )}
+            <FieldError id={errorId} message={error} />
           </div>
         );
       })}

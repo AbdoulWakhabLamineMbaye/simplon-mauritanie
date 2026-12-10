@@ -3,6 +3,7 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api/client";
 import { sessionQuery } from "@/lib/session";
 import { routeTree } from "./routeTree.gen";
@@ -40,6 +41,7 @@ window.addEventListener(SESSION_EXPIRED_EVENT, () => {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
+      <ConnectionBanner />
       <RouterProvider router={router} />
     </QueryClientProvider>
   </StrictMode>,

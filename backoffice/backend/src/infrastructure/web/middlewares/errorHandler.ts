@@ -4,12 +4,23 @@ import { fr } from "zod/locales";
 import { DomainError, type DomainErrorKind } from "../../../domain/errors/DomainError.js";
 import { logger } from "../../../utils/logger.js";
 
-// Format d'erreur attendu par le frontend : { "error": { "code", "message" } } (voir API_CONTRACT.md).
+/** Erreur de validation rattachée à un champ (`content.2.text` pour un sous-champ de liste). */
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
+// Format d'erreur attendu par le frontend : { "error": { "code", "message", "fields"? } } (voir API_CONTRACT.md).
 export class HttpError extends Error {
   readonly status: number;
   readonly code: string;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    readonly fields: readonly FieldError[] = [],
+  ) {
     super(message);
     this.name = "HttpError";
     this.status = status;
@@ -148,6 +159,14 @@ function describePath(path: PropertyKey[]): string {
     .replaceAll(" › n°", " n°");
 }
 
+/** Champs refusés en clair, pour que le back-office surligne chaque champ fautif avec sa raison. */
+function validationFields(error: ZodError): FieldError[] {
+  return error.issues.map((issue) => ({
+    field: issue.path.map(String).join("."),
+    message: issue.message,
+  }));
+}
+
 /** Message qui nomme chaque champ refusé et la raison, au lieu d'un « données invalides » sans détail. */
 function describeValidationError(error: ZodError): string {
   const details = error.issues
@@ -170,7 +189,7 @@ function toHttpError(err: unknown): HttpError {
   }
 
   if (err instanceof ZodError) {
-    return new HttpError(400, "INVALID_INPUT", describeValidationError(err));
+    return new HttpError(400, "INVALID_INPUT", describeValidationError(err), validationFields(err));
   }
 
   // Erreurs levées par express.json() et express.raw() : JSON mal formé, corps trop volumineux, etc.
@@ -220,6 +239,10 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   }
 
   res.status(httpError.status).json({
-    error: { code: httpError.code, message: httpError.message },
+    error: {
+      code: httpError.code,
+      message: httpError.message,
+      ...(httpError.fields.length > 0 ? { fields: httpError.fields } : {}),
+    },
   });
 };
