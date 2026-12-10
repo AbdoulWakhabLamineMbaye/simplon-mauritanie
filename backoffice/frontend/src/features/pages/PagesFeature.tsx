@@ -135,9 +135,6 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       const queryKey = pagesQuery().queryKey;
       await queryClient.cancelQueries({ queryKey });
       const previousPages = queryClient.getQueryData<PageSummary[]>(queryKey);
-      const previousStatus = detail.data?.section.updatedAt
-        ? detail.data.section.status
-        : "published";
       if (previousPages) {
         queryClient.setQueryData<PageSummary[]>(
           queryKey,
@@ -155,7 +152,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
           ),
         );
       }
-      return { previousPages, previousStatus };
+      return { previousPages };
     },
     onSuccess: () => {
       toast.success("Section enregistrée : le site est à jour.");
@@ -165,7 +162,6 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     onError: (cause, _variables, context) => {
       if (context?.previousPages)
         queryClient.setQueryData(pagesQuery().queryKey, context.previousPages);
-      if (context) setStatus(context.previousStatus);
       const validationErrors = apiFieldErrors(cause);
       if (Object.keys(validationErrors).length > 0) setFieldErrors(validationErrors);
       toast.error(errorMessage(cause));
