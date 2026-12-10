@@ -21,14 +21,14 @@ import type {
   Training,
 } from "@/lib/api/types";
 import { filled } from "@/lib/content";
-import { CONTRACT_TYPE_LABELS, formatDate, TRAINING_FORMAT_LABELS } from "@/lib/format";
+import { CONTRACT_TYPE_LABELS, formatDate, plural, TRAINING_FORMAT_LABELS } from "@/lib/format";
 import { hasStarted } from "@/lib/intakes";
 import { cn } from "@/lib/utils";
 
 // Cartes des collections, partagées par l'accueil et les pages de liste (une seule présentation par contenu).
 
 const cardClass =
-  "group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.45)]";
+  "group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.45)]";
 
 /** Anneau de focus clavier des cartes cliquables (charte : rouge Simplon). */
 const focusRing =
@@ -304,7 +304,7 @@ export function AlbumCard({ album, onOpen }: { album: Album; onOpen: (album: Alb
           className="aspect-[4/3] w-full transition duration-700 motion-safe:group-hover:scale-105"
         />
         <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white">
-          {album.photos.length} photo{album.photos.length > 1 ? "s" : ""}
+          {plural(album.photos.length, "photo")}
         </span>
       </div>
       <span className="block p-5">

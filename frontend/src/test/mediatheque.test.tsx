@@ -68,10 +68,20 @@ describe("GallerySection", () => {
   it("ouvre la visionneuse sur la photo cliquée, parmi celles de la catégorie", async () => {
     await renderWithRouter(<GallerySection heading={heading} albums={albums} />);
     fireEvent.click(screen.getByRole("button", { name: "Graduation" }));
-    fireEvent.click(screen.getAllByRole("button", { name: /Agrandir la photo/ })[2]!);
+    // Chaque photo a son propre libellé : rang, total et album.
+    fireEvent.click(screen.getByRole("button", { name: "Agrandir la photo 3 sur 15 : Album 1" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Graduation")).toBeInTheDocument();
     expect(within(dialog).getByText("Photo 3 sur 15")).toBeInTheDocument();
+  });
+
+  it("montre les albums sans pastilles quand aucun n'a de catégorie", async () => {
+    await renderWithRouter(
+      <GallerySection heading={heading} albums={[album(0, "", 2), album(1, "", 1)]} />,
+    );
+    const gallery = screen.getByRole("region", { name: "Galerie" });
+    expect(within(gallery).queryByRole("group")).toBeNull();
+    expect(within(gallery).getByText("2 albums")).toBeInTheDocument();
   });
 
   it("ouvre un album dans la visionneuse sous « Tous »", async () => {

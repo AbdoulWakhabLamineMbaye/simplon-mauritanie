@@ -3,17 +3,15 @@ import { useId, useState } from "react";
 import { AlbumCard } from "@/components/cards";
 import { EmptyState } from "@/components/shared/blocks";
 import { Section } from "@/components/shared/layout";
-import { FilterPills, Paginator } from "@/components/shared/MediaControls";
-import { Lightbox } from "@/components/shared/PhotoGallery";
+import { FilterPills } from "@/components/shared/MediaControls";
+import { Lightbox, PhotoGrid } from "@/components/shared/PhotoGallery";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import type { Album } from "@/lib/api/types";
 import { filled, type Heading } from "@/lib/content";
+import { plural } from "@/lib/format";
 
 const ALL = "Tous";
 const PHOTOS_PER_PAGE = 12;
-
-/** Ce que la visionneuse montre : un album (« Tous ») ou les photos de la catégorie, à partir de `startAt`. */
-type Viewer = { title: string; photos: string[]; startAt: number };
 
 /**
  * Médiathèque › « Galerie » (Pages › Médiathèque › Galerie) : pastilles « Tous » et catégories. « Tous »
@@ -29,16 +27,13 @@ export function GallerySection({
 }) {
   const id = useId();
   const [category, setCategory] = useState(ALL);
-  const [page, setPage] = useState(0);
-  const [viewer, setViewer] = useState<Viewer | null>(null);
+  const [opened, setOpened] = useState<Album | null>(null);
 
   const withPhotos = albums.filter((album) => album.photos.length > 0);
   const categories = [...new Set(withPhotos.map((album) => album.category).filter(filled))];
   const photos = withPhotos
     .filter((album) => album.category === category)
-    .flatMap((album) => album.photos.map((src) => ({ src, alt: album.title })));
-  const pages = Math.max(1, Math.ceil(photos.length / PHOTOS_PER_PAGE));
-  const visible = photos.slice(page * PHOTOS_PER_PAGE, (page + 1) * PHOTOS_PER_PAGE);
+    .flatMap((album) => album.photos.map((src) => ({ src, caption: album.title })));
   const all = category === ALL;
 
   return (
@@ -58,10 +53,7 @@ export function GallerySection({
               label="Filtrer la galerie par catégorie"
               options={[ALL, ...categories]}
               value={category}
-              onChange={(next) => {
-                setCategory(next);
-                setPage(0);
-              }}
+              onChange={setCategory}
             />
           )}
           <p role="status" className="mt-6 text-sm text-muted-foreground">
@@ -73,60 +65,31 @@ export function GallerySection({
           {all ? (
             <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {withPhotos.map((album) => (
-                <AlbumCard
-                  key={album.id}
-                  album={album}
-                  onOpen={(opened) =>
-                    setViewer({ title: opened.title, photos: opened.photos, startAt: 0 })
-                  }
-                />
+                <AlbumCard key={album.id} album={album} onOpen={setOpened} />
               ))}
             </div>
           ) : (
-            <>
-              <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                {visible.map((photo, index) => (
-                  <li key={`${photo.src}-${index}`}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setViewer({
-                          title: category,
-                          photos: photos.map((item) => item.src),
-                          startAt: page * PHOTOS_PER_PAGE + index,
-                        })
-                      }
-                      aria-label={`Agrandir la photo : ${photo.alt}`}
-                      className="block w-full overflow-hidden rounded-2xl ring-1 ring-border/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
-                    >
-                      <img
-                        src={photo.src}
-                        alt=""
-                        loading="lazy"
-                        className="aspect-square w-full object-cover transition duration-500 motion-safe:hover:scale-105"
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <Paginator page={page} pages={pages} onChange={setPage} label="photos" />
-            </>
+            // `key` : une autre catégorie repart de la première page.
+            <PhotoGrid
+              key={category}
+              title={category}
+              photos={photos}
+              columns={4}
+              aspect="square"
+              perPage={PHOTOS_PER_PAGE}
+              className="mt-4"
+            />
           )}
         </>
       )}
-      {viewer && (
+      {opened && (
         <Lightbox
-          title={viewer.title}
-          photos={viewer.photos}
-          startAt={viewer.startAt}
+          title={opened.title}
+          photos={opened.photos}
           open
-          onOpenChange={(open) => !open && setViewer(null)}
+          onOpenChange={(open) => !open && setOpened(null)}
         />
       )}
     </Section>
   );
-}
-
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count > 1 ? "s" : ""}`;
 }
