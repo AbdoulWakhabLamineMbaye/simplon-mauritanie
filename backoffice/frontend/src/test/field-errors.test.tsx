@@ -122,6 +122,23 @@ describe("FieldsForm", () => {
 
     expect(screen.getByLabelText(/Places/)).not.toHaveAttribute("aria-invalid");
   });
+
+  it("relie l’erreur d’un champ média au champ par aria-describedby", () => {
+    render(
+      <FieldsForm
+        fields={[{ name: "photo", label: "Photo", type: "image" }]}
+        values={{ photo: "" }}
+        errors={{ photo: "Image requise" }}
+        onChange={() => undefined}
+      />,
+    );
+
+    const input = screen.getByLabelText(/Photo/);
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    const describedBy = input.getAttribute("aria-describedby");
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy!)).toHaveTextContent("Image requise");
+  });
 });
 
 describe("CollectionEditor", () => {

@@ -292,13 +292,34 @@ function FieldInput({
       const composite = (
         <>
           {field.type === "image" && (
-            <MediaInput id={id} kind="images" value={text} onChange={onChange} />
+            <MediaInput
+              id={id}
+              kind="images"
+              value={text}
+              onChange={onChange}
+              invalid={invalid}
+              describedBy={describedBy}
+            />
           )}
           {field.type === "document" && (
-            <MediaInput id={id} kind="documents" value={text} onChange={onChange} />
+            <MediaInput
+              id={id}
+              kind="documents"
+              value={text}
+              onChange={onChange}
+              invalid={invalid}
+              describedBy={describedBy}
+            />
           )}
           {field.type === "video" && (
-            <MediaInput id={id} kind="videos" value={text} onChange={onChange} />
+            <MediaInput
+              id={id}
+              kind="videos"
+              value={text}
+              onChange={onChange}
+              invalid={invalid}
+              describedBy={describedBy}
+            />
           )}
           {field.type === "images" && (
             <ImagesInput
