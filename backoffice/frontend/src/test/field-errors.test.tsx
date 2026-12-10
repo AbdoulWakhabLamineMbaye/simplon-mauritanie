@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { GraduationCap } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 const { getMock, updateMock, navigateMock, pageSectionMock, pageSaveMock } = vi.hoisted(() => ({
@@ -28,12 +28,64 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
 });
 
 import { FieldsForm } from "@/components/forms/FieldsForm";
+import { FieldError } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { CollectionEditor } from "@/features/content/ContentFeature";
 import { SectionEditor } from "@/features/pages/PagesFeature";
 import { ApiError } from "@/lib/api/client";
 import type { ContentItem, SessionUser } from "@/lib/api/types";
 import type { CollectionDefinition } from "@/lib/collections";
 import { sessionQuery } from "@/lib/session";
+
+function HookHarness() {
+  const [value, setValue] = useState("");
+  const field = useFieldErrors("test");
+  return (
+    <div>
+      <label htmlFor="test-nom">Nom</label>
+      <input
+        id="test-nom"
+        value={value}
+        onChange={(event) => {
+          setValue(event.target.value);
+          field.clear("nom");
+        }}
+        {...field.props("nom")}
+      />
+      <FieldError id={field.errorId("nom")} message={field.errors["nom"]} />
+      <button
+        type="button"
+        onClick={() =>
+          field.fromError(
+            new ApiError("Données invalides", 400, "INVALID_INPUT", [
+              { field: "nom", message: "Nom requis" },
+            ]),
+          )
+        }
+      >
+        Simuler une erreur API
+      </button>
+    </div>
+  );
+}
+
+describe("useFieldErrors", () => {
+  it("câble aria-invalid et aria-describedby, affiche le message API puis l'efface à la saisie", async () => {
+    render(<HookHarness />);
+
+    const input = screen.getByLabelText("Nom");
+    expect(input).not.toHaveAttribute("aria-invalid");
+
+    fireEvent.click(screen.getByRole("button", { name: /Simuler/ }));
+    await waitFor(() => expect(input).toHaveAttribute("aria-invalid", "true"));
+    expect(input).toHaveAttribute("aria-describedby", "test-nom-error");
+    expect(document.getElementById("test-nom-error")).toHaveTextContent("Nom requis");
+
+    fireEvent.change(input, { target: { value: "Aïcha" } });
+    await waitFor(() => expect(input).not.toHaveAttribute("aria-invalid"));
+    expect(screen.queryByText("Nom requis")).not.toBeInTheDocument();
+  });
+});
 
 describe("FieldsForm", () => {
   it("surligne le champ fautif et affiche son message, y compris dans une liste", () => {

@@ -13,9 +13,10 @@ import {
   Panel,
   PublicationBadge,
 } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { apiFieldErrors, errorMessage, withoutFieldErrors } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { pagesApi } from "@/lib/api/endpoints";
 import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
@@ -106,12 +107,10 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   const detail = useQuery(pageSectionQuery(pageId, sectionKey));
   const [values, setValues] = useState<FormValues>({});
   const [status, setStatus] = useState<PublicationStatus>("published");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const sectionErrors = useFieldErrors("", "content.");
 
   const updateValues = (next: FormValues) => {
-    setFieldErrors((current) =>
-      withoutFieldErrors(current, ...Object.keys(next).filter((key) => next[key] !== values[key])),
-    );
+    sectionErrors.clear(...Object.keys(next).filter((key) => next[key] !== values[key]));
     setValues(next);
   };
 
@@ -131,7 +130,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       status: PublicationStatus;
     }) => pagesApi.save(pageId, sectionKey, nextValues, nextStatus),
     onMutate: async ({ status: nextStatus }) => {
-      setFieldErrors({});
+      sectionErrors.reset();
       const queryKey = pagesQuery().queryKey;
       await queryClient.cancelQueries({ queryKey });
       const previousPages = queryClient.getQueryData<PageSummary[]>(queryKey);
@@ -162,8 +161,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     onError: (cause, _variables, context) => {
       if (context?.previousPages)
         queryClient.setQueryData(pagesQuery().queryKey, context.previousPages);
-      const validationErrors = apiFieldErrors(cause, "content.");
-      if (Object.keys(validationErrors).length > 0) setFieldErrors(validationErrors);
+      sectionErrors.fromError(cause);
       toast.error(errorMessage(cause));
     },
   });
@@ -219,7 +217,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         <FieldsForm
           fields={section.fields as FormField[]}
           values={values}
-          errors={fieldErrors}
+          errors={sectionErrors.errors}
           onChange={updateValues}
         />
       </Panel>

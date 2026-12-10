@@ -18,9 +18,10 @@ import {
   Panel,
   PublicationBadge,
 } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { apiFieldErrors, errorMessage, withoutFieldErrors } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { contentApi } from "@/lib/api/endpoints";
 
 import type { ContentItem, PublicationStatus } from "@/lib/api/types";
@@ -231,12 +232,10 @@ export function CollectionEditor({
     ...CREATE_DEFAULTS[collection.key],
   }));
   const [status, setStatus] = useState<PublicationStatus>("draft");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const contentErrors = useFieldErrors();
 
   const updateValues = (next: FormValues) => {
-    setFieldErrors((current) =>
-      withoutFieldErrors(current, ...Object.keys(next).filter((key) => next[key] !== values[key])),
-    );
+    contentErrors.clear(...Object.keys(next).filter((key) => next[key] !== values[key]));
     setValues(next);
   };
 
@@ -260,7 +259,7 @@ export function CollectionEditor({
         : contentApi.update(collection.path, collection.one, itemId, body);
     },
     onMutate: async ({ status: nextStatus }) => {
-      setFieldErrors({});
+      contentErrors.reset();
       const queryKey = contentListQuery(collection).queryKey;
       await queryClient.cancelQueries({ queryKey });
       const previousItems = queryClient.getQueryData<ContentItem[]>(queryKey);
@@ -292,8 +291,7 @@ export function CollectionEditor({
       if (context?.previousItems) {
         queryClient.setQueryData(contentListQuery(collection).queryKey, context.previousItems);
       }
-      const validationErrors = apiFieldErrors(cause);
-      if (Object.keys(validationErrors).length > 0) setFieldErrors(validationErrors);
+      contentErrors.fromError(cause);
       toast.error(errorMessage(cause));
     },
   });
@@ -385,7 +383,7 @@ export function CollectionEditor({
           <FieldsForm
             fields={collection.fields}
             values={values}
-            errors={fieldErrors}
+            errors={contentErrors.errors}
             onChange={updateValues}
           />
         </Panel>
