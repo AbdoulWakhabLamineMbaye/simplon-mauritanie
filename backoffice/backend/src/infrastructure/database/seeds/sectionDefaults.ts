@@ -424,7 +424,13 @@ export const SECTION_DEFAULTS: Record<string, Record<string, SectionContent>> = 
     hero: { eyebrow: "Simplon Mauritanie", title: "Nos offres et opportunités", description: "Les postes ouverts à Simplon Mauritanie." },
     empty: { title: "Aucune offre disponible", description: "Il n'y a actuellement aucune offre d'emploi active." },
   },
-  faq: { hero: { eyebrow: "FAQ", title: "Questions fréquentes", description: "Les réponses à vos questions." } },
+  faq: {
+    hero: { eyebrow: "Simplon Mauritanie", title: "FAQ ?", description: "Les réponses à vos questions." },
+    questions: {
+      title: "Besoin d'aide ? On vous répond !",
+      description: "Trouvez rapidement les réponses à vos questions les plus fréquentes sur nos formations et services.",
+    },
+  },
 
   contact: {
     hero: { eyebrow: "Contact", title: "Contactez-nous", description: "Une question ? Écrivez-nous, nous vous répondons." },

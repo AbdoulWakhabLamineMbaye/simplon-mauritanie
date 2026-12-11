@@ -746,7 +746,26 @@ export const PAGE_BLUEPRINTS: readonly PageBlueprint[] = [
       },
     ],
   },
-  { id: "faq", label: "FAQ", path: "/faq", permission: "content.edit", sections: [pageHero()] },
+  {
+    id: "faq",
+    label: "FAQ",
+    path: "/faq",
+    permission: "content.edit",
+    sections: [
+      {
+        ...pageHero(),
+        description: "Bandeau rouge incliné : la pastille reprend le sur-titre, puis le titre.",
+        fields: withHelp(pageHero().fields as ScalarField[], { description: NOT_SHOWN, imageUrl: NOT_SHOWN }),
+      },
+      {
+        key: "questions",
+        label: "Questions",
+        description:
+          "Titre centré et texte, puis toutes les questions publiées dans « FAQ », sur deux colonnes ; la première est ouverte.",
+        fields: withHelp(heading(), { eyebrow: NOT_SHOWN }),
+      },
+    ],
+  },
   {
     id: "contact",
     label: "Contact",

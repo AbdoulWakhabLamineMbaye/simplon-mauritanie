@@ -1,14 +1,10 @@
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 
+import { FaqItem } from "@/components/shared/FaqItem";
 import { Section } from "@/components/shared/layout";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Accordion } from "@/components/ui/accordion";
 import type { Faq } from "@/lib/api/types";
 import { filled, type Heading } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -57,24 +53,7 @@ export function DomainsFaq({ heading, faqs }: { heading: Heading | undefined; fa
         className="mx-auto mt-10 max-w-3xl space-y-4"
       >
         {visible.map((faq) => (
-          <AccordionItem
-            key={faq.id}
-            value={faq.id}
-            className="overflow-hidden rounded-xl border-none bg-card shadow-[0_10px_30px_-20px_rgba(0,0,0,0.45)] ring-1 ring-border/60 dark:bg-background"
-          >
-            <AccordionTrigger className="group/faq gap-4 px-5 py-4 text-left text-base font-bold text-primary transition-colors hover:no-underline data-[state=open]:bg-brand-accent data-[state=open]:text-white dark:text-foreground dark:data-[state=open]:text-white [&>svg]:hidden">
-              {faq.question}
-              <span
-                aria-hidden="true"
-                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-brand-accent transition group-data-[state=open]/faq:rotate-180 group-data-[state=open]/faq:bg-white"
-              >
-                <ChevronDown className="size-4" />
-              </span>
-            </AccordionTrigger>
-            <AccordionContent className="whitespace-pre-line px-5 pb-4 pt-3 text-sm leading-6 text-muted-foreground">
-              {faq.answer}
-            </AccordionContent>
-          </AccordionItem>
+          <FaqItem key={faq.id} faq={faq} />
         ))}
       </Accordion>
 
