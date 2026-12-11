@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { MediaPage } from "@/features/misc/OtherPages";
+import { MediaPage } from "@/features/media/MediaPage";
 import { publicApi } from "@/lib/api/public";
 import { settle, settleOrNull } from "@/lib/content";
 import { seo } from "@/lib/seo";

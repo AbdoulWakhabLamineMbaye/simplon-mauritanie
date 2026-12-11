@@ -2,12 +2,11 @@ import { ExternalLink } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Section } from "@/components/shared/layout";
-import { Lightbox } from "@/components/shared/PhotoGallery";
+import { FilterPills, Paginator } from "@/components/shared/MediaControls";
+import { PhotoGrid } from "@/components/shared/PhotoGallery";
 import type { Album, PressArticle, PublicPage } from "@/lib/api/types";
 import { filled, sectionOf } from "@/lib/content";
 import { formatDate } from "@/lib/format";
-
-import { FilterPills, Paginator } from "./MediaControls";
 
 const ALL = "Tous";
 const PHOTOS_PER_PAGE = 6;
@@ -56,14 +55,10 @@ export function MediaSection({
 function Gallery({ title, albums }: { title: string; albums: Album[] }) {
   const id = useId();
   const [category, setCategory] = useState(ALL);
-  const [page, setPage] = useState(0);
-  const [open, setOpen] = useState<number | null>(null);
   const categories = [ALL, ...new Set(albums.map((album) => album.category).filter(filled))];
   const photos = albums
     .filter((album) => category === ALL || album.category === category)
-    .flatMap((album) => album.photos.map((src) => ({ src, alt: album.title })));
-  const pages = Math.max(1, Math.ceil(photos.length / PHOTOS_PER_PAGE));
-  const visible = photos.slice(page * PHOTOS_PER_PAGE, (page + 1) * PHOTOS_PER_PAGE);
+    .flatMap((album) => album.photos.map((src) => ({ src, caption: album.title })));
 
   return (
     <section aria-labelledby={`${id}-titre`}>
@@ -75,38 +70,16 @@ function Gallery({ title, albums }: { title: string; albums: Album[] }) {
           label="Filtrer les photos par catégorie"
           options={categories}
           value={category}
-          onChange={(next) => {
-            setCategory(next);
-            setPage(0);
-          }}
+          onChange={setCategory}
         />
       )}
-      <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {visible.map((photo, index) => (
-          <li key={`${photo.src}-${index}`}>
-            <button
-              type="button"
-              onClick={() => setOpen(page * PHOTOS_PER_PAGE + index)}
-              aria-label={`Agrandir la photo : ${photo.alt}`}
-              className="block w-full overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
-            >
-              <img
-                src={photo.src}
-                alt=""
-                loading="lazy"
-                className="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-105"
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
-      <Paginator page={page} pages={pages} onChange={setPage} label="photos" />
-      <Lightbox
+      {/* `key` : une autre catégorie repart de la première page. */}
+      <PhotoGrid
+        key={category}
         title={title}
-        photos={photos.map((photo) => photo.src)}
-        open={open !== null}
-        onOpenChange={(next) => !next && setOpen(null)}
-        startAt={open ?? 0}
+        photos={photos}
+        perPage={PHOTOS_PER_PAGE}
+        className="mt-5"
       />
     </section>
   );

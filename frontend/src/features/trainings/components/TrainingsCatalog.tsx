@@ -6,6 +6,7 @@ import { Section } from "@/components/shared/layout";
 import { Reveal } from "@/components/shared/Reveal";
 import type { Training, TrainingCategory } from "@/lib/api/types";
 import { categorySlug, findCategory } from "@/lib/categories";
+import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { TrainingTile } from "./TrainingTile";
@@ -115,7 +116,7 @@ export function TrainingsCatalog({
         <p className="mb-10 flex flex-wrap items-center justify-center gap-3 text-center text-muted-foreground">
           <Search aria-hidden="true" className="size-4 text-brand-accent" />
           <span>
-            {visible.length} résultat{visible.length > 1 ? "s" : ""} pour{" "}
+            {plural(visible.length, "résultat")} pour{" "}
             <strong className="text-foreground">« {query} »</strong>
           </span>
           <button

@@ -27,6 +27,11 @@ export function formatDate(
 
 export const formatNumber = (value: number) => new Intl.NumberFormat("fr-FR").format(value);
 
+/** Nombre suivi du mot accordé : « 1 photo », « 3 photos » (pluriel régulier en « s »). */
+export function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
 export const TRAINING_FORMAT_LABELS: Record<TrainingFormat, string> = {
   onsite: "Présentiel",
   hybrid: "Hybride",
