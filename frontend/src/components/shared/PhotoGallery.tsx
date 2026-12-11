@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Paginator } from "@/components/shared/MediaControls";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -22,6 +22,8 @@ export function Lightbox({
 }) {
   const [index, setIndex] = useState(startAt);
   useEffect(() => setIndex(startAt), [startAt, open]);
+  // Sans `DialogTrigger`, Radix ne sait pas où rendre le focus : on retient la photo ou la carte ouverte.
+  const returnFocus = useRef<HTMLElement | null>(null);
 
   const go = (delta: number) =>
     setIndex((current) => (current + delta + photos.length) % photos.length);
@@ -30,6 +32,13 @@ export function Lightbox({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className="max-w-5xl border-none bg-black/95 p-4 text-white sm:p-6"
+        onOpenAutoFocus={() => {
+          returnFocus.current = document.activeElement as HTMLElement | null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          returnFocus.current?.focus();
+        }}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") go(1);
           if (event.key === "ArrowLeft") go(-1);
@@ -76,7 +85,7 @@ export type GridPhoto = string | { src: string; caption?: string | undefined };
 
 const COLUMNS = {
   2: "grid-cols-2",
-  3: "grid-cols-2 md:grid-cols-3",
+  3: "grid-cols-2 sm:grid-cols-3",
   4: "grid-cols-2 md:grid-cols-3 lg:grid-cols-4",
 } as const;
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { MediaPage } from "@/features/media/MediaPage";
@@ -73,6 +73,17 @@ describe("GallerySection", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Graduation")).toBeInTheDocument();
     expect(within(dialog).getByText("Photo 3 sur 15")).toBeInTheDocument();
+  });
+
+  it("rend le focus à la photo quand on ferme la visionneuse", async () => {
+    await renderWithRouter(<GallerySection heading={heading} albums={albums} />);
+    fireEvent.click(screen.getByRole("button", { name: "Graduation" }));
+    const photo = screen.getByRole("button", { name: "Agrandir la photo 3 sur 15 : Album 1" });
+    photo.focus();
+    fireEvent.click(photo);
+    await screen.findByRole("dialog");
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(photo).toHaveFocus());
   });
 
   it("montre les albums sans pastilles quand aucun n'a de catégorie", async () => {
