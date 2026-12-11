@@ -12,11 +12,13 @@ import {
   ConfirmButton,
   EmptyState,
   ErrorState,
+  FieldError,
   Loading,
   PageHeader,
   Panel,
   StatTile,
 } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,7 +35,7 @@ import { Switch } from "@/components/ui/switch";
 import { isValidPassword, PASSWORD_RULE } from "@/lib/password";
 
 import { ACTIVITY_ACTIONS } from "@/lib/activity";
-import { downloadFile, errorMessage } from "@/lib/api/client";
+import { apiFieldErrors, downloadFile, errorMessage } from "@/lib/api/client";
 import {
   activityApi,
   newsletterApi,
@@ -75,6 +77,36 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
       queryClient.invalidateQueries({ queryKey: queryKeys.newsletter.subscribers() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() }),
     ]);
+  const toggleSubscriber = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      newsletterApi.update(id, isActive),
+    onMutate: async ({ id, isActive }) => {
+      const queryKey = newsletterSubscribersQuery().queryKey;
+      await queryClient.cancelQueries({ queryKey });
+      const previousSubscribers = queryClient.getQueryData<Subscriber[]>(queryKey);
+      if (previousSubscribers) {
+        queryClient.setQueryData<Subscriber[]>(
+          queryKey,
+          previousSubscribers.map((subscriber) =>
+            subscriber.id === id ? { ...subscriber, isActive } : subscriber,
+          ),
+        );
+      }
+      return { previousSubscribers };
+    },
+    onError: (cause, _variables, context) => {
+      if (context?.previousSubscribers) {
+        queryClient.setQueryData(
+          newsletterSubscribersQuery().queryKey,
+          context.previousSubscribers,
+        );
+      }
+      toast.error(errorMessage(cause));
+    },
+    onSettled: () => {
+      void refresh();
+    },
+  });
   const visible = (subscribers.data ?? []).filter((subscriber) =>
     subscriber.email.toLowerCase().includes(search),
   );
@@ -115,14 +147,9 @@ export function NewsletterPage({ filters }: { filters: NewsletterSearch }) {
         <Switch
           checked={subscriber.isActive}
           aria-label={`Abonnement de ${subscriber.email}`}
-          onCheckedChange={async (checked) => {
-            try {
-              await newsletterApi.update(subscriber.id, checked);
-              await refresh();
-            } catch (cause) {
-              toast.error(errorMessage(cause));
-            }
-          }}
+          onCheckedChange={(checked) =>
+            toggleSubscriber.mutate({ id: subscriber.id, isActive: checked })
+          }
         />
       ),
       sortValue: (subscriber) => (subscriber.isActive ? 1 : 0),
@@ -263,6 +290,7 @@ function InviteDialog() {
   const queryClient = useQueryClient();
   const me = useCurrentUser();
   const [open, setOpen] = useState(false);
+  const inviteErrors = useFieldErrors("invite");
   const [user, setUser] = useState<NewTeamUser>({
     email: "",
     firstName: "",
@@ -272,24 +300,39 @@ function InviteDialog() {
   });
   const invite = useMutation({
     mutationFn: () => usersApi.create(user),
+    onMutate: () => inviteErrors.reset(),
     onSuccess: () => {
       toast.success("Compte créé : un lien d’activation a été envoyé par e-mail.");
       setOpen(false);
       setUser({ email: "", firstName: "", lastName: "", phone: "+222 ", role: "editor" });
       void queryClient.invalidateQueries({ queryKey: queryKeys.users.all() });
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause) => {
+      inviteErrors.fromError(cause);
+      toast.error(errorMessage(cause));
+    },
   });
   const field = (key: keyof NewTeamUser, label: string, type = "text") => (
     <div className="space-y-2">
-      <Label htmlFor={`invite-${key}`}>{label}</Label>
+      <Label
+        htmlFor={`invite-${key}`}
+        className={inviteErrors.errors[key] ? "text-destructive" : undefined}
+      >
+        {label}
+      </Label>
       <Input
         id={`invite-${key}`}
         type={type}
         required
         value={user[key]}
-        onChange={(event) => setUser({ ...user, [key]: event.target.value })}
+        onChange={(event) => {
+          setUser({ ...user, [key]: event.target.value });
+          inviteErrors.clear(key);
+        }}
+        {...inviteErrors.props(key)}
+        className={inviteErrors.errors[key] ? "border-destructive" : undefined}
       />
+      <FieldError id={inviteErrors.errorId(key)} message={inviteErrors.errors[key]} />
     </div>
   );
 
@@ -318,12 +361,21 @@ function InviteDialog() {
           </div>
           {field("phone", "Téléphone", "tel")}
           <div className="space-y-2">
-            <Label htmlFor="invite-role">Rôle</Label>
+            <Label
+              htmlFor="invite-role"
+              className={inviteErrors.errors["role"] ? "text-destructive" : undefined}
+            >
+              Rôle
+            </Label>
             <select
               id="invite-role"
               value={user.role}
-              onChange={(event) => setUser({ ...user, role: event.target.value as Role })}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              onChange={(event) => {
+                setUser({ ...user, role: event.target.value as Role });
+                inviteErrors.clear("role");
+              }}
+              {...inviteErrors.props("role")}
+              className={`h-10 w-full rounded-md border bg-background px-3 text-sm ${inviteErrors.errors["role"] ? "border-destructive" : "border-input"}`}
             >
               {ROLES.filter((role) => role !== "super_admin" || me.role === "super_admin").map(
                 (role) => (
@@ -333,6 +385,7 @@ function InviteDialog() {
                 ),
               )}
             </select>
+            <FieldError id={inviteErrors.errorId("role")} message={inviteErrors.errors["role"]} />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={invite.isPending}>
@@ -352,12 +405,29 @@ function useTeamUserActions(user: TeamUser) {
   const manageable = me.role === "super_admin" || user.role !== "super_admin";
   const self = me.id === user.id;
 
-  const run = async (action: () => Promise<unknown>, success: string) => {
+  const run = async (
+    action: () => Promise<unknown>,
+    success: string,
+    optimisticUser?: TeamUser,
+  ) => {
+    const queryKey = usersQuery().queryKey;
+    await queryClient.cancelQueries({ queryKey });
+    const previousUsers = queryClient.getQueryData<TeamUser[]>(queryKey);
+    if (optimisticUser && previousUsers) {
+      queryClient.setQueryData<TeamUser[]>(
+        queryKey,
+        previousUsers.map((currentUser) =>
+          currentUser.id === optimisticUser.id ? optimisticUser : currentUser,
+        ),
+      );
+    }
+
     try {
       await action();
       toast.success(success);
       await refresh();
     } catch (cause) {
+      if (previousUsers) queryClient.setQueryData(queryKey, previousUsers);
       toast.error(errorMessage(cause));
     }
   };
@@ -403,6 +473,7 @@ function TeamAccessCell({ user }: { user: TeamUser }) {
         void run(
           () => usersApi.update(user.id, { isActive: checked }),
           checked ? "Accès rétabli." : "Accès suspendu.",
+          { ...user, isActive: checked },
         )
       }
     />
@@ -623,6 +694,8 @@ export function ProfilePage() {
   const profile = useQuery(profileQuery());
   const [values, setValues] = useState({ firstName: "", lastName: "", phone: "", photo: "" });
   const [passwords, setPasswords] = useState({ current: "", next: "" });
+  const profileErrors = useFieldErrors("profile");
+  const passwordErrors = useFieldErrors();
 
   useEffect(() => {
     if (profile.data) {
@@ -637,18 +710,25 @@ export function ProfilePage() {
 
   const save = useMutation({
     mutationFn: () => profileApi.update({ ...values, photo: values.photo || null }),
+    onMutate: () => profileErrors.reset(),
     onSuccess: () => {
       toast.success("Profil enregistré.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.session.current() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause) => {
+      profileErrors.fromError(cause);
+      toast.error(errorMessage(cause));
+    },
   });
 
   async function changePassword(event: FormEvent) {
     event.preventDefault();
+    passwordErrors.reset();
     if (!isValidPassword(passwords.next)) {
-      toast.error(`Le mot de passe doit contenir ${PASSWORD_RULE}.`);
+      passwordErrors.replace({
+        "new-password": `Le mot de passe doit contenir ${PASSWORD_RULE}.`,
+      });
       return;
     }
     try {
@@ -656,6 +736,11 @@ export function ProfilePage() {
       setPasswords({ current: "", next: "" });
       toast.success("Mot de passe modifié. Vos autres sessions ont été fermées.");
     } catch (cause) {
+      const errors = apiFieldErrors(cause);
+      passwordErrors.replace({
+        ...(errors["currentPassword"] ? { "current-password": errors["currentPassword"] } : {}),
+        ...(errors["newPassword"] ? { "new-password": errors["newPassword"] } : {}),
+      });
       toast.error(errorMessage(cause));
     }
   }
@@ -681,31 +766,80 @@ export function ProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {(["firstName", "lastName"] as const).map((key) => (
                 <div key={key} className="space-y-2">
-                  <Label htmlFor={`profile-${key}`}>{key === "firstName" ? "Prénom" : "Nom"}</Label>
+                  <Label
+                    htmlFor={`profile-${key}`}
+                    className={profileErrors.errors[key] ? "text-destructive" : undefined}
+                  >
+                    {key === "firstName" ? "Prénom" : "Nom"}
+                  </Label>
                   <Input
                     id={`profile-${key}`}
                     value={values[key]}
-                    onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+                    onChange={(event) => {
+                      setValues({ ...values, [key]: event.target.value });
+                      profileErrors.clear(key);
+                    }}
+                    {...profileErrors.props(key)}
+                    className={profileErrors.errors[key] ? "border-destructive" : undefined}
                   />
+                  <FieldError id={profileErrors.errorId(key)} message={profileErrors.errors[key]} />
                 </div>
               ))}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profile-phone">Téléphone</Label>
+              <Label
+                htmlFor="profile-phone"
+                className={profileErrors.errors["phone"] ? "text-destructive" : undefined}
+              >
+                Téléphone
+              </Label>
               <Input
                 id="profile-phone"
                 type="tel"
                 value={values.phone}
-                onChange={(event) => setValues({ ...values, phone: event.target.value })}
+                onChange={(event) => {
+                  setValues({ ...values, phone: event.target.value });
+                  profileErrors.clear("phone");
+                }}
+                {...profileErrors.props("phone")}
+                className={profileErrors.errors["phone"] ? "border-destructive" : undefined}
+              />
+              <FieldError
+                id={profileErrors.errorId("phone")}
+                message={profileErrors.errors["phone"]}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profile-photo">Photo</Label>
-              <MediaInput
-                id="profile-photo"
-                kind="images"
-                value={values.photo}
-                onChange={(photo) => setValues({ ...values, photo })}
+              <Label
+                htmlFor="profile-photo"
+                className={profileErrors.errors["photo"] ? "text-destructive" : undefined}
+              >
+                Photo
+              </Label>
+              <div
+                className={
+                  profileErrors.errors["photo"]
+                    ? "rounded-xl ring-2 ring-destructive ring-offset-2"
+                    : undefined
+                }
+              >
+                <MediaInput
+                  id="profile-photo"
+                  kind="images"
+                  value={values.photo}
+                  invalid={Boolean(profileErrors.errors["photo"])}
+                  describedBy={
+                    profileErrors.errors["photo"] ? profileErrors.errorId("photo") : undefined
+                  }
+                  onChange={(photo) => {
+                    setValues({ ...values, photo });
+                    profileErrors.clear("photo");
+                  }}
+                />
+              </div>
+              <FieldError
+                id={profileErrors.errorId("photo")}
+                message={profileErrors.errors["photo"]}
               />
             </div>
             <Button type="submit" disabled={save.isPending}>
@@ -716,27 +850,59 @@ export function ProfilePage() {
         <Panel title="Mot de passe">
           <form className="space-y-4" onSubmit={(event) => void changePassword(event)}>
             <div className="space-y-2">
-              <Label htmlFor="current-password">Mot de passe actuel</Label>
+              <Label
+                htmlFor="current-password"
+                className={
+                  passwordErrors.errors["current-password"] ? "text-destructive" : undefined
+                }
+              >
+                Mot de passe actuel
+              </Label>
               <Input
                 id="current-password"
                 type="password"
                 autoComplete="current-password"
                 required
                 value={passwords.current}
-                onChange={(event) => setPasswords({ ...passwords, current: event.target.value })}
+                onChange={(event) => {
+                  setPasswords({ ...passwords, current: event.target.value });
+                  passwordErrors.clear("current-password");
+                }}
+                {...passwordErrors.props("current-password")}
+                className={
+                  passwordErrors.errors["current-password"] ? "border-destructive" : undefined
+                }
+              />
+              <FieldError
+                id={passwordErrors.errorId("current-password")}
+                message={passwordErrors.errors["current-password"]}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="new-password">Nouveau mot de passe</Label>
+              <Label
+                htmlFor="new-password"
+                className={passwordErrors.errors["new-password"] ? "text-destructive" : undefined}
+              >
+                Nouveau mot de passe
+              </Label>
               <Input
                 id="new-password"
                 type="password"
                 autoComplete="new-password"
                 required
                 value={passwords.next}
-                onChange={(event) => setPasswords({ ...passwords, next: event.target.value })}
+                onChange={(event) => {
+                  setPasswords({ ...passwords, next: event.target.value });
+                  passwordErrors.clear("new-password");
+                }}
+                {...passwordErrors.props("new-password")}
+                className={passwordErrors.errors["new-password"] ? "border-destructive" : undefined}
               />
               <p className="text-xs text-muted-foreground">{PASSWORD_RULE}.</p>
+              <FieldError
+                id={passwordErrors.errorId("new-password")}
+                message={passwordErrors.errors["new-password"]}
+              />
             </div>
             <Button type="submit">Changer le mot de passe</Button>
           </form>

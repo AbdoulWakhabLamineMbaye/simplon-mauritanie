@@ -13,11 +13,12 @@ import {
   Panel,
   PublicationBadge,
 } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";
 import { pagesApi } from "@/lib/api/endpoints";
-import type { PublicationStatus } from "@/lib/api/types";
+import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
 import { emptyValues } from "@/lib/fields";
 import { formatDateTime, SITE_URL } from "@/lib/format";
@@ -106,6 +107,12 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   const detail = useQuery(pageSectionQuery(pageId, sectionKey));
   const [values, setValues] = useState<FormValues>({});
   const [status, setStatus] = useState<PublicationStatus>("published");
+  const sectionErrors = useFieldErrors("", "content.");
+
+  const updateValues = (next: FormValues) => {
+    sectionErrors.clear(...Object.keys(next).filter((key) => next[key] !== values[key]));
+    setValues(next);
+  };
 
   useEffect(() => {
     if (!detail.data) return;
@@ -115,13 +122,48 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   }, [detail.data]);
 
   const save = useMutation({
-    mutationFn: () => pagesApi.save(pageId, sectionKey, values, status),
+    mutationFn: ({
+      values: nextValues,
+      status: nextStatus,
+    }: {
+      values: FormValues;
+      status: PublicationStatus;
+    }) => pagesApi.save(pageId, sectionKey, nextValues, nextStatus),
+    onMutate: async ({ status: nextStatus }) => {
+      sectionErrors.reset();
+      const queryKey = pagesQuery().queryKey;
+      await queryClient.cancelQueries({ queryKey });
+      const previousPages = queryClient.getQueryData<PageSummary[]>(queryKey);
+      if (previousPages) {
+        queryClient.setQueryData<PageSummary[]>(
+          queryKey,
+          previousPages.map((page) =>
+            page.id !== pageId
+              ? page
+              : {
+                  ...page,
+                  sections: page.sections.map((pageSection) =>
+                    pageSection.key === sectionKey
+                      ? { ...pageSection, status: nextStatus }
+                      : pageSection,
+                  ),
+                },
+          ),
+        );
+      }
+      return { previousPages };
+    },
     onSuccess: () => {
       toast.success("Section enregistrée : le site est à jour.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.section(pageId, sectionKey) });
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause, _variables, context) => {
+      if (context?.previousPages)
+        queryClient.setQueryData(pagesQuery().queryKey, context.previousPages);
+      sectionErrors.fromError(cause);
+      toast.error(errorMessage(cause));
+    },
   });
 
   if (detail.isPending) return <Loading />;
@@ -136,7 +178,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate();
+        save.mutate({ values, status });
       }}
     >
       <Breadcrumb
@@ -172,7 +214,12 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
             onCheckedChange={(checked) => setStatus(checked ? "published" : "draft")}
           />
         </label>
-        <FieldsForm fields={section.fields as FormField[]} values={values} onChange={setValues} />
+        <FieldsForm
+          fields={section.fields as FormField[]}
+          values={values}
+          errors={sectionErrors.errors}
+          onChange={updateValues}
+        />
       </Panel>
     </form>
   );

@@ -5,6 +5,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import { PASSWORD_RULE, isValidPassword } from "@/lib/password";
 
+import { FieldError } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,17 +66,22 @@ function PasswordField({
   value,
   onChange,
   autoComplete,
+  error,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   autoComplete: string;
+  error?: string | undefined;
 }) {
   const [visible, setVisible] = useState(false);
+  const errorId = error ? `${id}-error` : undefined;
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={error ? "text-destructive" : undefined}>
+        {label}
+      </Label>
       <div className="relative">
         <Input
           id={id}
@@ -83,7 +90,9 @@ function PasswordField({
           autoComplete={autoComplete}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 pr-11"
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={errorId}
+          className={`h-11 pr-11 ${error ? "border-destructive focus-visible:ring-destructive" : ""}`}
         />
         <button
           type="button"
@@ -94,6 +103,11 @@ function PasswordField({
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
       </div>
+      {error && (
+        <p id={errorId} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -145,12 +159,14 @@ export function LoginPage({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const loginErrors = useFieldErrors();
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    loginErrors.reset();
     try {
       const { user } = await authApi.login(email, password);
       queryClient.setQueryData(sessionQuery.queryKey, user);
@@ -159,6 +175,7 @@ export function LoginPage({
         to: redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/",
       });
     } catch (cause) {
+      loginErrors.fromError(cause);
       setError(errorMessage(cause));
     } finally {
       setBusy(false);
@@ -174,23 +191,37 @@ export function LoginPage({
           </FormAlert>
         )}
         <div className="space-y-2">
-          <Label htmlFor="email">E-mail</Label>
+          <Label
+            htmlFor="email"
+            className={loginErrors.errors["email"] ? "text-destructive" : undefined}
+          >
+            E-mail
+          </Label>
           <Input
             id="email"
             type="email"
             required
             autoComplete="username"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="h-11"
+            onChange={(event) => {
+              setEmail(event.target.value);
+              loginErrors.clear("email");
+            }}
+            {...loginErrors.props("email")}
+            className={`h-11 ${loginErrors.errors["email"] ? "border-destructive" : ""}`}
           />
+          <FieldError id={loginErrors.errorId("email")} message={loginErrors.errors["email"]} />
         </div>
         <PasswordField
           id="password"
           label="Mot de passe"
           value={password}
-          onChange={setPassword}
+          onChange={(value) => {
+            setPassword(value);
+            loginErrors.clear("password");
+          }}
           autoComplete="current-password"
+          error={loginErrors.errors["password"]}
         />
         {error && <FormAlert>{error}</FormAlert>}
         <SubmitButton busy={busy}>Se connecter</SubmitButton>
@@ -207,15 +238,18 @@ export function LoginPage({
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
+  const forgotErrors = useFieldErrors("forgot");
   const [state, setState] = useState<"idle" | "busy" | "sent" | { error: string }>("idle");
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setState("busy");
+    forgotErrors.reset();
     try {
       await authApi.forgotPassword(email);
       setState("sent");
     } catch (cause) {
+      forgotErrors.fromError(cause);
       setState({ error: errorMessage(cause) });
     }
   }
@@ -232,16 +266,26 @@ export function ForgotPasswordPage() {
       ) : (
         <form onSubmit={(event) => void onSubmit(event)} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="email">E-mail</Label>
+            <Label
+              htmlFor="email"
+              className={forgotErrors.errors["email"] ? "text-destructive" : undefined}
+            >
+              E-mail
+            </Label>
             <Input
               id="email"
               type="email"
               required
               autoComplete="username"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="h-11"
+              onChange={(event) => {
+                setEmail(event.target.value);
+                forgotErrors.clear("email");
+              }}
+              {...forgotErrors.props("email")}
+              className={`h-11 ${forgotErrors.errors["email"] ? "border-destructive" : ""}`}
             />
+            <FieldError id={forgotErrors.errorId("email")} message={forgotErrors.errors["email"]} />
           </div>
           {typeof state === "object" && <FormAlert>{state.error}</FormAlert>}
           <SubmitButton busy={state === "busy"}>Recevoir le lien</SubmitButton>
@@ -268,18 +312,26 @@ function ChoosePasswordForm({
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const passwordErrors = useFieldErrors();
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!isValidPassword(password))
+    passwordErrors.reset();
+    if (!isValidPassword(password)) {
+      passwordErrors.replace({ password: `Le mot de passe doit contenir ${PASSWORD_RULE}.` });
       return setError(`Le mot de passe doit contenir ${PASSWORD_RULE}.`);
-    if (password !== confirmation) return setError("Les deux mots de passe ne correspondent pas.");
+    }
+    if (password !== confirmation) {
+      passwordErrors.replace({ confirmation: "Les deux mots de passe ne correspondent pas." });
+      return setError("Les deux mots de passe ne correspondent pas.");
+    }
     setBusy(true);
     setError(null);
     try {
       await onSubmit(password);
     } catch (cause) {
+      passwordErrors.fromError(cause);
       setError(errorMessage(cause));
     } finally {
       setBusy(false);
@@ -292,15 +344,23 @@ function ChoosePasswordForm({
         id="password"
         label="Nouveau mot de passe"
         value={password}
-        onChange={setPassword}
+        onChange={(value) => {
+          setPassword(value);
+          passwordErrors.clear("password");
+        }}
         autoComplete="new-password"
+        error={passwordErrors.errors["password"]}
       />
       <PasswordField
         id="confirmation"
         label="Confirmation"
         value={confirmation}
-        onChange={setConfirmation}
+        onChange={(value) => {
+          setConfirmation(value);
+          passwordErrors.clear("confirmation");
+        }}
         autoComplete="new-password"
+        error={passwordErrors.errors["confirmation"]}
       />
       <p className="text-xs text-muted-foreground">{PASSWORD_RULE}.</p>
       {error && <FormAlert>{error}</FormAlert>}

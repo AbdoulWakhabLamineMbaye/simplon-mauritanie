@@ -1,9 +1,15 @@
-/** Erreur renvoyée par l'API : `{ error: { code, message } }`. Le message est déjà rédigé pour l'utilisateur. */
+import type { components } from "./schema";
+
+/** Erreur de validation rattachée à un champ (`{ field: "email", message: "…" }`), selon le contrat. */
+export type ApiFieldError = components["schemas"]["FieldError"];
+
+/** Erreur renvoyée par l'API : `{ error: { code, message, fields? } }`. Le message est déjà rédigé pour l'utilisateur. */
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly code?: string,
+    readonly fields: readonly ApiFieldError[] = [],
   ) {
     super(message);
     this.name = "ApiError";
@@ -29,16 +35,34 @@ function statusMessage(status: number) {
   return `Le serveur a refusé la requête (erreur ${status}).`;
 }
 
+/**
+ * Lit les erreurs par champ renvoyées par l'API, au format du contrat
+ * (`docs/api.md`) : une liste `{ field, message }`. Tout le reste est ignoré,
+ * pour ne pas masquer une divergence avec l'API.
+ */
+function parseFieldErrors(value: unknown): ApiFieldError[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const { field, message } = item as Record<string, unknown>;
+    return typeof field === "string" && typeof message === "string" ? [{ field, message }] : [];
+  });
+}
+
 async function toApiError(response: Response): Promise<ApiError> {
   const payload = (await response.json().catch(() => undefined)) as
-    { error?: { message?: unknown; code?: unknown } } | undefined;
+    | {
+        error?: { message?: unknown; code?: unknown; fields?: unknown };
+      }
+    | undefined;
   const message =
     typeof payload?.error?.message === "string"
       ? payload.error.message
       : statusMessage(response.status);
   const code = typeof payload?.error?.code === "string" ? payload.error.code : undefined;
+  const fields = parseFieldErrors(payload?.error?.fields);
   if (code === "UNAUTHENTICATED") window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
-  return new ApiError(message, response.status, code);
+  return new ApiError(message, response.status, code, fields);
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -109,6 +133,34 @@ export function errorMessage(error: unknown): string {
   return error instanceof ApiError
     ? error.message
     : "Une erreur inattendue s’est produite. Réessayez.";
+}
+
+/**
+ * Erreurs de validation par champ, prêtes à afficher sous chaque champ fautif.
+ * `prefix`, quand il est fourni, est retiré du nom des champs : l'enregistrement d'une section
+ * envoie `{ content, status }`, l'API répond donc `content.titre` pour le champ `titre` du formulaire.
+ */
+export function apiFieldErrors(error: unknown, prefix?: string): Record<string, string> {
+  if (!(error instanceof ApiError)) return {};
+  const errors: Record<string, string> = {};
+  for (const { field, message } of error.fields) {
+    const name = prefix && field.startsWith(prefix) ? field.slice(prefix.length) : field;
+    if (name && !(name in errors)) errors[name] = message;
+  }
+  return errors;
+}
+
+/** Retire les erreurs des champs modifiés (et de leurs sous-champs) dès que l'utilisateur corrige la saisie. */
+export function withoutFieldErrors(
+  errors: Record<string, string>,
+  ...fields: string[]
+): Record<string, string> {
+  if (fields.length === 0) return errors;
+  return Object.fromEntries(
+    Object.entries(errors).filter(
+      ([field]) => !fields.some((changed) => field === changed || field.startsWith(`${changed}.`)),
+    ),
+  );
 }
 
 /** Chaîne de requête à partir d'un objet, sans les valeurs vides. */

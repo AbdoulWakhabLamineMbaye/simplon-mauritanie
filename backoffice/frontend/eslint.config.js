@@ -17,6 +17,7 @@ export default tseslint.config(
       ".tanstack",
       ".kilo",
       "node_modules",
+      "src/lib/api/schema.d.ts",
       "storybook-static/**",
     ],
   },

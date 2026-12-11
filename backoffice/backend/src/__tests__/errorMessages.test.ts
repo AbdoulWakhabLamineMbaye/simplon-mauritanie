@@ -15,6 +15,17 @@ describe("messages d'erreur", () => {
     expect(response.body.error.message).toMatch(/^Données invalides — /);
     expect(response.body.error.message).toContain("e-mail :");
     expect(response.body.error.message).toContain("prénom :");
+    expect(response.body.error.fields).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: "email" }),
+        expect.objectContaining({ field: "firstName" }),
+      ]),
+    );
+    expect(
+      response.body.error.fields.find(
+        (field: { field: string }) => field.field === "email",
+      )?.message,
+    ).toEqual(expect.any(String));
   });
 
   it("distingue une session absente d'un rôle insuffisant", async () => {

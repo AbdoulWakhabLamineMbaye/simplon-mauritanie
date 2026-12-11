@@ -8,10 +8,12 @@ import {
   ConfirmButton,
   EmptyState,
   ErrorState,
+  FieldError,
   Loading,
   PageHeader,
   Panel,
 } from "@/components/shared/ui-kit";
+import { useFieldErrors } from "@/components/shared/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/api/client";
@@ -27,6 +29,7 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
   const [name, setName] = useState(category.name);
   const [description, setDescription] = useState(category.description);
   const [order, setOrder] = useState(category.displayOrder);
+  const rowErrors = useFieldErrors(`category-${category.id}`);
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.all() }),
@@ -37,29 +40,67 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
 
   const save = useMutation({
     mutationFn: () => categoriesApi.update(category.id, { name, description, displayOrder: order }),
+    onMutate: () => rowErrors.reset(),
     onSuccess: () => {
       toast.success("Catégorie enregistrée.");
       void refresh();
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause) => {
+      rowErrors.fromError(cause);
+      toast.error(errorMessage(cause));
+    },
   });
 
   return (
     <li className="grid gap-3 py-3 md:grid-cols-[1fr_2fr_6rem_auto] md:items-center">
-      <Input value={name} onChange={(event) => setName(event.target.value)} aria-label="Nom" />
-      <Input
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-        aria-label="Description"
-        placeholder="Description"
-      />
-      <Input
-        type="number"
-        min={0}
-        value={order}
-        onChange={(event) => setOrder(Number(event.target.value))}
-        aria-label="Ordre"
-      />
+      <div className="space-y-1">
+        <Input
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+            rowErrors.clear("name");
+          }}
+          aria-label="Nom"
+          {...rowErrors.props("name")}
+          className={rowErrors.errors["name"] ? "border-destructive" : undefined}
+        />
+        <FieldError id={rowErrors.errorId("name")} message={rowErrors.errors["name"]} />
+      </div>
+      <div className="space-y-1">
+        <Input
+          value={description}
+          onChange={(event) => {
+            setDescription(event.target.value);
+            rowErrors.clear("description");
+          }}
+          aria-label="Description"
+          placeholder="Description"
+          {...rowErrors.props("description")}
+          className={rowErrors.errors["description"] ? "border-destructive" : undefined}
+        />
+        <FieldError
+          id={rowErrors.errorId("description")}
+          message={rowErrors.errors["description"]}
+        />
+      </div>
+      <div className="space-y-1">
+        <Input
+          type="number"
+          min={0}
+          value={order}
+          onChange={(event) => {
+            setOrder(Number(event.target.value));
+            rowErrors.clear("displayOrder");
+          }}
+          aria-label="Ordre"
+          {...rowErrors.props("displayOrder")}
+          className={rowErrors.errors["displayOrder"] ? "border-destructive" : undefined}
+        />
+        <FieldError
+          id={rowErrors.errorId("displayOrder")}
+          message={rowErrors.errors["displayOrder"]}
+        />
+      </div>
       <div className="flex gap-2">
         <Button size="sm" variant="outline" onClick={() => save.mutate()} disabled={save.isPending}>
           <Save className="size-4" /> Enregistrer
@@ -97,6 +138,7 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
   const canDelete = useCan("content.delete");
   const categories = useQuery(categoriesQuery());
   const [name, setName] = useState("");
+  const createErrors = useFieldErrors("new-category");
   const search = (filters.search ?? "").trim().toLowerCase();
   const setFilters = useFilterNavigation("/categories", filters);
   const visible = (categories.data ?? []).filter((category) =>
@@ -113,6 +155,7 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
         description: "",
         displayOrder: (categories.data?.length ?? 0) + 1,
       }),
+    onMutate: () => createErrors.reset(),
     onSuccess: () => {
       setName("");
       toast.success("Catégorie ajoutée.");
@@ -121,7 +164,10 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
         queryKey: queryKeys.references.list("trainingCategories"),
       });
     },
-    onError: (cause) => toast.error(errorMessage(cause)),
+    onError: (cause) => {
+      createErrors.fromError(cause);
+      toast.error(errorMessage(cause));
+    },
   });
 
   return (
@@ -138,13 +184,20 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
             if (name.trim()) create.mutate();
           }}
         >
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Nom de la catégorie"
-            className="max-w-sm"
-            aria-label="Nom de la catégorie"
-          />
+          <div className="w-full max-w-sm space-y-1">
+            <Input
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                createErrors.clear("name");
+              }}
+              placeholder="Nom de la catégorie"
+              aria-label="Nom de la catégorie"
+              {...createErrors.props("name")}
+              className={createErrors.errors["name"] ? "border-destructive" : undefined}
+            />
+            <FieldError id={createErrors.errorId("name")} message={createErrors.errors["name"]} />
+          </div>
           <Button type="submit" disabled={create.isPending}>
             <Plus className="size-4" /> Ajouter
           </Button>
