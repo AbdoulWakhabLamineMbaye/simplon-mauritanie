@@ -76,6 +76,10 @@ describe("tableau de bord", () => {
     const forAdmin = (await (await loginAs(app, admin.email)).get(`${API}/admin/dashboard`).expect(200)).body;
     expect(forAdmin.submissions).toMatchObject({ total: 1, unread: 1 });
     expect(forAdmin.submissions.latest).toHaveLength(1);
+    // Série continue sur 30 jours : la demande d'aujourd'hui est le dernier point.
+    expect(forAdmin.submissions.trend).toHaveLength(30);
+    expect(forAdmin.submissions.trend.at(-1).count).toBe(1);
+    expect(forAdmin.submissions.trend.reduce((sum: number, day: { count: number }) => sum + day.count, 0)).toBe(1);
     expect(forAdmin.newsletter).toEqual({ activeSubscribers: 0 });
   });
 

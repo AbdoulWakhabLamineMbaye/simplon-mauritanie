@@ -648,6 +648,12 @@ components:
       properties:
         value: { type: string }
         count: { type: integer }
+    DailyCount:
+      type: object
+      required: [date, count]
+      properties:
+        date: { type: string, format: date, description: Jour UTC (AAAA-MM-JJ). }
+        count: { type: integer }
     SubmissionStats:
       type: object
       required: [total, unread, byKind, byStatus, breakdowns]
@@ -678,7 +684,7 @@ components:
         submissions:
           anyOf:
             - type: object
-              required: [total, unread, byKind, byStatus, latest]
+              required: [total, unread, byKind, byStatus, latest, trend]
               properties:
                 total: { type: integer }
                 unread: { type: integer }
@@ -691,6 +697,10 @@ components:
                 latest:
                   type: array
                   items: { $ref: "#/components/schemas/Submission" }
+                trend:
+                  type: array
+                  description: Demandes reçues par jour sur les 30 derniers jours, jours vides inclus.
+                  items: { $ref: "#/components/schemas/DailyCount" }
             - { type: "null" }
         newsletter:
           anyOf:
