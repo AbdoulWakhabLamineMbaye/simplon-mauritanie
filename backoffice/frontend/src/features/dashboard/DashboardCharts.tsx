@@ -19,8 +19,8 @@ import {
 import type { DailyCount, SubmissionKind, SubmissionStatsByKind } from "@/lib/api/types";
 import type { CollectionDefinition } from "@/lib/collections";
 
-// Graphiques du tableau de bord : une couleur par thème, des libellés courts et un résumé
-//accessible sous chaque visualisation. Recharts rend le SVG, Tailwind gère le cadre.
+// Graphiques du tableau de bord : une couleur par thème, des libellés courts et des infobulles
+// lisibles. Recharts rend le SVG, Tailwind gère le cadre.
 
 const CHART_COLORS = [
   "var(--color-chart-1)",
@@ -86,7 +86,8 @@ function ChartTooltip(props: TooltipProps<number, string>) {
 
 /** Courbe des demandes reçues jour par jour sur les 30 derniers jours. */
 export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
-  const gradientId = useId();
+  // `useId` contient des caractères réservés en CSS : on les retire pour l'identifiant du dégradé SVG.
+  const gradientId = `submissions-trend-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const total = trend.reduce((sum, point) => sum + point.count, 0);
   if (total === 0) return <ChartEmpty>Aucune demande reçue sur les 30 derniers jours.</ChartEmpty>;
 
@@ -96,7 +97,7 @@ export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
         <span className="text-3xl font-extrabold tabular-nums text-foreground">
           {formatCount(total)}
         </span>
-        <span className="text-sm text-muted-foreground">demandes sur 30 jours</span>
+        <span className="text-sm text-muted-foreground">{demandeLabel(total)} sur 30 jours</span>
       </p>
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -209,6 +210,7 @@ export function SubmissionsByKindChart({
             <Link
               to="/demandes"
               search={{ kind: entry.kind }}
+              title={entry.name}
               className="min-w-0 flex-1 truncate hover:underline"
             >
               {entry.name}
@@ -284,7 +286,7 @@ export function ContentStatusChart({ rows }: { rows: ContentStatusRow[] }) {
             <YAxis
               type="category"
               dataKey="name"
-              width={120}
+              width={136}
               tick={AXIS_TICK}
               tickLine={false}
               axisLine={false}
@@ -362,7 +364,7 @@ export function SubmissionsStatusChart({
           <YAxis
             type="category"
             dataKey="name"
-            width={110}
+            width={122}
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}

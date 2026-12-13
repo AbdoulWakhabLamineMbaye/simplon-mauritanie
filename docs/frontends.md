@@ -1,6 +1,6 @@
 # Frontends
 
-Les deux frontends partagent la stack et la charte de Simplon Africa : React 19, TanStack Router, Tailwind CSS 4, composants shadcn/ui (Radix), icônes Lucide, Zod, react-hook-form, Sonner. TypeScript strict, ESLint + Prettier, Vitest.
+Les deux frontends partagent la stack et la charte de Simplon Africa : React 19, TanStack Router, Tailwind CSS 4, composants shadcn/ui (Radix), icônes Lucide, Zod, react-hook-form, Sonner, Recharts pour les graphiques du tableau de bord. TypeScript strict, ESLint + Prettier, Vitest.
 
 ## Site vitrine (`frontend`)
 
