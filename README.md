@@ -58,6 +58,8 @@ npm run dev
 
 Le back-office s'ouvre sur <http://localhost:5174> avec le compte `ADMIN_EMAIL` / `ADMIN_PASSWORD` du fichier `.env` de l'API. Le site s'ouvre sur <http://localhost:5173>.
 
+Pour visualiser le tableau de bord avec des données réalistes (demandes réparties sur 30 jours, abonnés, contenus de chaque collection) : `npm run db:seed:demo`. Cette commande est réservée au développement et peut être relancée sans risque.
+
 Pour tout lancer d'un coup dans Docker (images de production) : `docker compose up --build`, puis site sur <http://localhost:8080>, back-office sur <http://localhost:8081> et e-mails de test sur <http://localhost:8025>.
 
 ## Commandes utiles
@@ -68,6 +70,7 @@ Pour tout lancer d'un coup dans Docker (images de production) : `docker compose 
 | `npm run typecheck` | Vérification TypeScript stricte |
 | `npm run lint` | ESLint + Prettier des deux frontends |
 | `npm run build` | Builds de production |
+| `npm run db:seed:demo` | Données de démonstration du tableau de bord (développement uniquement) |
 
 ## Documentation
 
