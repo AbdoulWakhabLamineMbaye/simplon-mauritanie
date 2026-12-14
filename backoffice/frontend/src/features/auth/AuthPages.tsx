@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
+import { safeInternalPath } from "@/lib/auth-redirect";
 import { formatRemaining, linkExpiry } from "@/lib/link-expiry";
 import { activationQuery, passwordResetQuery } from "@/lib/queries";
 import { sessionQuery } from "@/lib/session";
@@ -183,10 +184,7 @@ export function LoginPage({
     try {
       const { user, expiresAt } = await authApi.login(email, password);
       queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt });
-      // Seules les adresses internes sont suivies : un lien externe ne peut pas servir de redirection.
-      await navigate({
-        to: redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/",
-      });
+      await navigate({ to: safeInternalPath(redirect) });
     } catch (cause) {
       loginErrors.fromError(cause);
       setError(errorMessage(cause));
