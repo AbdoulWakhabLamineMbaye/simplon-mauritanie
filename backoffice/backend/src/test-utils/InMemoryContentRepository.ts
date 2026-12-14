@@ -33,7 +33,8 @@ export interface InMemoryContentOptions {
 
 /**
  * Clonage explicite des champs stockés. `structuredClone` ne convient pas ici : sous
- * Jest (VM), il transforme les dates venues de Zod (autre contexte JS) en objets vides,
+ * Jest (VM), il renvoie des dates d'un autre contexte JS, que `instanceof Date` ne
+ * reconnaît plus : `withPublicMediaUrls` les parcourt alors comme des objets et les vide,
  * et le double cesserait de se comporter comme le dépôt MySQL.
  */
 function cloneValue<T>(value: T): T {
