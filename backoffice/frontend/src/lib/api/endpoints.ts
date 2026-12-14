@@ -40,8 +40,12 @@ export const authApi = {
   forgotPassword: (email: string) => api.post<void>("/auth/password/forgot", { email }),
   resetPassword: (token: string, password: string) =>
     api.post<void>("/auth/password/reset", { token, password }),
+  resetPasswordInfo: (token: string) =>
+    api.get<{ expiresAt: string }>(`/auth/password/reset${query({ token })}`),
   activation: (token: string) =>
-    api.get<{ email: string; firstName: string }>(`/auth/activation${query({ token })}`),
+    api.get<{ email: string; firstName: string; expiresAt: string }>(
+      `/auth/activation${query({ token })}`,
+    ),
   activate: (token: string, password: string) =>
     api.post<{ user: SessionUser }>("/auth/activate", { token, password }),
 };

@@ -37,13 +37,19 @@ export class ActivateAccountUseCase {
     this.sessionTtlMs = sessionTtlMs;
   }
 
-  /** Compte encore activable avec ce jeton, ou `null` : sert à accueillir la personne avant qu'elle choisisse son mot de passe. */
-  async findPendingUser(token: string): Promise<User | null> {
+  /** Compte encore activable avec ce jeton et son expiration, ou `null` : accueille la personne avant qu'elle choisisse son mot de passe. */
+  async findPending(token: string): Promise<{ user: User; expiresAt: Date } | null> {
     const activation = await this.activations.findByTokenHash(sha256Hex(token));
     if (!activation || activation.expiresAt <= new Date()) return null;
 
     const user = await this.users.findById(activation.userId);
-    return user && user.isActive && !user.activatedAt ? user : null;
+    return user && user.isActive && !user.activatedAt
+      ? { user, expiresAt: activation.expiresAt }
+      : null;
+  }
+
+  async findPendingUser(token: string): Promise<User | null> {
+    return (await this.findPending(token))?.user ?? null;
   }
 
   /** Enregistre le mot de passe choisi, active le compte et ouvre aussitôt une session : la première connexion. */

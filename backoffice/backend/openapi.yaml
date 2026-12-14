@@ -914,10 +914,16 @@ components:
         user: { $ref: "#/components/schemas/TeamUser" }
     ActivationInfoResponse:
       type: object
-      required: [email, firstName]
+      required: [email, firstName, expiresAt]
       properties:
         email: { type: string, format: email }
         firstName: { type: string }
+        expiresAt: { type: string, format: date-time }
+    PasswordResetInfoResponse:
+      type: object
+      required: [expiresAt]
+      properties:
+        expiresAt: { type: string, format: date-time }
     PasswordChangeResponse:
       type: object
       required: [expiresAt]
@@ -1402,6 +1408,18 @@ paths:
         "204": { description: E-mail envoyé }
         "400": { $ref: "#/components/responses/Error" }
   /auth/password/reset:
+    get:
+      tags: [Authentification]
+      summary: Expiration du lien de réinitialisation
+      security: []
+      parameters: [{ name: token, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PasswordResetInfoResponse" }
+        "400": { $ref: "#/components/responses/Error" }
     post:
       tags: [Authentification]
       summary: Nouveau mot de passe via le lien reçu

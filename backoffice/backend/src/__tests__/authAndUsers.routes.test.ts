@@ -134,7 +134,17 @@ describe("mot de passe oublié", () => {
     const [mail] = mailer.passwordResets;
     expect(mail?.to).toBe(editor.email);
 
+    // L'expiration du lien est lisible avant de choisir le mot de passe (avertissement avant coupure).
+    const info = await request(app).get(`${API}/auth/password/reset?token=${mail!.token}`).expect(200);
+    const expiresAt = new Date(info.body.expiresAt).getTime();
+    expect(Number.isNaN(expiresAt)).toBe(false);
+    expect(expiresAt).toBeGreaterThan(Date.now());
+    expect(expiresAt).toBeLessThanOrEqual(Date.now() + 60 * 60 * 1000);
+    const invalid = await request(app).get(`${API}/auth/password/reset?token=invalide`).expect(400);
+    expect(invalid.body.error.code).toBe("INVALID_RESET_TOKEN");
+
     await request(app).post(`${API}/auth/password/reset`).send({ token: mail!.token, password: "Nouveau1@" }).expect(204);
+    await request(app).get(`${API}/auth/password/reset?token=${mail!.token}`).expect(400);
     await request(app).post(`${API}/auth/password/reset`).send({ token: mail!.token, password: "Encore1@" }).expect(400);
     await loginAs(app, editor.email, "Nouveau1@");
   });

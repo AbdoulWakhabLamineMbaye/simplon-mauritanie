@@ -22,6 +22,15 @@ export class ResetPasswordUseCase {
     this.sessions = sessions;
   }
 
+  /** Expiration du lien encore valable, ou `null` : permet d'avertir avant qu'il n'expire (`null` dans tous les autres cas). */
+  async findPendingExpiresAt(token: string): Promise<Date | null> {
+    const reset = await this.resets.findByTokenHash(sha256Hex(token));
+    if (!reset || reset.expiresAt <= new Date()) return null;
+
+    const user = await this.users.findById(reset.userId);
+    return user && user.isActive && user.activatedAt ? reset.expiresAt : null;
+  }
+
   async execute(input: ResetPasswordInput): Promise<void> {
     if (!isValidPassword(input.password)) throw invalidPassword();
 

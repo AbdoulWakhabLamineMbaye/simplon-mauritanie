@@ -62,4 +62,7 @@ export const queryKeys = {
   activation: {
     pending: (token: string | undefined) => ["activation", token] as const,
   },
+  passwordReset: {
+    pending: (token: string | undefined) => ["password-reset", token] as const,
+  },
 } as const;

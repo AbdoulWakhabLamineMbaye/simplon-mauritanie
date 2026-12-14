@@ -65,8 +65,8 @@ Tout formulaire accepte `website` (piège à robots, à laisser vide), `captchaT
 | GET | `/auth/session` | `{ user }` (avec `permissions`) ou `{ user: null }` |
 | POST | `/auth/login` | `{ email, password }` → cookie `smr_session` (HttpOnly) |
 | POST | `/auth/logout` | Ferme la session |
-| POST | `/auth/password/forgot` · `/auth/password/reset` | Réinitialisation par lien |
-| GET · POST | `/auth/activation` · `/auth/activate` | Activation d'un compte invité |
+| POST · GET | `/auth/password/forgot` · `/auth/password/reset` (GET : `expiresAt` du lien) | Réinitialisation par lien |
+| GET · POST | `/auth/activation` (`email`, `firstName`, `expiresAt`) · `/auth/activate` | Activation d'un compte invité |
 | GET · PATCH | `/me` | Profil (nom, téléphone, photo) |
 | POST | `/me/password` | `{ currentPassword, newPassword }` |
 

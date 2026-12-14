@@ -1075,7 +1075,30 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Expiration du lien de réinitialisation */
+        get: {
+            parameters: {
+                query: {
+                    token: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PasswordResetInfoResponse"];
+                    };
+                };
+                400: components["responses"]["Error"];
+            };
+        };
         put?: never;
         /** Nouveau mot de passe via le lien reçu */
         post: {
@@ -3278,6 +3301,12 @@ export interface components {
             /** Format: email */
             email: string;
             firstName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PasswordResetInfoResponse: {
+            /** Format: date-time */
+            expiresAt: string;
         };
         PasswordChangeResponse: {
             /** Format: date-time */

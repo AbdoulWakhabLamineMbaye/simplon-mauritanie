@@ -15,6 +15,7 @@ export function createAuthRoutes(authController: AuthController): Router {
   router.post("/auth/login", loginLimiter, authController.login);
   router.post("/auth/logout", authController.logout);
   router.post("/auth/password/forgot", tokenLimiter, authController.forgotPassword);
+  router.get("/auth/password/reset", tokenLimiter, authController.resetPasswordInfo);
   router.post("/auth/password/reset", tokenLimiter, authController.resetPassword);
   router.get("/auth/activation", tokenLimiter, authController.activation);
   router.post("/auth/activate", tokenLimiter, authController.activate);
