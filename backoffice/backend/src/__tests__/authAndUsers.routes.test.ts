@@ -60,6 +60,29 @@ describe("authentification", () => {
     expect(new Date(refreshed.body.expiresAt).getTime()).toBeGreaterThanOrEqual(firstExpiry);
   });
 
+  it("indique le délai d'attente après 10 tentatives de connexion (429)", async () => {
+    const { app, editor } = await buildTestApp();
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await request(app)
+        .post(`${API}/auth/login`)
+        .send({ email: editor.email, password: "mauvais" })
+        .expect(401);
+    }
+
+    const limited = await request(app)
+      .post(`${API}/auth/login`)
+      .send({ email: editor.email, password: "mauvais" })
+      .expect(429);
+    expect(limited.body.error.code).toBe("TOO_MANY_REQUESTS");
+    expect(limited.body.error.message).toMatch(
+      /^Trop de tentatives\. Réessayez dans environ \d+ minutes?\.$/,
+    );
+    const retryAfter = Number(limited.headers["retry-after"]);
+    expect(retryAfter).toBeGreaterThan(0);
+    expect(retryAfter).toBeLessThanOrEqual(15 * 60);
+  });
+
   it("refuse un mauvais mot de passe avec un message qui ne dit pas lequel des deux est faux", async () => {
     const { app, editor } = await buildTestApp();
     const response = await request(app).post(`${API}/auth/login`).send({ email: editor.email, password: "faux" }).expect(401);

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, apiFieldErrors, apiRequest, withoutFieldErrors } from "@/lib/api/client";
+import {
+  ApiError,
+  apiFieldErrors,
+  apiRequest,
+  errorMessage,
+  withoutFieldErrors,
+} from "@/lib/api/client";
 
 describe("apiFieldErrors", () => {
   it("transforme les erreurs structurées en messages par champ", () => {
@@ -92,6 +98,37 @@ describe("apiFieldErrors", () => {
       },
     });
     expect(apiFieldErrors(details)).toEqual({});
+  });
+
+  it("traduit un 429 en message indiquant le délai d'attente (Retry-After)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        headers: new Headers({ "retry-after": "754" }),
+        json: () =>
+          Promise.resolve({
+            error: {
+              code: "TOO_MANY_REQUESTS",
+              message: "Trop de tentatives. Réessayez dans environ 13 minutes.",
+            },
+          }),
+      }),
+    );
+    try {
+      await apiRequest("/auth/login");
+      throw new Error("La requête aurait dû échouer.");
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiError);
+      expect((error as ApiError).retryAfterSeconds).toBe(754);
+      expect(errorMessage(error)).toBe("Trop de tentatives. Réessayez dans environ 13 minutes.");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    const soon = new ApiError("Trop de tentatives.", 429, "TOO_MANY_REQUESTS", [], 30);
+    expect(errorMessage(soon)).toBe("Trop de tentatives. Réessayez dans moins d’une minute.");
   });
 
   it("retire un champ modifié et ses sous-champs", () => {

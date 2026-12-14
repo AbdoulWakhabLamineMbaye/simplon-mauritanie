@@ -12,8 +12,19 @@ export function limiter(limit: number, windowMinutes = 15): RequestHandler {
     limit,
     standardHeaders: "draft-8",
     legacyHeaders: false,
-    handler: (_req, _res, next) => {
-      next(new HttpError(429, "TOO_MANY_REQUESTS", "Trop de tentatives. Réessayez dans quelques minutes."));
+    handler: (_req, res, next) => {
+      // Le limiter vient de poser Retry-After (secondes restantes) : en déduire le délai à indiquer.
+      const retryAfterSeconds = Number(res.getHeader("Retry-After"));
+      const waitMinutes = retryAfterSeconds > 0
+        ? Math.max(1, Math.ceil(retryAfterSeconds / 60))
+        : windowMinutes;
+      next(
+        new HttpError(
+          429,
+          "TOO_MANY_REQUESTS",
+          `Trop de tentatives. Réessayez dans environ ${waitMinutes} minute${waitMinutes > 1 ? "s" : ""}.`,
+        ),
+      );
     },
   });
 }
