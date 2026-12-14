@@ -114,7 +114,7 @@ export function CollectionList({
           <Link
             to="/contenus/$collection/$id"
             params={{ collection: collection.key, id: item.id }}
-            className="line-clamp-2 font-semibold hover:underline"
+            className="line-clamp-2 max-w-[40ch] font-semibold hover:underline"
             title={title}
           >
             {title}

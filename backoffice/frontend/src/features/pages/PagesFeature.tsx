@@ -72,7 +72,7 @@ export function PagesCatalog() {
                 <div className="min-w-0">
                   <p className="font-semibold">{section.label}</p>
                   <p
-                    className="line-clamp-2 text-sm text-muted-foreground"
+                    className="line-clamp-2 max-w-[50ch] text-sm text-muted-foreground"
                     title={section.description}
                   >
                     {section.description}
