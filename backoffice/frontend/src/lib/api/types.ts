@@ -54,6 +54,8 @@ export interface Paginated<T> {
 }
 
 export type SubmissionStats = Schemas["SubmissionStats"];
+export type SubmissionStatsByKind = Schemas["SubmissionStatsByKind"];
+export type DailyCount = Schemas["DailyCount"];
 
 // --- Audience, équipe, journal -----------------------------------------------------------------
 

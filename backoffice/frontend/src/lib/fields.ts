@@ -73,6 +73,88 @@ export function fromInputDate(value: string, type: "date" | "datetime"): string 
   return type === "date" ? value : new Date(value).toISOString();
 }
 
+const isFilledText = (value: unknown) => typeof value === "string" && value.trim() !== "";
+
+/**
+ * Un bloc est rempli si son paragraphe a une accroche ou un texte, ou si chaque point de sa liste
+ * l'est : l'API refuse un point vide (`richBlockSchema`).
+ */
+function isFilledBlock(block: unknown): boolean {
+  if (typeof block !== "object" || block === null) return false;
+  const record = block as Record<string, unknown>;
+  if (record["type"] === "list") {
+    const items = record["items"];
+    return Array.isArray(items) && items.length > 0 && items.every(isFilledText);
+  }
+  return isFilledText(record["lead"]) || isFilledText(record["text"]);
+}
+
+/** Message d'un champ obligatoire vide, précisant le cas d'une liste ou d'un contenu aux éléments vides. */
+function requiredMessage(field: FormField, value: unknown): string {
+  if (Array.isArray(value) && value.length > 0) {
+    if (field.type === "strings") return "Chaque élément doit être rempli.";
+    if (field.type === "richtext") return "Chaque bloc doit contenir du texte.";
+  }
+  return "Ce champ est obligatoire.";
+}
+
+/** Vrai si la valeur remplit le champ (un booléen est toujours considéré comme rempli). */
+function isFilled(field: FormField, value: unknown): boolean {
+  switch (field.type) {
+    case "boolean":
+      return true;
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "strings":
+      return Array.isArray(value) && value.some(isFilledText);
+    case "richtext":
+      return Array.isArray(value) && value.some(isFilledBlock);
+    case "images":
+    case "list":
+      return Array.isArray(value) && value.length > 0;
+    default:
+      return isFilledText(value);
+  }
+}
+
+/**
+ * Valide les champs obligatoires et les bornes des nombres avant l'envoi à l'API.
+ * Les chemins des erreurs (`champ`, `liste.0.champ`) correspondent aux clés de `FormValues`,
+ * pour que `FieldsForm` affiche chaque message sous le champ fautif.
+ */
+export function validateFields(fields: FormField[], values: FormValues): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const field of fields) {
+    const value = values[field.name];
+    if (field.required && !isFilled(field, value)) {
+      errors[field.name] = requiredMessage(field, value);
+      continue;
+    }
+    if (field.type === "number" && typeof value === "number") {
+      if (field.min !== undefined && value < field.min) {
+        errors[field.name] = `La valeur doit être supérieure ou égale à ${field.min}.`;
+      } else if (field.max !== undefined && value > field.max) {
+        errors[field.name] = `La valeur doit être inférieure ou égale à ${field.max}.`;
+      }
+    }
+    if (field.type === "strings" && Array.isArray(value) && !value.every(isFilledText)) {
+      errors[field.name] = "Chaque élément doit être rempli.";
+    }
+    if (field.type === "richtext" && Array.isArray(value) && !value.every(isFilledBlock)) {
+      errors[field.name] = "Chaque bloc doit contenir du texte.";
+    }
+    if (field.type === "list" && Array.isArray(value)) {
+      for (const [index, item] of value.entries()) {
+        const itemErrors = validateFields(field.fields, item as FormValues);
+        for (const [name, message] of Object.entries(itemErrors)) {
+          errors[`${field.name}.${index}.${name}`] = message;
+        }
+      }
+    }
+  }
+  return errors;
+}
+
 /** Prépare des valeurs reçues de l'API pour le formulaire (dates notamment). */
 export function toFormValues(fields: FormField[], source: Record<string, unknown>): FormValues {
   const values: FormValues = {};

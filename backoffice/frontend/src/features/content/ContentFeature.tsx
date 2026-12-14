@@ -27,7 +27,13 @@ import { contentApi } from "@/lib/api/endpoints";
 import type { ContentItem, PublicationStatus } from "@/lib/api/types";
 import { PUBLICATION_STATUSES, PUBLICATION_STATUS_LABELS } from "@/lib/api/types";
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
-import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
+import {
+  emptyValues,
+  toApiValues,
+  toFormValues,
+  validateFields,
+  type FormValues,
+} from "@/lib/fields";
 import { useFilterNavigation } from "@/lib/filters";
 import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -102,15 +108,19 @@ export function CollectionList({
     {
       key: "title",
       header: "Titre",
-      cell: (item) => (
-        <Link
-          to="/contenus/$collection/$id"
-          params={{ collection: collection.key, id: item.id }}
-          className="font-semibold hover:underline"
-        >
-          {String(item[collection.titleField] ?? "Sans titre")}
-        </Link>
-      ),
+      cell: (item) => {
+        const title = String(item[collection.titleField] ?? "Sans titre");
+        return (
+          <Link
+            to="/contenus/$collection/$id"
+            params={{ collection: collection.key, id: item.id }}
+            className="line-clamp-2 max-w-[40ch] font-semibold hover:underline"
+            title={title}
+          >
+            {title}
+          </Link>
+        );
+      },
       sortValue: (item) => String(item[collection.titleField] ?? ""),
     },
     ...collection.columns.map((column) => ({
@@ -326,6 +336,12 @@ export function CollectionEditor({
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
+        const errors = validateFields(collection.fields, values);
+        contentErrors.replace(errors);
+        if (Object.keys(errors).length > 0) {
+          toast.error("Corrigez les champs signalés avant d’enregistrer.");
+          return;
+        }
         save.mutate({ values, status });
       }}
     >

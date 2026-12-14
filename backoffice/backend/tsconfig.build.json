@@ -1,5 +1,10 @@
 {
-  // Compilation de production : sans les tests ni leurs utilitaires.
+  // Compilation de production : sans les tests, leurs utilitaires ni les données de démonstration.
   "extends": "./tsconfig.json",
-  "exclude": ["src/__tests__", "src/test-utils"]
+  "exclude": [
+    "src/__tests__",
+    "src/test-utils",
+    "src/infrastructure/database/seedDemo.ts",
+    "src/infrastructure/database/seeds/demoContent.ts"
+  ]
 }

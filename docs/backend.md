@@ -82,4 +82,5 @@ Les tests d'intégration démarrent l'application complète (`buildTestApp`) sur
 
 - Migrations SQL ordonnées (`001_…`), appliquées au démarrage de l'API et par `npm run db:migrate`, enregistrées dans `schema_migrations`.
 - `npm run db:seed` : super administrateur, contenus initiaux des sections (sans jamais écraser un contenu modifié), catégories de formations.
+- `npm run db:seed:demo` : données de démonstration du tableau de bord (demandes sur 30 jours, abonnés, contenus), réservées au développement et refusées si `NODE_ENV=production`. Le script et ses données ne sont pas compilés dans `dist/`.
 - Toutes les dates en UTC (`DATETIME(3)`), identifiants UUID, `utf8mb4`.

@@ -5,6 +5,7 @@ import { offsetOf, type PageRequest, type Paginated } from "../domain/entities/s
 import type { Submission, SubmissionKind } from "../domain/entities/submissions/Submission.js";
 import type { AttachmentRepository, NewAttachment } from "../domain/repositories/media/AttachmentRepository.js";
 import type {
+  DailyCount,
   NewSubmission,
   SubmissionChanges,
   SubmissionCounts,
@@ -117,6 +118,18 @@ export class InMemorySubmissionRepository implements SubmissionRepository {
       byKind,
       byStatus: countValues(active.map((s) => s.status)),
     };
+  }
+
+  async countPerDay(from: Date): Promise<DailyCount[]> {
+    const counts = new Map<string, number>();
+    for (const submission of this.submissions.values()) {
+      if (submission.deletedAt !== null || submission.createdAt < from) continue;
+      const date = submission.createdAt.toISOString().slice(0, 10);
+      counts.set(date, (counts.get(date) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([date, count]) => ({ date, count }))
+      .sort((left, right) => left.date.localeCompare(right.date));
   }
 
   async countBy(kind: SubmissionKind, field: string): Promise<SubmissionCounts> {

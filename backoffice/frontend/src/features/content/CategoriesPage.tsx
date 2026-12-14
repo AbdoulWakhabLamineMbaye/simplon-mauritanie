@@ -102,7 +102,18 @@ function CategoryRow({ category, canDelete }: { category: TrainingCategory; canD
         />
       </div>
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" onClick={() => save.mutate()} disabled={save.isPending}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            if (!name.trim()) {
+              rowErrors.replace({ name: "Le nom de la catégorie est obligatoire." });
+              return;
+            }
+            save.mutate();
+          }}
+          disabled={save.isPending}
+        >
           <Save className="size-4" /> Enregistrer
         </Button>
         {canDelete && (
@@ -181,7 +192,11 @@ export function CategoriesPage({ filters }: { filters: CategoriesSearch }) {
           className="flex flex-wrap gap-3"
           onSubmit={(event) => {
             event.preventDefault();
-            if (name.trim()) create.mutate();
+            if (!name.trim()) {
+              createErrors.replace({ name: "Le nom de la catégorie est obligatoire." });
+              return;
+            }
+            create.mutate();
           }}
         >
           <div className="w-full max-w-sm space-y-1">

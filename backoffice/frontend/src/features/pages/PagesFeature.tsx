@@ -20,7 +20,7 @@ import { errorMessage } from "@/lib/api/client";
 import { pagesApi } from "@/lib/api/endpoints";
 import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
-import { emptyValues } from "@/lib/fields";
+import { emptyValues, validateFields } from "@/lib/fields";
 import { formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { pageSectionQuery, pagesQuery } from "@/lib/queries";
@@ -71,7 +71,12 @@ export function PagesCatalog() {
               >
                 <div className="min-w-0">
                   <p className="font-semibold">{section.label}</p>
-                  <p className="text-sm text-muted-foreground">{section.description}</p>
+                  <p
+                    className="line-clamp-2 max-w-[50ch] text-sm text-muted-foreground"
+                    title={section.description}
+                  >
+                    {section.description}
+                  </p>
                   {section.updatedAt && (
                     <p className="mt-1 text-xs text-muted-foreground">
                       Modifiée le {formatDateTime(section.updatedAt)}
@@ -178,6 +183,12 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
+        const errors = validateFields(section.fields as FormField[], values);
+        sectionErrors.replace(errors);
+        if (Object.keys(errors).length > 0) {
+          toast.error("Corrigez les champs signalés avant d’enregistrer.");
+          return;
+        }
         save.mutate({ values, status });
       }}
     >

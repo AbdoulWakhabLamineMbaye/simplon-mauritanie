@@ -3065,6 +3065,14 @@ export interface components {
             value: string;
             count: number;
         };
+        DailyCount: {
+            /**
+             * Format: date
+             * @description Jour UTC (AAAA-MM-JJ).
+             */
+            date: string;
+            count: number;
+        };
         SubmissionStats: {
             total: number;
             unread: number;
@@ -3086,6 +3094,8 @@ export interface components {
                 byKind: components["schemas"]["SubmissionStatsByKind"][];
                 byStatus: components["schemas"]["SubmissionStatsRow"][];
                 latest: components["schemas"]["Submission"][];
+                /** @description Demandes reçues par jour sur les 30 derniers jours, jours vides inclus. */
+                trend: components["schemas"]["DailyCount"][];
             } | null;
             newsletter: {
                 activeSubscribers: number;

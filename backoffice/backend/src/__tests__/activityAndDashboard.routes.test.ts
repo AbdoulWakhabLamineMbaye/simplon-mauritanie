@@ -9,7 +9,7 @@ describe("journal d'activité", () => {
     const { app, admin, activityLogRepository } = await buildTestApp();
     const asAdmin = await loginAs(app, admin.email);
 
-    const { project } = (await asAdmin.post(`${API}/admin/projects`).send({ title: "Numérique pour tous", status: "draft" }).expect(201)).body;
+    const { project } = (await asAdmin.post(`${API}/admin/projects`).send({ title: "Numérique pour tous", summary: "Un projet d'inclusion numérique.", description: "Présentation du projet.", objectives: ["Former les jeunes"], partnerNames: "Mauritel", period: "2026", location: "Nouakchott", status: "draft" }).expect(201)).body;
     await asAdmin.patch(`${API}/admin/projects/${project.id}`).send({ title: "Numérique pour toutes et tous" }).expect(200);
     await asAdmin.delete(`${API}/admin/projects/${project.id}`).expect(204);
     await asAdmin
@@ -59,7 +59,7 @@ describe("tableau de bord", () => {
   it("compte les contenus pour tous, et ne montre demandes et audience qu'aux administrateurs", async () => {
     const { app, admin, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);
-    await asEditor.post(`${API}/admin/trainings`).send({ title: "Web", status: "published" }).expect(201);
+    await asEditor.post(`${API}/admin/trainings`).send({ title: "Web", categoryId: "00000000-0000-4000-8000-000000000001", tag: "Certifiante", summary: "Une formation web.", content: [{ type: "paragraph", lead: "", text: "Présentation de la formation." }], duration: "7 mois", location: "Nouakchott", status: "published" }).expect(201);
     await request(app).post(`${API}/forms/contact`).send({
       fullName: "Aïssata",
       email: "aissata@example.com",
@@ -76,6 +76,10 @@ describe("tableau de bord", () => {
     const forAdmin = (await (await loginAs(app, admin.email)).get(`${API}/admin/dashboard`).expect(200)).body;
     expect(forAdmin.submissions).toMatchObject({ total: 1, unread: 1 });
     expect(forAdmin.submissions.latest).toHaveLength(1);
+    // Série continue sur 30 jours : la demande d'aujourd'hui est le dernier point.
+    expect(forAdmin.submissions.trend).toHaveLength(30);
+    expect(forAdmin.submissions.trend.at(-1).count).toBe(1);
+    expect(forAdmin.submissions.trend.reduce((sum: number, day: { count: number }) => sum + day.count, 0)).toBe(1);
     expect(forAdmin.newsletter).toEqual({ activeSubscribers: 0 });
   });
 

@@ -41,6 +41,12 @@ export interface SubmissionFilter {
 /** Nombre de demandes par valeur d'un regroupement (statut, formation, type d'engagement…). */
 export type SubmissionCounts = { value: string; count: number }[];
 
+/** Nombre de demandes reçues un jour donné, `date` au format AAAA-MM-JJ (UTC). */
+export interface DailyCount {
+  date: string;
+  count: number;
+}
+
 export interface SubmissionStats {
   total: number;
   unread: number;
@@ -65,6 +71,8 @@ export interface SubmissionRepository {
   delete(id: string): Promise<void>;
   /** Statistiques des demandes actives (hors corbeille), éventuellement d'un seul type. */
   stats(kind?: SubmissionKind): Promise<SubmissionStats>;
+  /** Demandes actives reçues par jour depuis `from` (jours sans demande omis), de la plus ancienne à la plus récente. */
+  countPerDay(from: Date): Promise<DailyCount[]>;
   /**
    * Répartition des demandes actives d'un type selon un champ de leurs réponses (`data`) ou leur objet.
    * `field` vient d'une liste fermée définie par l'application, jamais des données reçues.

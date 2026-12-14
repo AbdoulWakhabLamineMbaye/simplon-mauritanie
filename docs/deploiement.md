@@ -44,6 +44,8 @@ Ensuite, depuis le back-office : renseigner les paramètres du site (identité, 
 
 Les migrations en attente sont appliquées au démarrage de l'API. Déployer l'API avant les frontends quand le contrat change. Sauvegarder la base et les dossiers de fichiers avant chaque mise en production.
 
+Depuis le durcissement de la validation, les champs essentiels sont obligatoires à l'enregistrement, y compris pour un brouillon. Les contenus existants incomplets doivent être complétés avant toute nouvelle modification, y compris une dépublication.
+
 ## Pile locale complète
 
 `docker compose up --build` à la racine lance la base, l'API, le site, le back-office et Mailpit (e-mails de test sur <http://localhost:8025>). Créer ensuite le premier compte :

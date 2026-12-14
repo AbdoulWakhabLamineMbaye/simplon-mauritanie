@@ -11,6 +11,7 @@ import type {
   SubmissionValue,
 } from "../../../domain/entities/submissions/Submission.js";
 import type {
+  DailyCount,
   NewSubmission,
   SubmissionChanges,
   SubmissionCounts,
@@ -211,6 +212,17 @@ export class MysqlSubmissionRepository implements SubmissionRepository {
       byKind,
       byStatus: byStatusRows.map((row) => ({ value: String(row["value"]), count: Number(row["count"]) })),
     };
+  }
+
+  async countPerDay(from: Date): Promise<DailyCount[]> {
+    // Les dates sont stockées en UTC (`timezone: "Z"` du pool) : DATE_FORMAT donne bien le jour UTC.
+    const [rows] = await this.pool.execute<RowDataPacket[]>(
+      `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date, COUNT(*) AS count FROM submissions
+       WHERE deleted_at IS NULL AND created_at >= :from
+       GROUP BY date ORDER BY date`,
+      { from },
+    );
+    return rows.map((row) => ({ date: String(row["date"]), count: Number(row["count"]) }));
   }
 
   async countBy(kind: SubmissionKind, field: string): Promise<SubmissionCounts> {
