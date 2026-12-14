@@ -29,7 +29,7 @@ import { PUBLICATION_STATUSES, PUBLICATION_STATUS_LABELS } from "@/lib/api/types
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import { emptyValues, toApiValues, toFormValues, type FormValues } from "@/lib/fields";
 import { useFilterNavigation } from "@/lib/filters";
-import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
+import { formatDate, formatDateTime, SITE_URL, truncateText } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { contentDetailQuery, contentListQuery } from "@/lib/queries";
 import { displayName, useCan } from "@/lib/session";
@@ -102,15 +102,19 @@ export function CollectionList({
     {
       key: "title",
       header: "Titre",
-      cell: (item) => (
-        <Link
-          to="/contenus/$collection/$id"
-          params={{ collection: collection.key, id: item.id }}
-          className="font-semibold hover:underline"
-        >
-          {String(item[collection.titleField] ?? "Sans titre")}
-        </Link>
-      ),
+      cell: (item) => {
+        const title = String(item[collection.titleField] ?? "Sans titre");
+        return (
+          <Link
+            to="/contenus/$collection/$id"
+            params={{ collection: collection.key, id: item.id }}
+            className="font-semibold hover:underline"
+            title={title}
+          >
+            {truncateText(title, 80)}
+          </Link>
+        );
+      },
       sortValue: (item) => String(item[collection.titleField] ?? ""),
     },
     ...collection.columns.map((column) => ({

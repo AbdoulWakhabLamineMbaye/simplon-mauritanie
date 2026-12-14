@@ -13,9 +13,9 @@ describe("troncature des textes", () => {
     expect(result.length).toBeLessThanOrEqual(10);
   });
 
-  it("utilise la limite par défaut pour les descriptions longues", () => {
+  it("utilise la limite par défaut pour les textes longs", () => {
     const result = truncateText("a".repeat(200));
-    expect(result).toHaveLength(160);
+    expect(result).toHaveLength(100);
     expect(result.endsWith("…")).toBe(true);
   });
 });
