@@ -10,6 +10,7 @@ import type { NotificationController } from "../infrastructure/web/controllers/n
 import type { SectionController } from "../infrastructure/web/controllers/sections/SectionController.js";
 import type { SubmissionController } from "../infrastructure/web/controllers/submissions/SubmissionController.js";
 import type { AuthController } from "../infrastructure/web/controllers/users/AuthController.js";
+import type { GoogleAuthController } from "../infrastructure/web/controllers/users/GoogleAuthController.js";
 import type { ProfileController } from "../infrastructure/web/controllers/users/ProfileController.js";
 import type { UserController } from "../infrastructure/web/controllers/users/UserController.js";
 import type { ContentChangeBroadcaster } from "../infrastructure/web/live/ContentChangeBroadcaster.js";
@@ -35,6 +36,7 @@ import { createUserRoutes } from "./users.route.js";
 export interface RouteDependencies {
   guards: RouteGuards;
   authController: AuthController;
+  googleController: GoogleAuthController;
   userController: UserController;
   profileController: ProfileController;
   activityController: ActivityController;
@@ -75,7 +77,7 @@ export function createApiRouter(deps: RouteDependencies): Router {
   api.use(recordActivity(deps.recordActivity, deps.resolveActivityEntity));
   api.use(createLiveRoutes(deps.contentChangeBroadcaster));
 
-  api.use(createAuthRoutes(deps.authController));
+  api.use(createAuthRoutes(deps.authController, deps.googleController));
   api.use(createUserRoutes(deps.userController, guards));
   api.use(createProfileRoutes(deps.profileController, guards));
   api.use(createActivityRoutes(deps.activityController, guards));

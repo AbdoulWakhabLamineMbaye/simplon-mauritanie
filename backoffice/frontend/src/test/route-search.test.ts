@@ -8,6 +8,7 @@ import { Route as InboxRoute } from "@/routes/_app.demandes.index";
 import { Route as InboxStatsRoute } from "@/routes/_app.demandes.statistiques";
 import { Route as TeamRoute } from "@/routes/_app.equipe";
 import { Route as JournalRoute } from "@/routes/_app.journal";
+import { Route as ConnexionRoute } from "@/routes/connexion";
 
 function validate(route: unknown, search: Record<string, unknown>) {
   const options = (
@@ -84,6 +85,14 @@ describe("lecture des filtres depuis l'adresse (validateSearch)", () => {
   it("équipe : conserve la recherche", () => {
     expect(validate(TeamRoute, { search: "marie" })).toEqual({ search: "marie" });
     expect(validate(TeamRoute, {})).toEqual({});
+  });
+
+  it("connexion : conserve la redirection et les motifs d'erreur Google connus", () => {
+    expect(validate(ConnexionRoute, { redirect: "/demandes", error: "google-account" })).toEqual({
+      redirect: "/demandes",
+      error: "google-account",
+    });
+    expect(validate(ConnexionRoute, { error: "autre-chose" })).toEqual({});
   });
 
   it("catégories : conserve la recherche", () => {

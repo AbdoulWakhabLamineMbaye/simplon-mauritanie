@@ -14,7 +14,7 @@ import {
   trainingNotFound,
 } from "../domain/errors/DomainError.js";
 import type { User } from "../domain/entities/users/User.js";
-import { createApp, type ContentRepositories } from "../main.js";
+import { createApp, type AppDependencies, type ContentRepositories } from "../main.js";
 import { buildUser, TEST_PASSWORD } from "./factories/user.factory.js";
 import { FakeMailer } from "./FakeMailer.js";
 import { InMemoryActivityLogRepository } from "./InMemoryActivityLogRepository.js";
@@ -61,7 +61,7 @@ export function inMemoryContent(users: InMemoryUserRepository): ContentRepositor
 }
 
 /** Application complète branchée sur des dépôts en mémoire, avec un compte de chaque rôle. */
-export async function buildTestApp() {
+export async function buildTestApp(googleOAuth?: AppDependencies["googleOAuth"]) {
   const superAdmin = await buildUser({ role: "super_admin" });
   const admin = await buildUser({ role: "admin" });
   const editor = await buildUser({ role: "editor" });
@@ -79,10 +79,11 @@ export async function buildTestApp() {
   const sectionRepository = new InMemoryPageSectionRepository(userRepository);
   const trainingCategoryRepository = new InMemoryTrainingCategoryRepository();
   const content = inMemoryContent(userRepository);
+  const sessionRepository = new InMemorySessionRepository();
 
   const app = createApp({
     userRepository,
-    sessionRepository: new InMemorySessionRepository(),
+    sessionRepository,
     passwordResetRepository: new InMemoryPasswordResetRepository(),
     accountActivationRepository: new InMemoryAccountActivationRepository(),
     activityLogRepository,
@@ -96,6 +97,7 @@ export async function buildTestApp() {
     consentRepository,
     mailer,
     captcha,
+    googleOAuth,
     imageStorage,
     documentStorage: new InMemoryDocumentStorage(),
     videoStorage: new InMemoryVideoStorage(),
@@ -113,6 +115,7 @@ export async function buildTestApp() {
     imageStorage,
     attachmentStorage,
     userRepository,
+    sessionRepository,
     activityLogRepository,
     notificationRepository,
     submissionRepository,

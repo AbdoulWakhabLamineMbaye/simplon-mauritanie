@@ -11,7 +11,7 @@ import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { errorMessage } from "@/lib/api/client";
+import { API_BASE_URL, errorMessage, query } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { safeInternalPath } from "@/lib/auth-redirect";
 import { formatRemaining, linkExpiry } from "@/lib/link-expiry";
@@ -161,12 +161,23 @@ function SubmitButton({
   );
 }
 
+/** Motifs de refus de la connexion Google, renvoyés par le callback de l'API. */
+const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
+  google: "Connexion Google refusée. Réessayez, ou connectez-vous par mot de passe.",
+  "google-account":
+    "Connexion Google réservée aux comptes @simplon.co existants et activés : aucun compte n’a été créé automatiquement.",
+  "google-unavailable":
+    "Connexion Google momentanément indisponible. Réessayez plus tard, ou connectez-vous par mot de passe.",
+};
+
 export function LoginPage({
   redirect,
   expired,
+  googleError,
 }: {
   redirect: string | undefined;
   expired: boolean;
+  googleError?: string | undefined;
 }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -199,6 +210,11 @@ export function LoginPage({
         {expired && (
           <FormAlert tone="info">
             Votre session a expiré : reconnectez-vous pour continuer.
+          </FormAlert>
+        )}
+        {googleError && (
+          <FormAlert>
+            {GOOGLE_ERROR_MESSAGES[googleError] ?? GOOGLE_ERROR_MESSAGES["google"]}
           </FormAlert>
         )}
         <div className="space-y-2">
@@ -236,6 +252,20 @@ export function LoginPage({
         />
         {error && <FormAlert>{error}</FormAlert>}
         <SubmitButton busy={busy}>Se connecter</SubmitButton>
+        <div className="flex items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            ou
+          </span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <Button asChild variant="outline" className="h-11 w-full rounded-xl font-bold">
+          <a
+            href={`${API_BASE_URL}/api/v1/auth/google/login${query({ redirect: safeInternalPath(redirect) })}`}
+          >
+            Continuer avec Google
+          </a>
+        </Button>
         <Link
           to="/mot-de-passe-oublie"
           className="block text-center text-sm font-semibold text-primary underline-offset-4 hover:underline dark:text-brand-green"

@@ -48,6 +48,11 @@ const envSchema = z
     // Durée de vie d'une session du back-office (8 heures par défaut) : passé ce délai, il faut se reconnecter.
     SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(24 * 30).default(8),
 
+    // Connexion Google (OAuth) : vides, la connexion Google est indisponible. L'URI de redirection
+    // à déclarer chez Google est PUBLIC_URL + /api/v1/auth/google/callback.
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
+
     // Vérification anti-robot des formulaires publics (reCAPTCHA v3 ou Cloudflare Turnstile). Vide : désactivée.
     CAPTCHA_SECRET: z.string().optional(),
     CAPTCHA_VERIFY_URL: z.url().default("https://www.google.com/recaptcha/api/siteverify"),
@@ -55,7 +60,15 @@ const envSchema = z
   .refine((env) => !env.SMTP_AUTH || (env.SMTP_USERNAME && env.SMTP_PASSWORD), {
     path: ["SMTP_USERNAME"],
     message: "SMTP_USERNAME et SMTP_PASSWORD sont requis quand SMTP_AUTH vaut true",
-  });
+  })
+  .refine(
+    (env) =>
+      Boolean(env.GOOGLE_CLIENT_ID?.trim()) === Boolean(env.GOOGLE_CLIENT_SECRET?.trim()),
+    {
+      path: ["GOOGLE_CLIENT_ID"],
+      message: "GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sont requis ensemble (connexion Google)",
+    },
+  );
 
 const parsed = envSchema.safeParse(process.env);
 
@@ -72,6 +85,8 @@ export const env = {
   BACKOFFICE_URL: trimSlash(parsed.data.BACKOFFICE_URL),
   PUBLIC_URL: trimSlash(parsed.data.PUBLIC_URL ?? `http://localhost:${parsed.data.PORT}`),
   CAPTCHA_SECRET: parsed.data.CAPTCHA_SECRET?.trim() || undefined,
+  GOOGLE_CLIENT_ID: parsed.data.GOOGLE_CLIENT_ID?.trim() || undefined,
+  GOOGLE_CLIENT_SECRET: parsed.data.GOOGLE_CLIENT_SECRET?.trim() || undefined,
 };
 
 /** Origines autorisées à appeler l'API depuis un navigateur. */

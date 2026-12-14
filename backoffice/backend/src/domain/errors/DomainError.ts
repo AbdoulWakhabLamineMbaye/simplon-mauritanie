@@ -223,6 +223,16 @@ export const invalidResetToken = () =>
     "Ce lien de réinitialisation n'est plus valable. Demandez-en un nouveau.",
   );
 
+export const googleAccountNotAllowed = () =>
+  new DomainError(
+    "unauthorized",
+    "GOOGLE_ACCOUNT_NOT_ALLOWED",
+    "La connexion Google est réservée aux comptes @simplon.co existants et activés.",
+  );
+
+export const googleLoginUnavailable = () =>
+  new DomainError("delivery_failed", "GOOGLE_LOGIN_UNAVAILABLE", "La connexion Google est momentanément indisponible.");
+
 export const sessionExpired = () =>
   new DomainError("unauthorized", "UNAUTHENTICATED", "Vous n'êtes pas connecté ou votre session a expiré. Reconnectez-vous.");
 
