@@ -3,6 +3,7 @@ import type { ActivateAccountUseCase } from "../../../../application/use-cases/u
 import type { GetSessionUserUseCase } from "../../../../application/use-cases/users/GetSessionUserUseCase.js";
 import type { LoginUseCase } from "../../../../application/use-cases/users/LoginUseCase.js";
 import type { LogoutUseCase } from "../../../../application/use-cases/users/LogoutUseCase.js";
+import type { RefreshSessionUseCase } from "../../../../application/use-cases/users/RefreshSessionUseCase.js";
 import type { RequestPasswordResetUseCase } from "../../../../application/use-cases/users/RequestPasswordResetUseCase.js";
 import type { ResetPasswordUseCase } from "../../../../application/use-cases/users/ResetPasswordUseCase.js";
 import { invalidActivationToken, invalidResetToken } from "../../../../domain/errors/DomainError.js";
@@ -13,6 +14,7 @@ import {
   activationTokenSchema,
   forgotPasswordSchema,
   loginSchema,
+  refreshSessionSchema,
   resetPasswordSchema,
 } from "../../validators/users/userSchemas.js";
 
@@ -23,6 +25,7 @@ export class AuthController {
   private readonly requestPasswordReset: RequestPasswordResetUseCase;
   private readonly resetPasswordUseCase: ResetPasswordUseCase;
   private readonly activateAccount: ActivateAccountUseCase;
+  private readonly refreshSession: RefreshSessionUseCase;
 
   constructor(useCases: {
     login: LoginUseCase;
@@ -31,6 +34,7 @@ export class AuthController {
     requestPasswordReset: RequestPasswordResetUseCase;
     resetPassword: ResetPasswordUseCase;
     activateAccount: ActivateAccountUseCase;
+    refreshSession: RefreshSessionUseCase;
   }) {
     this.loginUseCase = useCases.login;
     this.logoutUseCase = useCases.logout;
@@ -38,11 +42,22 @@ export class AuthController {
     this.requestPasswordReset = useCases.requestPasswordReset;
     this.resetPasswordUseCase = useCases.resetPassword;
     this.activateAccount = useCases.activateAccount;
+    this.refreshSession = useCases.refreshSession;
   }
 
   session: RequestHandler = async (req, res) => {
-    const user = await this.getSessionUser.execute(readSessionToken(req));
-    res.json({ user: user ? toSessionUserView(user) : null });
+    const session = await this.getSessionUser.findSession(readSessionToken(req));
+    res.json({
+      user: session ? toSessionUserView(session.user) : null,
+      expiresAt: session?.expiresAt ?? null,
+    });
+  };
+
+  // Reconnexion avant expiration : le mot de passe est revérifié et la session prolongée, sans quitter la page.
+  refresh: RequestHandler = async (req, res) => {
+    const { password } = refreshSessionSchema.parse(req.body);
+    const { expiresAt } = await this.refreshSession.execute(readSessionToken(req), password);
+    res.json({ expiresAt });
   };
 
   login: RequestHandler = async (req, res) => {

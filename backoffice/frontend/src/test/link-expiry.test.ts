@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRemaining, linkExpiry } from "@/lib/link-expiry";
+import { formatCountdown, formatRemaining, linkExpiry } from "@/lib/link-expiry";
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 const inMs = (ms: number) => new Date(NOW + ms).toISOString();
@@ -25,6 +25,14 @@ describe("expiration d'un lien reçu par e-mail", () => {
     });
     expect(linkExpiry(inMs(0), NOW)).toMatchObject({ expired: true, expiringSoon: false });
     expect(linkExpiry(inMs(-1000), NOW)).toMatchObject({ expired: true, expiringSoon: false });
+  });
+});
+
+describe("compte à rebours", () => {
+  it("formate le temps restant en mm:ss, à la seconde supérieure", () => {
+    expect(formatCountdown(4 * 60_000 + 32_000)).toBe("04:32");
+    expect(formatCountdown(30_500)).toBe("00:31");
+    expect(formatCountdown(0)).toBe("00:00");
   });
 });
 

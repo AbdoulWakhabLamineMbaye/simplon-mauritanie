@@ -735,6 +735,8 @@ export function ProfilePage() {
     try {
       await profileApi.changePassword(passwords.current, passwords.next);
       setPasswords({ current: "", next: "" });
+      // La session a été rouverte par l'API : relire son expiration pour le compte à rebours.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.session.current() });
       toast.success("Mot de passe modifié. Vos autres sessions ont été fermées.");
     } catch (cause) {
       const errors = apiFieldErrors(cause);

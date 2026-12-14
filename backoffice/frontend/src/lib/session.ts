@@ -15,8 +15,8 @@ export const sessionQuery = queryOptions({
 /** Utilisateur connecté. À n'utiliser que sous la route protégée `_app`, qui garantit la session. */
 export function useCurrentUser(): SessionUser {
   const { data } = useQuery(sessionQuery);
-  if (!data) throw new Error("useCurrentUser appelé hors de l'espace connecté");
-  return data;
+  if (!data?.user) throw new Error("useCurrentUser appelé hors de l'espace connecté");
+  return data.user;
 }
 
 /** Le serveur vérifie toujours les droits ; ceci ne sert qu'à masquer ce que l'utilisateur ne peut pas faire. */

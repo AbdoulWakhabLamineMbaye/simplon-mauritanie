@@ -62,7 +62,8 @@ Tout formulaire accepte `website` (piège à robots, à laisser vide), `captchaT
 
 | Méthode | Route | Description |
 | --- | --- | --- |
-| GET | `/auth/session` | `{ user }` (avec `permissions`) ou `{ user: null }` |
+| GET | `/auth/session` | `{ user, expiresAt }` (avec `permissions`) ou `{ user: null, expiresAt: null }` |
+| POST | `/auth/session/refresh` | `{ password }` → prolonge la session (reconnexion sans quitter la page) |
 | POST | `/auth/login` | `{ email, password }` → cookie `smr_session` (HttpOnly) |
 | POST | `/auth/logout` | Ferme la session |
 | POST · GET | `/auth/password/forgot` · `/auth/password/reset` (GET : `expiresAt` du lien) | Réinitialisation par lien |

@@ -50,6 +50,13 @@ export class MysqlSessionRepository implements SessionRepository {
     return rows[0] ? toSession(rows[0]) : null;
   }
 
+  async updateExpiry(tokenHash: string, expiresAt: Date): Promise<void> {
+    await this.pool.execute("UPDATE sessions SET expires_at = :expiresAt WHERE token_hash = :tokenHash", {
+      tokenHash,
+      expiresAt,
+    });
+  }
+
   async deleteByTokenHash(tokenHash: string): Promise<void> {
     await this.pool.execute("DELETE FROM sessions WHERE token_hash = :tokenHash", { tokenHash });
   }

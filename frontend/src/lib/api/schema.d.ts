@@ -995,6 +995,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/session/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prolonger la session en revérifiant le mot de passe */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RefreshSessionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionRefreshResponse"];
+                    };
+                };
+                400: components["responses"]["Error"];
+                401: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -3202,6 +3244,9 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        RefreshSessionRequest: {
+            password: string;
+        };
         PasswordTokenRequest: {
             token: string;
             password: string;
@@ -3290,6 +3335,11 @@ export interface components {
         };
         SessionResponse: {
             user: components["schemas"]["SessionUser"] | null;
+            expiresAt: string | null;
+        };
+        SessionRefreshResponse: {
+            /** Format: date-time */
+            expiresAt: string;
         };
         UserResponse: {
             user: components["schemas"]["SessionUser"];

@@ -192,7 +192,7 @@ describe("Mises à jour optimistes des bascules", () => {
     userListMock.mockResolvedValue([teamUser]);
     userUpdateMock.mockImplementation(() => pending.promise);
     const client = createClient();
-    client.setQueryData(sessionQuery.queryKey, currentUser);
+    client.setQueryData(sessionQuery.queryKey, { user: currentUser, expiresAt: null });
 
     render(
       <QueryClientProvider client={client}>
@@ -266,7 +266,7 @@ describe("Mises à jour optimistes des bascules", () => {
     contentGetMock.mockResolvedValue(contentItem);
     contentUpdateMock.mockImplementation(() => pending.promise);
     const client = createClient();
-    client.setQueryData(sessionQuery.queryKey, currentUser);
+    client.setQueryData(sessionQuery.queryKey, { user: currentUser, expiresAt: null });
     client.setQueryData(contentListQuery(collection).queryKey, [contentItem]);
 
     render(

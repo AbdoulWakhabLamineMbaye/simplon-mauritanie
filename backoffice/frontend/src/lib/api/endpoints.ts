@@ -33,9 +33,11 @@ export type { ActivityFilters, NewTeamUser, SubmissionFilters };
 const id = (value: string) => encodeURIComponent(value);
 
 export const authApi = {
-  session: () => api.get<{ user: SessionUser | null }>("/auth/session").then(({ user }) => user),
+  session: () => api.get<{ user: SessionUser | null; expiresAt: string | null }>("/auth/session"),
   login: (email: string, password: string) =>
-    api.post<{ user: SessionUser }>("/auth/login", { email, password }),
+    api.post<{ user: SessionUser; expiresAt: string }>("/auth/login", { email, password }),
+  refreshSession: (password: string) =>
+    api.post<{ expiresAt: string }>("/auth/session/refresh", { password }),
   logout: () => api.post<void>("/auth/logout"),
   forgotPassword: (email: string) => api.post<void>("/auth/password/forgot", { email }),
   resetPassword: (token: string, password: string) =>
@@ -47,7 +49,7 @@ export const authApi = {
       `/auth/activation${query({ token })}`,
     ),
   activate: (token: string, password: string) =>
-    api.post<{ user: SessionUser }>("/auth/activate", { token, password }),
+    api.post<{ user: SessionUser; expiresAt: string }>("/auth/activate", { token, password }),
 };
 
 export const profileApi = {

@@ -104,6 +104,11 @@ export class InMemorySessionRepository implements SessionRepository {
     return this.sessions.get(tokenHash) ?? null;
   }
 
+  async updateExpiry(tokenHash: string, expiresAt: Date): Promise<void> {
+    const session = this.sessions.get(tokenHash);
+    if (session) this.sessions.set(tokenHash, { ...session, expiresAt });
+  }
+
   async deleteByTokenHash(tokenHash: string): Promise<void> {
     this.sessions.delete(tokenHash);
   }

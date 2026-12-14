@@ -37,6 +37,29 @@ describe("authentification", () => {
     expect(response.headers["cache-control"]).toBe("no-store");
   });
 
+  it("renvoie l'expiration de la session et prolonge la session sur reconnexion par mot de passe", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+
+    const before = await asEditor.get(`${API}/auth/session`).expect(200);
+    const firstExpiry = new Date(before.body.expiresAt).getTime();
+    expect(Number.isNaN(firstExpiry)).toBe(false);
+    expect(firstExpiry).toBeGreaterThan(Date.now());
+
+    const wrong = await asEditor
+      .post(`${API}/auth/session/refresh`)
+      .send({ password: "mauvais" })
+      .expect(401);
+    expect(wrong.body.error.code).toBe("INVALID_CREDENTIALS");
+    await asEditor.get(`${API}/auth/session`).expect(200);
+
+    const refreshed = await asEditor
+      .post(`${API}/auth/session/refresh`)
+      .send({ password: TEST_PASSWORD })
+      .expect(200);
+    expect(new Date(refreshed.body.expiresAt).getTime()).toBeGreaterThanOrEqual(firstExpiry);
+  });
+
   it("refuse un mauvais mot de passe avec un message qui ne dit pas lequel des deux est faux", async () => {
     const { app, editor } = await buildTestApp();
     const response = await request(app).post(`${API}/auth/login`).send({ email: editor.email, password: "faux" }).expect(401);

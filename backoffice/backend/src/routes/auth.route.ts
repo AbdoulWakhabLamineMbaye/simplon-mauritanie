@@ -12,6 +12,7 @@ export function createAuthRoutes(authController: AuthController): Router {
   const tokenLimiter = limiter(10);
 
   router.get("/auth/session", authController.session);
+  router.post("/auth/session/refresh", loginLimiter, authController.refresh);
   router.post("/auth/login", loginLimiter, authController.login);
   router.post("/auth/logout", authController.logout);
   router.post("/auth/password/forgot", tokenLimiter, authController.forgotPassword);

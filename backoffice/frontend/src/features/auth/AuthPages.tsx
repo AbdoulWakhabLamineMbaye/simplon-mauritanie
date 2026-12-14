@@ -181,8 +181,8 @@ export function LoginPage({
     setError(null);
     loginErrors.reset();
     try {
-      const { user } = await authApi.login(email, password);
-      queryClient.setQueryData(sessionQuery.queryKey, user);
+      const { user, expiresAt } = await authApi.login(email, password);
+      queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt });
       // Seules les adresses internes sont suivies : un lien externe ne peut pas servir de redirection.
       await navigate({
         to: redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/",
@@ -472,8 +472,8 @@ export function ActivationPage({ token }: { token: string | undefined }) {
         submitLabel="Activer mon compte"
         expiresAt={pending.data?.expiresAt}
         onSubmit={async (password) => {
-          const { user } = await authApi.activate(token, password);
-          queryClient.setQueryData(sessionQuery.queryKey, user);
+          const { user, expiresAt } = await authApi.activate(token, password);
+          queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt });
           await navigate({ to: "/" });
         }}
       />

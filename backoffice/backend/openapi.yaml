@@ -789,6 +789,11 @@ components:
       required: [email]
       properties:
         email: { type: string, format: email }
+    RefreshSessionRequest:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string }
     PasswordTokenRequest:
       type: object
       required: [token, password]
@@ -896,12 +901,21 @@ components:
         url: { type: string }
     SessionResponse:
       type: object
-      required: [user]
+      required: [user, expiresAt]
       properties:
         user:
           anyOf:
             - $ref: "#/components/schemas/SessionUser"
             - { type: "null" }
+        expiresAt:
+          anyOf:
+            - { type: string, format: date-time }
+            - { type: "null" }
+    SessionRefreshResponse:
+      type: object
+      required: [expiresAt]
+      properties:
+        expiresAt: { type: string, format: date-time }
     UserResponse:
       type: object
       required: [user]
@@ -1386,6 +1400,24 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/UserResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /auth/session/refresh:
+    post:
+      tags: [Authentification]
+      summary: Prolonger la session en revérifiant le mot de passe
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshSessionRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionRefreshResponse" }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
   /auth/logout:

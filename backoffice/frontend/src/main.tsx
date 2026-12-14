@@ -32,7 +32,7 @@ declare module "@tanstack/react-router" {
 
 // Session expirée pendant le travail : retour à la connexion, en revenant ensuite à la même page.
 window.addEventListener(SESSION_EXPIRED_EVENT, () => {
-  queryClient.setQueryData(sessionQuery.queryKey, null);
+  queryClient.setQueryData(sessionQuery.queryKey, { user: null, expiresAt: null });
   const redirect = router.state.location.href;
   if (!redirect.startsWith("/connexion"))
     void router.navigate({ to: "/connexion", search: { redirect, expired: true } });

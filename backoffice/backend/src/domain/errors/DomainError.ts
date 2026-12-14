@@ -223,6 +223,9 @@ export const invalidResetToken = () =>
     "Ce lien de réinitialisation n'est plus valable. Demandez-en un nouveau.",
   );
 
+export const sessionExpired = () =>
+  new DomainError("unauthorized", "UNAUTHENTICATED", "Vous n'êtes pas connecté ou votre session a expiré. Reconnectez-vous.");
+
 // Message volontairement identique quel que soit le motif (e-mail inconnu, mot de passe faux, compte désactivé).
 export const invalidCredentials = () =>
   new DomainError("unauthorized", "INVALID_CREDENTIALS", "E-mail ou mot de passe incorrect.");

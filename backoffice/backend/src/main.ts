@@ -57,6 +57,7 @@ import { GetUserUseCase } from "./application/use-cases/users/GetUserUseCase.js"
 import { ListUsersUseCase } from "./application/use-cases/users/ListUsersUseCase.js";
 import { LoginUseCase } from "./application/use-cases/users/LoginUseCase.js";
 import { LogoutUseCase } from "./application/use-cases/users/LogoutUseCase.js";
+import { RefreshSessionUseCase } from "./application/use-cases/users/RefreshSessionUseCase.js";
 import { RequestPasswordResetUseCase } from "./application/use-cases/users/RequestPasswordResetUseCase.js";
 import { ResendInvitationUseCase } from "./application/use-cases/users/ResendInvitationUseCase.js";
 import { ResetPasswordUseCase } from "./application/use-cases/users/ResetPasswordUseCase.js";
@@ -211,6 +212,7 @@ export function createApp(deps: AppDependencies): Express {
     requestPasswordReset: new RequestPasswordResetUseCase(userRepository, deps.passwordResetRepository, mailer),
     resetPassword: new ResetPasswordUseCase(userRepository, deps.passwordResetRepository, sessionRepository),
     activateAccount: new ActivateAccountUseCase(userRepository, deps.accountActivationRepository, sessionRepository, sessionTtlMs),
+    refreshSession: new RefreshSessionUseCase(userRepository, sessionRepository, sessionTtlMs),
   });
 
   const userController = new UserController({

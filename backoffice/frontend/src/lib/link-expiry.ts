@@ -21,6 +21,16 @@ export function linkExpiry(expiresAt: string | undefined, nowMs: number): LinkEx
   };
 }
 
+/** « 04:32 » : compte à rebours mm:ss (arrondi à la seconde supérieure), heures si nécessaire. */
+export function formatCountdown(remainingMs: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
+}
+
 /** « moins d'une minute », « 1 minute », « 4 minutes » : le temps restant avant expiration. */
 export function formatRemaining(remainingMs: number): string {
   const minutes = Math.ceil(remainingMs / 60_000);
