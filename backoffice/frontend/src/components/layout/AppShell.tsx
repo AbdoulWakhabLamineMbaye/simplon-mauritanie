@@ -234,7 +234,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SidebarNav />
       </aside>
       <div className="lg:pl-72">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Ouvrir le menu">
@@ -251,9 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SidebarNav onNavigate={() => setMenuOpen(false)} />
             </SheetContent>
           </Sheet>
-          <div className="hidden text-sm text-muted-foreground lg:block">
-            Bonjour {user.firstName || displayName(user)} 👋
-          </div>
+
           <div className="flex items-center gap-1">
             {SITE_URL && (
               <Button variant="ghost" size="sm" asChild>

@@ -63,7 +63,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title={`Bonjour ${user.firstName || displayName(user)}`}
+        title={`Bonjour ${user.firstName || displayName(user)} 👋`}
         description="Vue d’ensemble du site, des demandes reçues et de l’audience."
       />
 
