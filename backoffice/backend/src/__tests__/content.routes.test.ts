@@ -1,11 +1,26 @@
 import request from "supertest";
 import { API, buildTestApp, loginAs, uploadImage, type Agent } from "../test-utils/testApp.js";
 
+const TRAINING_CATEGORY_ID = "00000000-0000-4000-8000-000000000001";
+
+const TRAINING_BODY = {
+  title: "Développeur web et web mobile",
+  categoryId: TRAINING_CATEGORY_ID,
+  tag: "Certifiante",
+  summary: "Sept mois pour devenir développeur·se.",
+  content: [
+    { type: "paragraph", lead: "", text: "Une formation intensive et professionnalisante." },
+  ],
+  duration: "7 mois",
+  location: "Nouakchott",
+};
+
+function trainingBody(overrides: object = {}) {
+  return { ...TRAINING_BODY, status: "draft", ...overrides };
+}
+
 async function createTraining(agent: Agent, overrides: object = {}) {
-  return agent
-    .post(`${API}/admin/trainings`)
-    .send({ title: "Développeur web et web mobile", summary: "Sept mois pour devenir développeur·se.", status: "draft", ...overrides })
-    .expect(201);
+  return agent.post(`${API}/admin/trainings`).send(trainingBody(overrides)).expect(201);
 }
 
 describe("collections publiables — cycle de publication", () => {
@@ -61,7 +76,7 @@ describe("collections publiables — cycle de publication", () => {
 
     const refused = await asEditor
       .post(`${API}/admin/trainings`)
-      .send({ title: "Data", status: "draft", imageUrl: "https://exemple.com/photo.png" })
+      .send(trainingBody({ title: "Data", imageUrl: "https://exemple.com/photo.png" }))
       .expect(400);
     expect(refused.body.error.code).toBe("INVALID_INPUT");
 
@@ -75,9 +90,58 @@ describe("collections publiables — cycle de publication", () => {
     const { app, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);
 
-    await asEditor.post(`${API}/admin/trainings`).send({ title: "X", status: "draft", applyUrl: "javascript:alert(1)" }).expect(400);
-    await asEditor.post(`${API}/admin/trainings`).send({ title: "X", status: "draft", hack: true }).expect(400);
-    await asEditor.post(`${API}/admin/trainings`).send({ title: "X", status: "draft", applyUrl: "/rentrees" }).expect(201);
+    await asEditor.post(`${API}/admin/trainings`).send(trainingBody({ title: "X", applyUrl: "javascript:alert(1)" })).expect(400);
+    await asEditor.post(`${API}/admin/trainings`).send(trainingBody({ title: "X", hack: true })).expect(400);
+    await asEditor.post(`${API}/admin/trainings`).send(trainingBody({ title: "X", applyUrl: "/rentrees" })).expect(201);
+  });
+
+  it("exige les informations essentielles d'une formation", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+
+    const refused = await asEditor
+      .post(`${API}/admin/trainings`)
+      .send({ title: "Formation incomplète" })
+      .expect(400);
+
+    const fields = (refused.body.error.fields as { field: string }[]).map(({ field }) => field);
+    expect(fields).toEqual(
+      expect.arrayContaining(["categoryId", "tag", "summary", "content", "duration", "location"]),
+    );
+  });
+
+  it("refuse un contenu incomplet et nomme les informations manquantes de chaque collection", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+
+    const samples: [string, object, string[]][] = [
+      [
+        "intakes",
+        { title: "Rentrée 2027" },
+        ["description", "campus", "duration", "applicationOpensAt", "applicationClosesAt", "startsAt"],
+      ],
+      [
+        "projects",
+        { title: "Projet" },
+        ["summary", "description", "objectives", "partnerNames", "period", "location"],
+      ],
+      ["articles", { title: "Article" }, ["excerpt", "content", "category"]],
+      ["testimonials", { fullName: "Aïcha" }, ["position", "quote"]],
+      ["partners", { name: "Partenaire" }, ["category"]],
+      ["albums", { title: "Album" }, ["category", "photos"]],
+      [
+        "press-articles",
+        { title: "Article de presse", outlet: "Le Calame", url: "https://exemple.mr/article" },
+        ["excerpt", "publishedOn"],
+      ],
+      ["job-offers", { title: "Offre", contractType: "cdi" }, ["summary", "description", "location", "deadline", "missions", "profile"]],
+    ];
+
+    for (const [path, payload, required] of samples) {
+      const refused = await asEditor.post(`${API}/admin/${path}`).send(payload).expect(400);
+      const fields = (refused.body.error.fields as { field: string }[]).map(({ field }) => field);
+      expect({ path, fields }).toEqual({ path, fields: expect.arrayContaining(required) });
+    }
   });
 
   it("laisse les éditeurs rédiger mais réserve la suppression aux administrateurs", async () => {
@@ -85,7 +149,7 @@ describe("collections publiables — cycle de publication", () => {
     const asEditor = await loginAs(app, editor.email);
     const asAdmin = await loginAs(app, admin.email);
     const { testimonial } = (
-      await asEditor.post(`${API}/admin/testimonials`).send({ fullName: "Aïcha", quote: "Une expérience unique.", status: "published" }).expect(201)
+      await asEditor.post(`${API}/admin/testimonials`).send({ fullName: "Aïcha", position: "Développeuse web, promo 2025", quote: "Une expérience unique.", status: "published" }).expect(201)
     ).body;
 
     await asEditor.delete(`${API}/admin/testimonials/${testimonial.id}`).expect(403);
@@ -97,13 +161,60 @@ describe("collections publiables — cycle de publication", () => {
     const { app, admin } = await buildTestApp();
     const asAdmin = await loginAs(app, admin.email);
     const samples: [string, object][] = [
-      ["projects", { title: "Numérique pour tous" }],
-      ["articles", { title: "Cérémonie de remise des certificats" }],
+      [
+        "projects",
+        {
+          title: "Numérique pour tous",
+          summary: "Un projet d'inclusion numérique.",
+          description: "Présentation détaillée du projet.",
+          objectives: ["Former les jeunes"],
+          partnerNames: "Mauritel",
+          period: "2026 – 2027",
+          location: "Nouakchott",
+        },
+      ],
+      [
+        "articles",
+        {
+          title: "Cérémonie de remise des certificats",
+          excerpt: "Une nouvelle promotion diplômée.",
+          content: [{ type: "paragraph", lead: "", text: "Compte rendu de la cérémonie." }],
+          category: "Événement",
+        },
+      ],
       ["partners", { name: "Entreprise partenaire", category: "recruiter" }],
-      ["albums", { title: "Hackathon 2026" }],
-      ["press-articles", { title: "Simplon à Nouakchott", outlet: "Le Calame", url: "https://exemple.mr/article" }],
+      [
+        "albums",
+        {
+          title: "Hackathon 2026",
+          category: "Ateliers",
+          photos: ["/uploads/00000000-0000-4000-8000-000000000000.jpg"],
+        },
+      ],
+      [
+        "press-articles",
+        {
+          title: "Simplon à Nouakchott",
+          outlet: "Le Calame",
+          url: "https://exemple.mr/article",
+          excerpt: "Le média revient sur le programme.",
+          publishedOn: "2026-01-01",
+        },
+      ],
       ["faqs", { question: "La formation est-elle gratuite ?", answer: "Oui.", scope: "trainings" }],
-      ["job-offers", { title: "Formateur·rice développement web", contractType: "cdd" }],
+      [
+        "job-offers",
+        {
+          title: "Formateur·rice développement web",
+          summary: "Accompagnez une promotion de développeurs.",
+          description: "Animation des modules techniques et suivi des projets.",
+          contractType: "cdd",
+          location: "Nouakchott",
+          deadline: "2026-12-31",
+          missions: ["Animer les modules techniques"],
+          profile: ["Expérience en développement web"],
+        },
+      ],
     ];
 
     for (const [path, body] of samples) {
@@ -125,9 +236,13 @@ describe("règles propres à certaines collections", () => {
         .post(`${API}/admin/intakes`)
         .send({
           title,
+          description: "Session de formation.",
+          campus: "Nouakchott",
+          duration: "7 mois",
           status: "published",
           applicationOpensAt: new Date(now + opens).toISOString(),
           applicationClosesAt: new Date(now + closes).toISOString(),
+          startsAt: new Date(now + closes + DAY).toISOString(),
         })
         .expect(201);
 
@@ -146,7 +261,20 @@ describe("règles propres à certaines collections", () => {
     const { app, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);
     const offer = (title: string, deadline: string) =>
-      asEditor.post(`${API}/admin/job-offers`).send({ title, contractType: "cdi", deadline, status: "published" }).expect(201);
+      asEditor
+        .post(`${API}/admin/job-offers`)
+        .send({
+          title,
+          summary: "Rejoignez l'équipe.",
+          description: "Description du poste.",
+          contractType: "cdi",
+          location: "Nouakchott",
+          deadline,
+          missions: ["Accompagner les apprenants"],
+          profile: ["Expérience pédagogique"],
+          status: "published",
+        })
+        .expect(201);
 
     await offer("Passée", "2020-01-01");
     await offer("En cours", new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10));
@@ -196,13 +324,16 @@ describe("règles propres à certaines collections", () => {
     const { category } = (await asAdmin.post(`${API}/admin/training-categories`).send({ name: "Développement" }).expect(201)).body;
     expect(category.slug).toBe("developpement");
     const { training } = (
-      await asAdmin.post(`${API}/admin/trainings`).send({ title: "Web", categoryId: category.id, status: "draft" }).expect(201)
+      await asAdmin.post(`${API}/admin/trainings`).send(trainingBody({ title: "Web", categoryId: category.id })).expect(201)
     ).body;
 
     const refused = await asAdmin.delete(`${API}/admin/training-categories/${category.id}`).expect(409);
     expect(refused.body.error.code).toBe("CATEGORY_IN_USE");
 
-    await asAdmin.patch(`${API}/admin/trainings/${training.id}`).send({ categoryId: null }).expect(200);
+    // La catégorie est désormais obligatoire : on ne peut pas détacher la formation pour libérer la catégorie.
+    await asAdmin.patch(`${API}/admin/trainings/${training.id}`).send({ categoryId: null }).expect(400);
+
+    await asAdmin.delete(`${API}/admin/trainings/${training.id}`).expect(204);
     await asAdmin.delete(`${API}/admin/training-categories/${category.id}`).expect(204);
     expect((await request(app).get(`${API}/training-categories`).expect(200)).body).toEqual([]);
   });

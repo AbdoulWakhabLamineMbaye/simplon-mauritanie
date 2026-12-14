@@ -9,7 +9,7 @@ describe("journal d'activité", () => {
     const { app, admin, activityLogRepository } = await buildTestApp();
     const asAdmin = await loginAs(app, admin.email);
 
-    const { project } = (await asAdmin.post(`${API}/admin/projects`).send({ title: "Numérique pour tous", status: "draft" }).expect(201)).body;
+    const { project } = (await asAdmin.post(`${API}/admin/projects`).send({ title: "Numérique pour tous", summary: "Un projet d'inclusion numérique.", description: "Présentation du projet.", objectives: ["Former les jeunes"], partnerNames: "Mauritel", period: "2026", location: "Nouakchott", status: "draft" }).expect(201)).body;
     await asAdmin.patch(`${API}/admin/projects/${project.id}`).send({ title: "Numérique pour toutes et tous" }).expect(200);
     await asAdmin.delete(`${API}/admin/projects/${project.id}`).expect(204);
     await asAdmin
@@ -59,7 +59,7 @@ describe("tableau de bord", () => {
   it("compte les contenus pour tous, et ne montre demandes et audience qu'aux administrateurs", async () => {
     const { app, admin, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);
-    await asEditor.post(`${API}/admin/trainings`).send({ title: "Web", status: "published" }).expect(201);
+    await asEditor.post(`${API}/admin/trainings`).send({ title: "Web", categoryId: "00000000-0000-4000-8000-000000000001", tag: "Certifiante", summary: "Une formation web.", content: [{ type: "paragraph", lead: "", text: "Présentation de la formation." }], duration: "7 mois", location: "Nouakchott", status: "published" }).expect(201);
     await request(app).post(`${API}/forms/contact`).send({
       fullName: "Aïssata",
       email: "aissata@example.com",

@@ -142,65 +142,81 @@ describe("FieldsForm", () => {
 });
 
 describe("CollectionEditor", () => {
-  it("affiche l’erreur de champ renvoyée par l’API après un enregistrement refusé", async () => {
-    const item: ContentItem = {
-      id: "formation-1",
-      title: "Formation bureautique",
-      status: "published",
-      publishedAt: "2026-01-01T00:00:00.000Z",
-      publishedBy: null,
-      createdBy: null,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: "2026-01-01T00:00:00.000Z",
-    };
-    const collection: CollectionDefinition = {
-      key: "formations",
-      path: "trainings",
-      one: "training",
-      many: "trainings",
-      label: "Formations",
-      singular: "formation",
-      article: "une",
-      description: "",
-      Icon: GraduationCap,
-      editPermission: "content.edit",
-      deletePermission: "content.delete",
-      titleField: "title",
-      columns: [],
-      fields: [{ name: "title", label: "Titre", type: "text", required: true }],
-    };
-    const user: SessionUser = {
-      id: "me",
-      email: "admin@simplon.co",
-      role: "admin",
-      permissions: ["content.edit", "content.delete"],
-      firstName: "Admin",
-      lastName: "Système",
-      photo: null,
-    };
+  const item: ContentItem = {
+    id: "formation-1",
+    title: "Formation bureautique",
+    status: "published",
+    publishedAt: "2026-01-01T00:00:00.000Z",
+    publishedBy: null,
+    createdBy: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  };
+  const collection: CollectionDefinition = {
+    key: "formations",
+    path: "trainings",
+    one: "training",
+    many: "trainings",
+    label: "Formations",
+    singular: "formation",
+    article: "une",
+    description: "",
+    Icon: GraduationCap,
+    editPermission: "content.edit",
+    deletePermission: "content.delete",
+    titleField: "title",
+    columns: [],
+    fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+  };
+  const user: SessionUser = {
+    id: "me",
+    email: "admin@simplon.co",
+    role: "admin",
+    permissions: ["content.edit", "content.delete"],
+    firstName: "Admin",
+    lastName: "Système",
+    photo: null,
+  };
 
+  function renderEditor() {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    client.setQueryData(sessionQuery.queryKey, user);
+    render(
+      <QueryClientProvider client={client}>
+        <CollectionEditor collection={collection} itemId="formation-1" />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("affiche l’erreur de champ renvoyée par l’API après un enregistrement refusé", async () => {
     getMock.mockResolvedValue(item);
     updateMock.mockRejectedValue(
       new ApiError("Données invalides — titre : trop court.", 400, "INVALID_INPUT", [
         { field: "title", message: "Le titre est trop court." },
       ]),
     );
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    });
-    client.setQueryData(sessionQuery.queryKey, user);
-
-    render(
-      <QueryClientProvider client={client}>
-        <CollectionEditor collection={collection} itemId="formation-1" />
-      </QueryClientProvider>,
-    );
+    renderEditor();
 
     const title = await screen.findByLabelText(/^Titre/);
     fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
 
     await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
     expect(await screen.findByText("Le titre est trop court.")).toBeInTheDocument();
+  });
+
+  it("bloque l’enregistrement quand un champ obligatoire est vide", async () => {
+    updateMock.mockClear();
+    getMock.mockResolvedValue({ ...item, title: "" });
+    renderEditor();
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+
+    await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByText("Ce champ est obligatoire.")).toBeInTheDocument();
+    expect(updateMock).not.toHaveBeenCalled();
   });
 });
 
@@ -243,5 +259,42 @@ describe("SectionEditor", () => {
 
     await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
     expect(await screen.findByText("Le titre est trop court.")).toBeInTheDocument();
+  });
+
+  it("bloque l’enregistrement quand un champ obligatoire est vide", async () => {
+    pageSaveMock.mockClear();
+    pageSectionMock.mockResolvedValue({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable: true,
+        content: { title: "" },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
+      </QueryClientProvider>,
+    );
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+
+    await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByText("Ce champ est obligatoire.")).toBeInTheDocument();
+    expect(pageSaveMock).not.toHaveBeenCalled();
   });
 });

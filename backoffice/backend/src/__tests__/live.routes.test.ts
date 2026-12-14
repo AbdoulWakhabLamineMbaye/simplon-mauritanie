@@ -40,7 +40,7 @@ describe("mises à jour en direct", () => {
       const asEditor = await loginAs(app, editor.email);
       await asEditor
         .post(`${API}/admin/testimonials`)
-        .send({ fullName: "Aïcha", quote: "Merci", status: "published" })
+        .send({ fullName: "Aïcha", position: "Développeuse web", quote: "Merci", status: "published" })
         .expect(201);
       await waitFor(() => stream.read().includes("content-changed"));
       expect(stream.read()).toContain("event: content-changed");

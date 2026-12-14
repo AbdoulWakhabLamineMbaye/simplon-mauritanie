@@ -95,9 +95,13 @@ describe("formulaires publics", () => {
           .post(`${API}/admin/intakes`)
           .send({
             title,
+            description: "Session de formation.",
+            campus: "Nouakchott",
+            duration: "7 mois",
             status: "published",
             applicationOpensAt: new Date(now + opens).toISOString(),
             applicationClosesAt: new Date(now + closes).toISOString(),
+            startsAt: new Date(now + closes + DAY).toISOString(),
           })
           .expect(201)
       ).body.intake.id as string;
@@ -122,7 +126,7 @@ describe("formulaires publics", () => {
   it("rattache un CV PDF à une candidature et refuse de le réutiliser", async () => {
     const { app, asEditor, attachmentRepository } = await setup();
     const { jobOffer } = (
-      await asEditor.post(`${API}/admin/job-offers`).send({ title: "Formateur·rice", contractType: "cdd", status: "published" }).expect(201)
+      await asEditor.post(`${API}/admin/job-offers`).send({ title: "Formateur·rice", summary: "Rejoignez l'équipe.", description: "Animation des formations.", contractType: "cdd", location: "Nouakchott", deadline: new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10), missions: ["Animer les formations"], profile: ["Expérience pédagogique"], status: "published" }).expect(201)
     ).body;
 
     // Seul un vrai PDF est accepté, quel que soit le type annoncé.

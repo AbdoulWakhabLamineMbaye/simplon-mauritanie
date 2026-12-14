@@ -30,6 +30,7 @@ function ReferenceSelect({
   source,
   value,
   onChange,
+  required = false,
   invalid = false,
   describedBy,
 }: {
@@ -37,6 +38,7 @@ function ReferenceSelect({
   source: ReferenceSource;
   value: string;
   onChange: (value: string) => void;
+  required?: boolean | undefined;
   invalid?: boolean;
   describedBy?: string | undefined;
 }) {
@@ -50,7 +52,7 @@ function ReferenceSelect({
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
-      <option value="">— Aucune —</option>
+      <option value="">{required ? "— Choisir —" : "— Aucune —"}</option>
       {data.map((option) => (
         <option key={option.value} value={option.value}>
           {option.label}
@@ -356,6 +358,7 @@ function FieldInput({
           source={field.source}
           value={text}
           onChange={onChange}
+          required={field.required}
           invalid={invalid}
           describedBy={describedBy}
         />

@@ -20,7 +20,7 @@ import { errorMessage } from "@/lib/api/client";
 import { pagesApi } from "@/lib/api/endpoints";
 import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
-import { emptyValues } from "@/lib/fields";
+import { emptyValues, validateFields } from "@/lib/fields";
 import { formatDateTime, SITE_URL, truncateText } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { pageSectionQuery, pagesQuery } from "@/lib/queries";
@@ -180,6 +180,12 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
+        const errors = validateFields(section.fields as FormField[], values);
+        sectionErrors.replace(errors);
+        if (Object.keys(errors).length > 0) {
+          toast.error("Corrigez les champs signalés avant d’enregistrer.");
+          return;
+        }
         save.mutate({ values, status });
       }}
     >
