@@ -13,7 +13,7 @@ import {
   PageHeader,
   Panel,
 } from "@/components/shared/ui-kit";
-import { useFieldErrors } from "@/components/shared/use-field-errors";
+import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/api/client";

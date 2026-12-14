@@ -6,7 +6,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { PASSWORD_RULE, isValidPassword } from "@/lib/password";
 
 import { FieldError } from "@/components/shared/ui-kit";
-import { useFieldErrors } from "@/components/shared/use-field-errors";
+import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

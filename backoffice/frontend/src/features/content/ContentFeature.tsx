@@ -18,7 +18,7 @@ import {
   Panel,
   PublicationBadge,
 } from "@/components/shared/ui-kit";
-import { useFieldErrors } from "@/components/shared/use-field-errors";
+import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";

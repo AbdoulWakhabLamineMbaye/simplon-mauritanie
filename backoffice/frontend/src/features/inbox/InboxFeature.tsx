@@ -23,7 +23,7 @@ import {
   PageHeader,
   Panel,
 } from "@/components/shared/ui-kit";
-import { useFieldErrors } from "@/components/shared/use-field-errors";
+import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadFile, errorMessage } from "@/lib/api/client";

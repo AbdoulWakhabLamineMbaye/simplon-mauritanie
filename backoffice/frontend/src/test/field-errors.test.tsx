@@ -29,7 +29,7 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
 
 import { FieldsForm } from "@/components/forms/FieldsForm";
 import { FieldError } from "@/components/shared/ui-kit";
-import { useFieldErrors } from "@/components/shared/use-field-errors";
+import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { CollectionEditor } from "@/features/content/ContentFeature";
 import { SectionEditor } from "@/features/pages/PagesFeature";
 import { ApiError } from "@/lib/api/client";
