@@ -16,6 +16,12 @@ export function formatDateTime(value: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? "—" : dateTimeFormat.format(date);
 }
 
+/** Coupe un texte trop long à `max` caractères, points de suspension compris. */
+export function truncateText(value: string, max = 100): string {
+  if (value.length <= max) return value;
+  return `${value.slice(0, max - 1).trimEnd()}…`;
+}
+
 /** « il y a 5 min », « il y a 3 j » : pour les notifications et les listes récentes. */
 export function formatRelative(value: string): string {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
