@@ -30,6 +30,12 @@ const CHART_COLORS = [
   "var(--color-chart-5)",
 ] as const;
 
+// Une couleur par rôle : la teinte reste la même d'un graphique à l'autre.
+const TREND_COLOR = CHART_COLORS[0];
+const PUBLISHED_COLOR = CHART_COLORS[1];
+const STATUS_COLOR = CHART_COLORS[2];
+const DRAFT_COLOR = CHART_COLORS[3];
+
 const AXIS_TICK = { fill: "var(--color-muted-foreground)", fontSize: 12 } as const;
 const GRID_STROKE = "var(--color-border)";
 
@@ -108,8 +114,8 @@ export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0.02} />
+                <stop offset="5%" stopColor={TREND_COLOR} stopOpacity={0.35} />
+                <stop offset="95%" stopColor={TREND_COLOR} stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke={GRID_STROKE} strokeDasharray="3 3" />
@@ -136,7 +142,7 @@ export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
               type="monotone"
               dataKey="count"
               name="Demandes"
-              stroke="var(--color-primary)"
+              stroke={TREND_COLOR}
               strokeWidth={2.5}
               fill={`url(#${gradientId})`}
               activeDot={{ r: 4 }}
@@ -263,8 +269,8 @@ export function ContentStatusChart({ rows }: { rows: ContentStatusRow[] }) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <ChartLegend color="var(--color-primary)" label="Publiés" value={published} />
-        <ChartLegend color="var(--color-chart-4)" label="Brouillons" value={draft} />
+        <ChartLegend color={PUBLISHED_COLOR} label="Publiés" value={published} />
+        <ChartLegend color={DRAFT_COLOR} label="Brouillons" value={draft} />
       </div>
       <div className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -299,14 +305,14 @@ export function ContentStatusChart({ rows }: { rows: ContentStatusRow[] }) {
               dataKey="published"
               name="Publiés"
               stackId="contenus"
-              fill="var(--color-primary)"
+              fill={PUBLISHED_COLOR}
               radius={[4, 0, 0, 4]}
             />
             <Bar
               dataKey="draft"
               name="Brouillons"
               stackId="contenus"
-              fill="var(--color-chart-4)"
+              fill={DRAFT_COLOR}
               radius={[0, 4, 4, 0]}
             />
           </BarChart>
@@ -373,7 +379,7 @@ export function SubmissionsStatusChart({
             cursor={{ fill: "var(--color-muted)", opacity: 0.4 }}
             formatter={(value) => [formatCount(Number(value)), "Demandes"]}
           />
-          <Bar dataKey="count" name="Demandes" fill="var(--color-chart-3)" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="count" name="Demandes" fill={STATUS_COLOR} radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
