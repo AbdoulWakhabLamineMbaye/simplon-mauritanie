@@ -118,6 +118,14 @@ describe("validation des formulaires", () => {
         ],
       }),
     ).toEqual({});
+
+    // Une liste à moitié remplie est refusée par l'API (`richBlockSchema`) : on la bloque avant l'envoi.
+    expect(
+      validateFields(fields, {
+        objectives: ["Former les jeunes"],
+        content: [{ type: "list", items: ["Une étape", ""] }],
+      }),
+    ).toEqual({ content: "Chaque bloc doit contenir du texte." });
   });
 
   it("descend dans les listes et préfixe le chemin des erreurs", () => {

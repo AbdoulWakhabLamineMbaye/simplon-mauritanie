@@ -1,7 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { FileText, Inbox, Mail, MailOpen } from "lucide-react";
 
-import { ErrorState, Loading, PageHeader, Panel, StatTile } from "@/components/shared/ui-kit";
+import {
+  Badge,
+  ErrorState,
+  Loading,
+  PageHeader,
+  Panel,
+  StatTile,
+} from "@/components/shared/ui-kit";
 import {
   ContentStatusChart,
   SubmissionsByKindChart,
@@ -12,6 +20,7 @@ import {
 import { errorMessage } from "@/lib/api/client";
 import type { SubmissionKind } from "@/lib/api/types";
 import { COLLECTIONS } from "@/lib/collections";
+import { formatRelative } from "@/lib/format";
 import { dashboardQuery, submissionsMetaQuery } from "@/lib/queries";
 import { displayName, useCurrentUser } from "@/lib/session";
 
@@ -129,6 +138,59 @@ export function DashboardPage() {
           </Panel>
         )}
       </div>
+
+      {submissions && (
+        <Panel
+          title="Dernières demandes"
+          actions={
+            <Link
+              to="/demandes"
+              className="text-sm font-semibold text-primary hover:underline dark:text-brand-green"
+            >
+              Tout voir
+            </Link>
+          }
+        >
+          <ul className="divide-y divide-border">
+            {submissions.latest.map((submission) => (
+              <li key={submission.id}>
+                <Link
+                  to="/demandes/$id"
+                  params={{ id: submission.id }}
+                  className="flex items-center justify-between gap-4 py-3 hover:text-primary"
+                >
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2 font-semibold">
+                      {!submission.readAt && (
+                        <span
+                          className="size-2 shrink-0 rounded-full bg-brand-accent"
+                          role="img"
+                          aria-label="Non lue"
+                        />
+                      )}
+                      <span className="truncate">{submission.fullName}</span>
+                    </span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {submission.subject}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <Badge>{kindLabel(submission.kind)}</Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {formatRelative(submission.createdAt)}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {submissions.latest.length === 0 && (
+              <li className="py-4 text-center text-sm text-muted-foreground">
+                Aucune demande pour le moment.
+              </li>
+            )}
+          </ul>
+        </Panel>
+      )}
     </div>
   );
 }

@@ -13,7 +13,6 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  type TooltipProps,
 } from "recharts";
 
 import type { DailyCount, SubmissionKind, SubmissionStatsByKind } from "@/lib/api/types";
@@ -39,19 +38,20 @@ const DRAFT_COLOR = CHART_COLORS[3];
 const AXIS_TICK = { fill: "var(--color-muted-foreground)", fontSize: 12 } as const;
 const GRID_STROKE = "var(--color-border)";
 
-const TOOLTIP_CONTENT_STYLE: CSSProperties = {
-  backgroundColor: "var(--color-popover)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "0.75rem",
-  color: "var(--color-popover-foreground)",
-  fontSize: "0.8125rem",
-  boxShadow: "0 12px 24px -12px rgb(0 0 0 / 0.35)",
-};
-const TOOLTIP_LABEL_STYLE: CSSProperties = {
-  color: "var(--color-muted-foreground)",
-  fontWeight: 600,
-};
-const TOOLTIP_ITEM_STYLE: CSSProperties = { color: "var(--color-foreground)" };
+// Recharts ne reconnaît `<Tooltip>` que posé directement dans le graphique (il compare le nom du
+// composant) : un composant intermédiaire serait ignoré. On partage donc seulement ses styles.
+const TOOLTIP_STYLE = {
+  contentStyle: {
+    backgroundColor: "var(--color-popover)",
+    border: "1px solid var(--color-border)",
+    borderRadius: "0.75rem",
+    color: "var(--color-popover-foreground)",
+    fontSize: "0.8125rem",
+    boxShadow: "0 12px 24px -12px rgb(0 0 0 / 0.35)",
+  },
+  labelStyle: { color: "var(--color-muted-foreground)", fontWeight: 600 },
+  itemStyle: { color: "var(--color-foreground)" },
+} satisfies Record<string, CSSProperties>;
 
 const numberFormat = new Intl.NumberFormat("fr-FR");
 const dayFormat = new Intl.DateTimeFormat("fr-FR", {
@@ -79,17 +79,6 @@ function ChartEmpty({ children }: { children: ReactNode }) {
   );
 }
 
-function ChartTooltip(props: TooltipProps<number, string>) {
-  return (
-    <Tooltip
-      {...props}
-      contentStyle={TOOLTIP_CONTENT_STYLE}
-      labelStyle={TOOLTIP_LABEL_STYLE}
-      itemStyle={TOOLTIP_ITEM_STYLE}
-    />
-  );
-}
-
 /** Courbe des demandes reçues jour par jour sur les 30 derniers jours. */
 export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
   // `useId` contient des caractères réservés en CSS : on les retire pour l'identifiant du dégradé SVG.
@@ -109,6 +98,7 @@ export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             accessibilityLayer
+            title="Demandes reçues par jour sur les 30 derniers jours"
             data={trend}
             margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
           >
@@ -134,7 +124,8 @@ export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
               axisLine={false}
               width={36}
             />
-            <ChartTooltip
+            <Tooltip
+              {...TOOLTIP_STYLE}
               labelFormatter={(label) => formatFullDay(String(label))}
               formatter={(value) => [formatCount(Number(value)), "Demandes"]}
             />
@@ -174,7 +165,7 @@ export function SubmissionsByKindChart({
     <div className="flex flex-col gap-4">
       <div className="relative h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <PieChart accessibilityLayer>
+          <PieChart accessibilityLayer title="Répartition des demandes par type">
             <Pie
               data={data}
               dataKey="value"
@@ -188,7 +179,8 @@ export function SubmissionsByKindChart({
                 <Cell key={entry.kind} fill={CHART_COLORS[index % CHART_COLORS.length]} />
               ))}
             </Pie>
-            <ChartTooltip
+            <Tooltip
+              {...TOOLTIP_STYLE}
               formatter={(value, name) => [
                 `${formatCount(Number(value))} ${demandeLabel(Number(value))}`,
                 name,
@@ -276,6 +268,7 @@ export function ContentStatusChart({ rows }: { rows: ContentStatusRow[] }) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             accessibilityLayer
+            title="Contenus publiés et brouillons par collection"
             data={data}
             layout="vertical"
             margin={{ top: 0, right: 12, left: 0, bottom: 0 }}
@@ -297,7 +290,8 @@ export function ContentStatusChart({ rows }: { rows: ContentStatusRow[] }) {
               tickLine={false}
               axisLine={false}
             />
-            <ChartTooltip
+            <Tooltip
+              {...TOOLTIP_STYLE}
               cursor={{ fill: "var(--color-muted)", opacity: 0.4 }}
               formatter={(value, name) => [formatCount(Number(value)), name]}
             />
@@ -318,6 +312,14 @@ export function ContentStatusChart({ rows }: { rows: ContentStatusRow[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+      <p className="sr-only">
+        {data
+          .map(
+            (row) =>
+              `${row.name} : ${formatCount(row.published)} publié(s), ${formatCount(row.draft)} brouillon(s)`,
+          )
+          .join(", ")}
+      </p>
       <ul className="mt-5 flex flex-wrap gap-2">
         {rows.map(({ collection }) => (
           <li key={collection.key}>
@@ -354,6 +356,7 @@ export function SubmissionsStatusChart({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           accessibilityLayer
+          title="Demandes par statut de traitement"
           data={data}
           layout="vertical"
           margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
@@ -375,13 +378,19 @@ export function SubmissionsStatusChart({
             tickLine={false}
             axisLine={false}
           />
-          <ChartTooltip
+          <Tooltip
+            {...TOOLTIP_STYLE}
             cursor={{ fill: "var(--color-muted)", opacity: 0.4 }}
             formatter={(value) => [formatCount(Number(value)), "Demandes"]}
           />
           <Bar dataKey="count" name="Demandes" fill={STATUS_COLOR} radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
+      <p className="sr-only">
+        {data
+          .map((row) => `${row.name} : ${formatCount(row.count)} ${demandeLabel(row.count)}`)
+          .join(", ")}
+      </p>
     </div>
   );
 }

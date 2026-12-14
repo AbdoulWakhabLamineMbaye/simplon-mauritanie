@@ -237,7 +237,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Ouvrir le menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="mr-auto lg:hidden"
+                aria-label="Ouvrir le menu"
+              >
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>

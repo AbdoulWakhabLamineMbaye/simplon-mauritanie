@@ -21,7 +21,7 @@ import { pagesApi } from "@/lib/api/endpoints";
 import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
 import { emptyValues, validateFields } from "@/lib/fields";
-import { formatDateTime, SITE_URL, truncateText } from "@/lib/format";
+import { formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { pageSectionQuery, pagesQuery } from "@/lib/queries";
 import { displayName } from "@/lib/session";
@@ -71,8 +71,11 @@ export function PagesCatalog() {
               >
                 <div className="min-w-0">
                   <p className="font-semibold">{section.label}</p>
-                  <p className="text-sm text-muted-foreground" title={section.description}>
-                    {truncateText(section.description)}
+                  <p
+                    className="line-clamp-2 text-sm text-muted-foreground"
+                    title={section.description}
+                  >
+                    {section.description}
                   </p>
                   {section.updatedAt && (
                     <p className="mt-1 text-xs text-muted-foreground">

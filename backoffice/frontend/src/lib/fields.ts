@@ -75,12 +75,16 @@ export function fromInputDate(value: string, type: "date" | "datetime"): string 
 
 const isFilledText = (value: unknown) => typeof value === "string" && value.trim() !== "";
 
-/** Un bloc de texte n'est rempli que s'il porte au moins un paragraphe ou un point non vide. */
+/**
+ * Un bloc est rempli si son paragraphe a une accroche ou un texte, ou si chaque point de sa liste
+ * l'est : l'API refuse un point vide (`richBlockSchema`).
+ */
 function isFilledBlock(block: unknown): boolean {
   if (typeof block !== "object" || block === null) return false;
   const record = block as Record<string, unknown>;
   if (record["type"] === "list") {
-    return Array.isArray(record["items"]) && record["items"].some(isFilledText);
+    const items = record["items"];
+    return Array.isArray(items) && items.length > 0 && items.every(isFilledText);
   }
   return isFilledText(record["lead"]) || isFilledText(record["text"]);
 }
