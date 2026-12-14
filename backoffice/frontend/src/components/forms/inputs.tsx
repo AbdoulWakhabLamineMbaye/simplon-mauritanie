@@ -89,11 +89,15 @@ export function MediaInput({
   kind,
   value,
   onChange,
+  invalid = false,
+  describedBy,
 }: {
   id: string;
   kind: "images" | "documents" | "videos";
   value: string;
   onChange: (value: string) => void;
+  invalid?: boolean;
+  describedBy?: string | undefined;
 }) {
   const { uploading, upload } = useUpload(kind);
   return (
@@ -122,6 +126,8 @@ export function MediaInput({
           value={value}
           placeholder="https://www.youtube.com/watch?v=…"
           onChange={(event) => onChange(event.target.value)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
         />
       )}
       <div className="flex flex-wrap gap-2">
@@ -137,6 +143,8 @@ export function MediaInput({
               id={kind === "videos" ? undefined : id}
               type="file"
               accept={ACCEPT[kind]}
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy}
               className="sr-only"
               onChange={async (event) => {
                 const file = event.target.files?.[0];

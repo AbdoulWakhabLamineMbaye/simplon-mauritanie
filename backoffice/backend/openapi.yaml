@@ -1,0 +1,1949 @@
+openapi: 3.1.0
+info:
+  title: API Simplon Mauritanie
+  version: 1.0.0
+  description: |
+    Contrat de l'API unique du site vitrine et du back-office.
+    Les types TypeScript des frontends sont générés depuis ce fichier
+    (`npm run generate:api-types` à la racine) ; ne pas les modifier à la main.
+servers:
+  - url: /api/v1
+tags:
+  - name: Public
+  - name: Authentification
+  - name: Administration
+security:
+  - sessionCookie: []
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: smr_session
+  schemas:
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field: { type: string, examples: ["email", "content.2.text"] }
+        message: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields:
+              type: array
+              items: { $ref: "#/components/schemas/FieldError" }
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: ["ok"] }
+    Role:
+      type: string
+      enum: ["super_admin", "admin", "editor"]
+    Permission:
+      type: string
+      enum:
+        - content.edit
+        - content.delete
+        - settings.manage
+        - inbox.manage
+        - audience.manage
+        - users.manage
+        - audit.read
+    Author:
+      type: object
+      required: [id, email, firstName, lastName]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        firstName: { type: string }
+        lastName: { type: string }
+    SessionUser:
+      type: object
+      required: [id, email, role, permissions, firstName, lastName, photo]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        role: { $ref: "#/components/schemas/Role" }
+        permissions:
+          type: array
+          items: { $ref: "#/components/schemas/Permission" }
+        firstName: { type: string }
+        lastName: { type: string }
+        photo: { type: ["string", "null"] }
+    PublicationStatus:
+      type: string
+      enum: ["published", "draft"]
+    RichBlock:
+      oneOf:
+        - type: object
+          required: [type, lead, text]
+          properties:
+            type: { type: string, enum: ["paragraph"] }
+            lead: { type: string }
+            text: { type: string }
+        - type: object
+          required: [type, items]
+          properties:
+            type: { type: string, enum: ["list"] }
+            items:
+              type: array
+              items: { type: string }
+    Published:
+      type: object
+      required: [id, publishedAt]
+      properties:
+        id: { type: string, format: uuid }
+        publishedAt: { type: ["string", "null"], format: date-time }
+    TrainingCategory:
+      type: object
+      required: [id, name, slug, description, displayOrder]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        displayOrder: { type: integer }
+    TrainingFormat:
+      type: string
+      enum: ["onsite", "hybrid", "online"]
+    Training:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required:
+            - slug
+            - title
+            - categoryId
+            - tag
+            - summary
+            - content
+            - icon
+            - imageUrl
+            - duration
+            - format
+            - location
+            - skills
+            - careers
+            - prerequisites
+            - applyUrl
+            - isFeatured
+            - displayOrder
+          properties:
+            slug: { type: string }
+            title: { type: string }
+            categoryId: { type: ["string", "null"], format: uuid }
+            tag: { type: string }
+            summary: { type: string }
+            content:
+              type: array
+              items: { $ref: "#/components/schemas/RichBlock" }
+            icon: { type: ["string", "null"] }
+            imageUrl: { type: ["string", "null"] }
+            duration: { type: string }
+            format: { $ref: "#/components/schemas/TrainingFormat" }
+            location: { type: string }
+            skills: { type: array, items: { type: string } }
+            careers: { type: array, items: { type: string } }
+            prerequisites: { type: array, items: { type: string } }
+            applyUrl: { type: ["string", "null"] }
+            isFeatured: { type: boolean }
+            displayOrder: { type: integer }
+    IntakePhase:
+      type: string
+      enum: ["upcoming", "open", "closed"]
+    Intake:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required:
+            - title
+            - trainingId
+            - description
+            - imageUrl
+            - campus
+            - duration
+            - applicationOpensAt
+            - applicationClosesAt
+            - startsAt
+            - seats
+            - applyUrl
+            - displayOrder
+            - phase
+          properties:
+            title: { type: string }
+            trainingId: { type: ["string", "null"], format: uuid }
+            description: { type: string }
+            imageUrl: { type: ["string", "null"] }
+            campus: { type: string }
+            duration: { type: string }
+            applicationOpensAt: { type: ["string", "null"], format: date-time }
+            applicationClosesAt: { type: ["string", "null"], format: date-time }
+            startsAt: { type: ["string", "null"], format: date-time }
+            seats: { type: ["integer", "null"] }
+            applyUrl: { type: ["string", "null"] }
+            displayOrder: { type: integer }
+            phase: { $ref: "#/components/schemas/IntakePhase" }
+    Project:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required:
+            - slug
+            - title
+            - summary
+            - description
+            - objectives
+            - results
+            - imageUrl
+            - gallery
+            - partnerNames
+            - period
+            - location
+            - isFeatured
+            - displayOrder
+          properties:
+            slug: { type: string }
+            title: { type: string }
+            summary: { type: string }
+            description: { type: string }
+            objectives: { type: array, items: { type: string } }
+            results: { type: array, items: { type: string } }
+            imageUrl: { type: ["string", "null"] }
+            gallery: { type: array, items: { type: string } }
+            partnerNames: { type: string }
+            period: { type: string }
+            location: { type: string }
+            isFeatured: { type: boolean }
+            displayOrder: { type: integer }
+    Article:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required:
+            - slug
+            - title
+            - subtitle
+            - excerpt
+            - content
+            - coverImageUrl
+            - gallery
+            - category
+            - linkUrl
+            - linkLabel
+          properties:
+            slug: { type: string }
+            title: { type: string }
+            subtitle: { type: string }
+            excerpt: { type: string }
+            content:
+              type: array
+              items: { $ref: "#/components/schemas/RichBlock" }
+            coverImageUrl: { type: ["string", "null"] }
+            gallery: { type: array, items: { type: string } }
+            category: { type: string }
+            linkUrl: { type: ["string", "null"] }
+            linkLabel: { type: string }
+    Testimonial:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required: [fullName, position, quote, photoUrl, videoUrl, displayOrder]
+          properties:
+            fullName: { type: string }
+            position: { type: string }
+            quote: { type: string }
+            photoUrl: { type: ["string", "null"] }
+            videoUrl: { type: ["string", "null"] }
+            displayOrder: { type: integer }
+    PartnerCategory:
+      type: string
+      enum: ["recruiter", "pedagogical", "social_impact", "funder", "institutional"]
+    Partner:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required: [name, logoUrl, websiteUrl, category, description, isFeatured, displayOrder]
+          properties:
+            name: { type: string }
+            logoUrl: { type: ["string", "null"] }
+            websiteUrl: { type: ["string", "null"] }
+            category: { $ref: "#/components/schemas/PartnerCategory" }
+            description: { type: string }
+            isFeatured: { type: boolean }
+            displayOrder: { type: integer }
+    Album:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required: [title, description, category, photos, takenOn, displayOrder]
+          properties:
+            title: { type: string }
+            description: { type: string }
+            category: { type: string }
+            photos: { type: array, items: { type: string } }
+            takenOn: { type: ["string", "null"], format: date }
+            displayOrder: { type: integer }
+    PressArticle:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required: [title, outlet, url, excerpt, imageUrl, publishedOn]
+          properties:
+            title: { type: string }
+            outlet: { type: string }
+            url: { type: string }
+            excerpt: { type: string }
+            imageUrl: { type: ["string", "null"] }
+            publishedOn: { type: ["string", "null"], format: date }
+    FaqScope:
+      type: string
+      enum: ["general", "trainings", "intakes", "solutions", "partnerships"]
+    Faq:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required: [question, answer, scope, displayOrder]
+          properties:
+            question: { type: string }
+            answer: { type: string }
+            scope: { $ref: "#/components/schemas/FaqScope" }
+            displayOrder: { type: integer }
+    ContractType:
+      type: string
+      enum: ["cdi", "cdd", "internship", "freelance", "volunteer"]
+    JobOffer:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required:
+            - slug
+            - title
+            - summary
+            - description
+            - contractType
+            - location
+            - duration
+            - startsOn
+            - deadline
+            - imageUrl
+            - missions
+            - profile
+            - skills
+          properties:
+            slug: { type: string }
+            title: { type: string }
+            summary: { type: string }
+            description: { type: string }
+            contractType: { $ref: "#/components/schemas/ContractType" }
+            location: { type: string }
+            duration: { type: string }
+            startsOn: { type: ["string", "null"], format: date }
+            deadline: { type: ["string", "null"], format: date }
+            imageUrl: { type: ["string", "null"] }
+            missions: { type: array, items: { type: string } }
+            profile: { type: array, items: { type: string } }
+            skills: { type: array, items: { type: string } }
+    PromotionFrequency:
+      type: string
+      enum: ["always", "session", "daily", "once"]
+    Promotion:
+      allOf:
+        - $ref: "#/components/schemas/Published"
+        - type: object
+          required:
+            - title
+            - kind
+            - imageUrl
+            - mobileImageUrl
+            - imageAlt
+            - headline
+            - text
+            - ctaLabel
+            - ctaUrl
+            - videoUrl
+            - startsAt
+            - endsAt
+            - countdownTo
+            - countdownLabel
+            - frequency
+            - delaySeconds
+            - durationSeconds
+            - displayOrder
+          properties:
+            title: { type: string }
+            kind: { type: string, enum: ["popup", "slide"] }
+            imageUrl: { type: ["string", "null"] }
+            mobileImageUrl: { type: ["string", "null"] }
+            imageAlt: { type: string }
+            headline: { type: string }
+            text: { type: string }
+            ctaLabel: { type: string }
+            ctaUrl: { type: ["string", "null"] }
+            videoUrl: { type: ["string", "null"] }
+            startsAt: { type: ["string", "null"], format: date-time }
+            endsAt: { type: ["string", "null"], format: date-time }
+            countdownTo: { type: ["string", "null"], format: date-time }
+            countdownLabel: { type: string }
+            frequency: { $ref: "#/components/schemas/PromotionFrequency" }
+            delaySeconds: { type: integer }
+            durationSeconds: { type: integer }
+            displayOrder: { type: integer }
+    PublicPage:
+      type: object
+      required: [page, sections]
+      properties:
+        page: { type: string }
+        sections:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+    ContentItem:
+      type: object
+      required: [id, status, publishedAt, publishedBy, createdBy, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        status: { $ref: "#/components/schemas/PublicationStatus" }
+        publishedAt: { type: ["string", "null"], format: date-time }
+        publishedBy:
+          anyOf:
+            - $ref: "#/components/schemas/Author"
+            - { type: "null" }
+        createdBy:
+          anyOf:
+            - $ref: "#/components/schemas/Author"
+            - { type: "null" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      additionalProperties: true
+    FieldBase:
+      type: object
+      required: [name, label, required, help]
+      properties:
+        name: { type: string }
+        label: { type: string }
+        required: { type: boolean }
+        help: { type: string }
+    TextField:
+      allOf:
+        - $ref: "#/components/schemas/FieldBase"
+        - type: object
+          required: [type, max]
+          properties:
+            type: { type: string, enum: ["text", "textarea"] }
+            max: { type: integer }
+    GenericScalarField:
+      allOf:
+        - $ref: "#/components/schemas/FieldBase"
+        - type: object
+          required: [type]
+          properties:
+            type: { type: string, enum: ["url", "image", "document", "video", "boolean", "icon"] }
+    NumberField:
+      allOf:
+        - $ref: "#/components/schemas/FieldBase"
+        - type: object
+          required: [type, min, max]
+          properties:
+            type: { type: string, enum: ["number"] }
+            min: { type: integer }
+            max: { type: integer }
+    SelectOption:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string }
+        label: { type: string }
+    SelectField:
+      allOf:
+        - $ref: "#/components/schemas/FieldBase"
+        - type: object
+          required: [type, options]
+          properties:
+            type: { type: string, enum: ["select"] }
+            options:
+              type: array
+              items: { $ref: "#/components/schemas/SelectOption" }
+    ScalarField:
+      oneOf:
+        - $ref: "#/components/schemas/TextField"
+        - $ref: "#/components/schemas/GenericScalarField"
+        - $ref: "#/components/schemas/NumberField"
+        - $ref: "#/components/schemas/SelectField"
+    SectionListField:
+      allOf:
+        - $ref: "#/components/schemas/FieldBase"
+        - type: object
+          required: [type, itemLabel, max, fields]
+          properties:
+            type: { type: string, enum: ["list"] }
+            itemLabel: { type: string }
+            max: { type: integer }
+            fields:
+              type: array
+              items: { $ref: "#/components/schemas/ScalarField" }
+    SectionField:
+      oneOf:
+        - $ref: "#/components/schemas/ScalarField"
+        - $ref: "#/components/schemas/SectionListField"
+    PageSectionSummary:
+      type: object
+      required: [key, label, description, status, updatedAt, updatedBy]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        description: { type: string }
+        status:
+          anyOf:
+            - $ref: "#/components/schemas/PublicationStatus"
+            - { type: "null" }
+        updatedAt: { type: ["string", "null"], format: date-time }
+        updatedBy:
+          anyOf:
+            - $ref: "#/components/schemas/Author"
+            - { type: "null" }
+    PageSummary:
+      type: object
+      required: [id, label, path, editable, sections]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        path: { type: ["string", "null"] }
+        editable: { type: boolean }
+        sections:
+          type: array
+          items: { $ref: "#/components/schemas/PageSectionSummary" }
+    SectionDetail:
+      type: object
+      required: [page, pageLabel, pagePath, key, label, description, fields, editable, content, status, updatedAt, updatedBy]
+      properties:
+        page: { type: string }
+        pageLabel: { type: string }
+        pagePath: { type: ["string", "null"] }
+        key: { type: string }
+        label: { type: string }
+        description: { type: string }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/SectionField" }
+        editable: { type: boolean }
+        content:
+          type: object
+          additionalProperties: true
+        status: { $ref: "#/components/schemas/PublicationStatus" }
+        updatedAt: { type: ["string", "null"], format: date-time }
+        updatedBy:
+          anyOf:
+            - $ref: "#/components/schemas/Author"
+            - { type: "null" }
+    SubmissionKind:
+      type: string
+      enum: ["contact", "training_application", "job_application", "spontaneous_application", "partnership_request"]
+    SubmissionDataValue:
+      oneOf:
+        - { type: string }
+        - { type: number }
+        - { type: boolean }
+        - type: array
+          items: { type: string }
+        - { type: "null" }
+    SubmissionAttachment:
+      type: object
+      required: [id, role, fileName, sizeBytes]
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string }
+        fileName: { type: string }
+        sizeBytes: { type: integer }
+    Submission:
+      type: object
+      required: [id, kind, status, fullName, email, phone, subject, targetId, data, attachments, notes, readAt, deletedAt, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/SubmissionKind" }
+        status: { type: string }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: ["string", "null"] }
+        subject: { type: string }
+        targetId: { type: ["string", "null"], format: uuid }
+        data:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/SubmissionDataValue" }
+        attachments:
+          type: array
+          items: { $ref: "#/components/schemas/SubmissionAttachment" }
+        notes: { type: string }
+        readAt: { type: ["string", "null"], format: date-time }
+        deletedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    SubmissionStatusOption:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string }
+        label: { type: string }
+    SubmissionFieldMeta:
+      type: object
+      required: [key, label]
+      properties:
+        key: { type: string }
+        label: { type: string }
+    SubmissionKindMeta:
+      type: object
+      required: [kind, label, statuses, fields, breakdowns]
+      properties:
+        kind: { $ref: "#/components/schemas/SubmissionKind" }
+        label: { type: string }
+        statuses:
+          type: array
+          items: { $ref: "#/components/schemas/SubmissionStatusOption" }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/SubmissionFieldMeta" }
+        breakdowns: { type: array, items: { type: string } }
+    SubmissionsMeta:
+      type: object
+      required: [kinds, valueLabels]
+      properties:
+        kinds:
+          type: array
+          items: { $ref: "#/components/schemas/SubmissionKindMeta" }
+        valueLabels:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: { type: string }
+    PaginatedSubmission:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Submission" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    SubmissionStatsByKind:
+      type: object
+      required: [kind, total, unread]
+      properties:
+        kind: { $ref: "#/components/schemas/SubmissionKind" }
+        total: { type: integer }
+        unread: { type: integer }
+    SubmissionStatsRow:
+      type: object
+      required: [value, count]
+      properties:
+        value: { type: string }
+        count: { type: integer }
+    SubmissionStats:
+      type: object
+      required: [total, unread, byKind, byStatus, breakdowns]
+      properties:
+        total: { type: integer }
+        unread: { type: integer }
+        byKind:
+          type: array
+          items: { $ref: "#/components/schemas/SubmissionStatsByKind" }
+        byStatus:
+          type: array
+          items: { $ref: "#/components/schemas/SubmissionStatsRow" }
+        breakdowns:
+          type: object
+          additionalProperties:
+            type: array
+            items: { $ref: "#/components/schemas/SubmissionStatsRow" }
+    Dashboard:
+      type: object
+      required: [content, submissions, newsletter]
+      properties:
+        content:
+          type: object
+          additionalProperties:
+            type: object
+            propertyNames: { $ref: "#/components/schemas/PublicationStatus" }
+            additionalProperties: { type: integer }
+        submissions:
+          anyOf:
+            - type: object
+              required: [total, unread, byKind, byStatus, latest]
+              properties:
+                total: { type: integer }
+                unread: { type: integer }
+                byKind:
+                  type: array
+                  items: { $ref: "#/components/schemas/SubmissionStatsByKind" }
+                byStatus:
+                  type: array
+                  items: { $ref: "#/components/schemas/SubmissionStatsRow" }
+                latest:
+                  type: array
+                  items: { $ref: "#/components/schemas/Submission" }
+            - { type: "null" }
+        newsletter:
+          anyOf:
+            - type: object
+              required: [activeSubscribers]
+              properties:
+                activeSubscribers: { type: integer }
+            - { type: "null" }
+    Subscriber:
+      type: object
+      required: [id, email, isActive, source, unsubscribedAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        isActive: { type: boolean }
+        source: { type: string }
+        unsubscribedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    ConsentStats:
+      type: object
+      required: [total, acceptanceRate, byVersion]
+      properties:
+        total: { type: integer }
+        acceptanceRate:
+          type: object
+          required: [analytics, marketing]
+          properties:
+            analytics: { type: number }
+            marketing: { type: number }
+        byVersion:
+          type: array
+          items:
+            type: object
+            required: [version, count]
+            properties:
+              version: { type: string }
+              count: { type: integer }
+    TeamUser:
+      type: object
+      required: [id, email, firstName, lastName, phone, photo, role, isActive, activatedAt, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string }
+        photo: { type: ["string", "null"] }
+        role: { $ref: "#/components/schemas/Role" }
+        isActive: { type: boolean }
+        activatedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ActivityEntry:
+      type: object
+      required: [id, actorId, actorName, actorEmail, action, entityType, entityId, entityLabel, ipAddress, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorId: { type: ["string", "null"], format: uuid }
+        actorName: { type: ["string", "null"] }
+        actorEmail: { type: ["string", "null"] }
+        action: { type: string }
+        entityType: { type: string }
+        entityId: { type: ["string", "null"] }
+        entityLabel: { type: ["string", "null"] }
+        ipAddress: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    AppNotification:
+      type: object
+      required: [id, type, title, body, entityId, readAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: ["submission", "newsletter_subscriber"] }
+        title: { type: string }
+        body: { type: string }
+        entityId: { type: ["string", "null"] }
+        readAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+    PasswordTokenRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string }
+        password: { type: string }
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string }
+        photo: { type: ["string", "null"] }
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string }
+        newPassword: { type: string }
+    PageSectionUpdateRequest:
+      type: object
+      required: [content, status]
+      properties:
+        content:
+          type: object
+          additionalProperties: true
+        status: { $ref: "#/components/schemas/PublicationStatus" }
+    ContentWriteRequest:
+      type: object
+      additionalProperties: true
+      description: Champs propres à la collection, plus `status` en création/modification.
+    TrainingCategoryRequest:
+      type: object
+      required: [name, description, displayOrder]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        displayOrder: { type: integer }
+    SubmissionFilters:
+      type: object
+      properties:
+        kind: { $ref: "#/components/schemas/SubmissionKind" }
+        status: { type: string }
+        search: { type: string }
+        unread: { type: boolean }
+        trashed: { type: boolean }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, minimum: 1 }
+    SubmissionUpdateRequest:
+      type: object
+      properties:
+        status: { type: string }
+        notes: { type: string }
+    TrashRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids: { type: array, items: { type: string, format: uuid }, minItems: 1 }
+    TeamUserCreateRequest:
+      type: object
+      required: [email, firstName, lastName, phone, role]
+      properties:
+        email: { type: string, format: email }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+    TeamUserUpdateRequest:
+      type: object
+      properties:
+        email: { type: string, format: email }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        isActive: { type: boolean }
+    ActivityFilters:
+      type: object
+      properties:
+        action: { type: string }
+        entityType: { type: string }
+        offset: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1 }
+    PublicFormRequest:
+      type: object
+      additionalProperties: true
+      description: "Réponses du formulaire public, plus `website`, `captchaToken` et `consent: true`."
+    FormReceipt:
+      type: object
+      required: [received]
+      properties:
+        received: { type: boolean, const: true }
+        reference: { type: string }
+    UploadedAttachment:
+      type: object
+      required: [id, fileName, sizeBytes]
+      properties:
+        id: { type: string, format: uuid }
+        fileName: { type: string }
+        sizeBytes: { type: integer }
+    UploadResponse:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string }
+    SessionResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/SessionUser"
+            - { type: "null" }
+    UserResponse:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: "#/components/schemas/SessionUser" }
+    TeamUserResponse:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: "#/components/schemas/TeamUser" }
+    ActivationInfoResponse:
+      type: object
+      required: [email, firstName]
+      properties:
+        email: { type: string, format: email }
+        firstName: { type: string }
+    PasswordChangeResponse:
+      type: object
+      required: [expiresAt]
+      properties:
+        expiresAt: { type: string, format: date-time }
+    PagesResponse:
+      type: object
+      required: [pages]
+      properties:
+        pages:
+          type: array
+          items: { $ref: "#/components/schemas/PageSummary" }
+    SectionResponse:
+      type: object
+      required: [section, icons]
+      properties:
+        section: { $ref: "#/components/schemas/SectionDetail" }
+        icons: { type: array, items: { type: string } }
+    SectionSaveResponse:
+      type: object
+      required: [section]
+      properties:
+        section: { $ref: "#/components/schemas/SectionDetail" }
+    TrainingCategoriesResponse:
+      type: object
+      required: [categories]
+      properties:
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/TrainingCategory" }
+    TrainingCategoryResponse:
+      type: object
+      required: [category]
+      properties:
+        category: { $ref: "#/components/schemas/TrainingCategory" }
+    CollectionListResponse:
+      type: object
+      description: Objet dont la clé est le pluriel de la collection.
+      additionalProperties:
+        type: array
+        items: { $ref: "#/components/schemas/ContentItem" }
+    CollectionItemResponse:
+      type: object
+      description: Objet dont la clé est le singulier de la collection.
+      additionalProperties: { $ref: "#/components/schemas/ContentItem" }
+    SubmissionResponse:
+      type: object
+      required: [submission]
+      properties:
+        submission: { $ref: "#/components/schemas/Submission" }
+    TrashResponse:
+      type: object
+      required: [trashed]
+      properties:
+        trashed: { type: integer }
+    SubscribersResponse:
+      type: object
+      required: [subscribers]
+      properties:
+        subscribers:
+          type: array
+          items: { $ref: "#/components/schemas/Subscriber" }
+    UsersResponse:
+      type: object
+      required: [users]
+      properties:
+        users:
+          type: array
+          items: { $ref: "#/components/schemas/TeamUser" }
+    NotificationsResponse:
+      type: object
+      required: [notifications, unreadCount]
+      properties:
+        notifications:
+          type: array
+          items: { $ref: "#/components/schemas/AppNotification" }
+        unreadCount: { type: integer }
+    ActivityResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ActivityEntry" }
+        total: { type: integer }
+    NewsletterSubscriptionRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+        source: { type: string }
+        website: { type: string }
+        captchaToken: { type: string }
+        consent: { type: boolean }
+    NewsletterUnsubscribeRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    CookieConsentRequest:
+      type: object
+      required: [visitorId, choices, policyVersion]
+      properties:
+        visitorId: { type: string }
+        choices:
+          type: object
+          required: [analytics, marketing]
+          properties:
+            analytics: { type: boolean }
+            marketing: { type: boolean }
+        policyVersion: { type: string }
+  responses:
+    Error:
+      description: Erreur
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+paths:
+  /health:
+    get:
+      tags: [Public]
+      summary: État de l'API et de la base
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+        "503": { $ref: "#/components/responses/Error" }
+  /pages/{page}:
+    get:
+      tags: [Public]
+      summary: Sections publiées d'une page
+      security: []
+      parameters: [{ name: page, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicPage" }
+        "404": { $ref: "#/components/responses/Error" }
+  /trainings:
+    get:
+      tags: [Public]
+      summary: Formations publiées
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Training" } }
+  /trainings/{slug}:
+    get:
+      tags: [Public]
+      summary: Une formation publiée
+      security: []
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Training" }
+        "404": { $ref: "#/components/responses/Error" }
+  /training-categories:
+    get:
+      tags: [Public]
+      summary: Catégories de formations
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TrainingCategory" }
+  /intakes:
+    get:
+      tags: [Public]
+      summary: Rentrées ouvertes ou à venir
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Intake" } }
+  /projects:
+    get:
+      tags: [Public]
+      summary: Projets publiés
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Project" } }
+  /projects/{slug}:
+    get:
+      tags: [Public]
+      summary: Un projet publié
+      security: []
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+  /articles:
+    get:
+      tags: [Public]
+      summary: Actualités publiées
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Article" } }
+  /articles/{slug}:
+    get:
+      tags: [Public]
+      summary: Une actualité publiée
+      security: []
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Article" }
+        "404": { $ref: "#/components/responses/Error" }
+  /testimonials:
+    get:
+      tags: [Public]
+      summary: Témoignages publiés
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Testimonial" } }
+  /partners:
+    get:
+      tags: [Public]
+      summary: Partenaires publiés
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Partner" } }
+  /albums:
+    get:
+      tags: [Public]
+      summary: Albums publiés
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Album" } }
+  /press-articles:
+    get:
+      tags: [Public]
+      summary: Articles de presse publiés
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/PressArticle" } }
+  /faqs:
+    get:
+      tags: [Public]
+      summary: Questions fréquentes publiées
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Faq" } }
+  /job-offers:
+    get:
+      tags: [Public]
+      summary: Offres d'emploi en cours
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/JobOffer" } }
+  /job-offers/{slug}:
+    get:
+      tags: [Public]
+      summary: Une offre publiée
+      security: []
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobOffer" }
+        "404": { $ref: "#/components/responses/Error" }
+  /promotions:
+    get:
+      tags: [Public]
+      summary: Pop-up et diapositives dans leur fenêtre de diffusion
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Promotion" } }
+  /content-updates:
+    get:
+      tags: [Public]
+      summary: Flux SSE des publications
+      security: []
+      responses:
+        "200":
+          description: Événements `content-changed`
+          content:
+            text/event-stream:
+              schema: { type: string }
+  /forms/attachments:
+    post:
+      tags: [Public]
+      summary: Envoi d'un PDF joint à un formulaire
+      security: []
+      parameters:
+        - name: X-File-Name
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/pdf:
+            schema: { type: string, format: binary }
+      responses:
+        "201":
+          description: Pièce jointe reçue
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadedAttachment" }
+        "400": { $ref: "#/components/responses/Error" }
+  /forms/{form}:
+    post:
+      tags: [Public]
+      summary: Envoi d'un formulaire public
+      security: []
+      parameters: [{ name: form, in: path, required: true, schema: { type: string, enum: ["contact", "candidature-formation", "candidature-emploi", "candidature-spontanee", "partenariat"] } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PublicFormRequest" }
+      responses:
+        "201":
+          description: Demande reçue
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FormReceipt" }
+        "400": { $ref: "#/components/responses/Error" }
+  /newsletter/subscriptions:
+    post:
+      tags: [Public]
+      summary: Inscription à la newsletter
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewsletterSubscriptionRequest" }
+      responses:
+        "201":
+          description: Inscrite
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [subscribed]
+                properties:
+                  subscribed: { type: boolean, const: true }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /newsletter/unsubscribe:
+    post:
+      tags: [Public]
+      summary: Désinscription depuis le lien reçu par e-mail
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewsletterUnsubscribeRequest" }
+      responses:
+        "204": { description: Désinscrite }
+        "400": { $ref: "#/components/responses/Error" }
+  /consents:
+    post:
+      tags: [Public]
+      summary: Enregistrement d'un choix de cookies
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CookieConsentRequest" }
+      responses:
+        "201":
+          description: Enregistré
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recorded]
+                properties:
+                  recorded: { type: boolean, const: true }
+  /auth/session:
+    get:
+      tags: [Authentification]
+      summary: Session en cours
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionResponse" }
+  /auth/login:
+    post:
+      tags: [Authentification]
+      summary: Connexion
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /auth/logout:
+    post:
+      tags: [Authentification]
+      summary: Déconnexion
+      responses:
+        "204": { description: Session fermée }
+  /auth/password/forgot:
+    post:
+      tags: [Authentification]
+      summary: Lien de réinitialisation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ForgotPasswordRequest" }
+      responses:
+        "204": { description: E-mail envoyé }
+        "400": { $ref: "#/components/responses/Error" }
+  /auth/password/reset:
+    post:
+      tags: [Authentification]
+      summary: Nouveau mot de passe via le lien reçu
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordTokenRequest" }
+      responses:
+        "204": { description: Mot de passe enregistré }
+        "400": { $ref: "#/components/responses/Error" }
+  /auth/activation:
+    get:
+      tags: [Authentification]
+      summary: Informations du compte à activer
+      security: []
+      parameters: [{ name: token, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActivationInfoResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+  /auth/activate:
+    post:
+      tags: [Authentification]
+      summary: Activation d'un compte invité
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordTokenRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+  /me:
+    get:
+      tags: [Authentification]
+      summary: Profil de l'utilisateur connecté
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamUserResponse" }
+        "401": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Authentification]
+      summary: Modification du profil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileUpdateRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamUserResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /me/password:
+    post:
+      tags: [Authentification]
+      summary: Changement de mot de passe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangePasswordRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PasswordChangeResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /admin/dashboard:
+    get:
+      tags: [Administration]
+      summary: Compteurs du tableau de bord
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dashboard" }
+        "401": { $ref: "#/components/responses/Error" }
+  /admin/pages:
+    get:
+      tags: [Administration]
+      summary: Catalogue des pages et sections
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PagesResponse" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /admin/pages/{page}/sections/{sectionKey}:
+    parameters:
+      - { name: page, in: path, required: true, schema: { type: string } }
+      - { name: sectionKey, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Administration]
+      summary: Détail d'une section
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SectionResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Administration]
+      summary: Enregistrement d'une section
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PageSectionUpdateRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SectionSaveResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/{collection}:
+    parameters: [{ name: collection, in: path, required: true, schema: { type: string } }]
+    get:
+      tags: [Administration]
+      summary: Liste d'une collection
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionListResponse" }
+    post:
+      tags: [Administration]
+      summary: Création dans une collection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContentWriteRequest" }
+      responses:
+        "201":
+          description: Créé
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionItemResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+  /admin/{collection}/{itemId}:
+    parameters:
+      - { name: collection, in: path, required: true, schema: { type: string } }
+      - { name: itemId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Administration]
+      summary: Détail d'un élément de collection
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionItemResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Administration]
+      summary: Modification d'un élément de collection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContentWriteRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionItemResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Administration]
+      summary: Suppression d'un élément de collection
+      responses:
+        "204": { description: Supprimé }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/training-categories:
+    get:
+      tags: [Administration]
+      summary: Catégories de formations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrainingCategoriesResponse" }
+    post:
+      tags: [Administration]
+      summary: Création d'une catégorie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrainingCategoryRequest" }
+      responses:
+        "201":
+          description: Créée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrainingCategoryResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+  /admin/training-categories/{categoryId}:
+    parameters: [{ name: categoryId, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      tags: [Administration]
+      summary: Modification d'une catégorie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrainingCategoryRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrainingCategoryResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Administration]
+      summary: Suppression d'une catégorie
+      responses:
+        "204": { description: Supprimée }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/uploads/{kind}:
+    post:
+      tags: [Administration]
+      summary: Envoi d'un fichier média
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: ["images", "documents", "videos"] } }]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "201":
+          description: Fichier envoyé
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+  /admin/submissions:
+    get:
+      tags: [Administration]
+      summary: Liste des demandes
+      parameters:
+        - { name: kind, in: query, schema: { $ref: "#/components/schemas/SubmissionKind" } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: unread, in: query, schema: { type: boolean } }
+        - { name: trashed, in: query, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedSubmission" }
+  /admin/submissions/meta:
+    get:
+      tags: [Administration]
+      summary: Métadonnées des demandes
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionsMeta" }
+  /admin/submissions/stats:
+    get:
+      tags: [Administration]
+      summary: Statistiques des demandes
+      parameters: [{ name: kind, in: query, schema: { $ref: "#/components/schemas/SubmissionKind" } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionStats" }
+  /admin/submissions/export:
+    get:
+      tags: [Administration]
+      summary: Export des demandes
+      parameters:
+        - { name: kind, in: query, required: true, schema: { $ref: "#/components/schemas/SubmissionKind" } }
+        - { name: format, in: query, required: true, schema: { type: string, enum: ["csv", "xlsx"] } }
+      responses:
+        "200":
+          description: Fichier
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /admin/submissions/trash:
+    post:
+      tags: [Administration]
+      summary: Mise à la corbeille
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrashRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrashResponse" }
+  /admin/submissions/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      tags: [Administration]
+      summary: Détail d'une demande (marque comme lue)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Administration]
+      summary: Qualification d'une demande
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubmissionUpdateRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Administration]
+      summary: Suppression définitive d'une demande
+      responses:
+        "204": { description: Supprimée }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/submissions/{id}/restore:
+    post:
+      tags: [Administration]
+      summary: Restauration d'une demande
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionResponse" }
+  /admin/submissions/{id}/attachments/{attachmentId}:
+    get:
+      tags: [Administration]
+      summary: Téléchargement d'une pièce jointe
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: attachmentId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Fichier
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/newsletter/subscribers:
+    get:
+      tags: [Administration]
+      summary: Abonnés à la newsletter
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscribersResponse" }
+  /admin/newsletter/subscribers/export:
+    get:
+      tags: [Administration]
+      summary: Export des abonnés
+      parameters: [{ name: format, in: query, required: true, schema: { type: string, enum: ["csv", "xlsx"] } }]
+      responses:
+        "200":
+          description: Fichier
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /admin/newsletter/subscribers/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      tags: [Administration]
+      summary: Activation d'un abonné
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive: { type: boolean }
+      responses:
+        "204": { description: Modifié }
+    delete:
+      tags: [Administration]
+      summary: Effacement d'un abonné
+      responses:
+        "204": { description: Effacée }
+  /admin/consents/stats:
+    get:
+      tags: [Administration]
+      summary: Statistiques des consentements
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConsentStats" }
+  /admin/users:
+    get:
+      tags: [Administration]
+      summary: Équipe
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UsersResponse" }
+    post:
+      tags: [Administration]
+      summary: Invitation d'un membre
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamUserCreateRequest" }
+      responses:
+        "201":
+          description: Invitation envoyée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamUserResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /admin/users/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      tags: [Administration]
+      summary: Modification d'un compte
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamUserUpdateRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamUserResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Administration]
+      summary: Suppression d'un compte
+      responses:
+        "204": { description: Supprimée }
+  /admin/users/{id}/invitation:
+    post:
+      tags: [Administration]
+      summary: Renvoi du lien d'activation
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "204": { description: Lien envoyé }
+  /admin/activity:
+    get:
+      tags: [Administration]
+      summary: Journal d'activité
+      parameters:
+        - { name: action, in: query, schema: { type: string } }
+        - { name: entityType, in: query, schema: { type: string } }
+        - { name: offset, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActivityResponse" }
+  /admin/activity/export:
+    get:
+      tags: [Administration]
+      summary: Export du journal
+      parameters: [{ name: format, in: query, required: true, schema: { type: string, enum: ["csv", "xlsx"] } }]
+      responses:
+        "200":
+          description: Fichier
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /admin/notifications:
+    get:
+      tags: [Administration]
+      summary: Notifications de l'utilisateur connecté
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationsResponse" }
+  /admin/notifications/read-all:
+    post:
+      tags: [Administration]
+      summary: Tout marquer comme lu
+      responses:
+        "204": { description: Terminé }
+  /admin/notifications/{id}/read:
+    patch:
+      tags: [Administration]
+      summary: Marquer une notification comme lue
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "204": { description: Terminé }
