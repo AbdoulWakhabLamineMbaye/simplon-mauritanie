@@ -28,7 +28,7 @@ const user: SessionUser = {
 
 function renderWarning(expiresAt: string, children?: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(sessionQuery.queryKey, { user, expiresAt, googleLoginEnabled: false });
+  client.setQueryData(sessionQuery.queryKey, { user, expiresAt, googleLoginEnabled: true });
   const view = render(
     <QueryClientProvider client={client}>
       {children ?? <SessionExpiryWarning />}
@@ -113,10 +113,11 @@ describe("avertissement avant expiration de la session", () => {
     const { client } = renderWarning(new Date(Date.now() - 1000).toISOString());
     fireEvent.click(screen.getByRole("button", { name: "Se reconnecter" }));
     await waitFor(() => {
+      // La session est vidée, mais la disponibilité de Google (config API) est conservée.
       expect(client.getQueryData(sessionQuery.queryKey)).toEqual({
         user: null,
         expiresAt: null,
-        googleLoginEnabled: false,
+        googleLoginEnabled: true,
       });
     });
   });

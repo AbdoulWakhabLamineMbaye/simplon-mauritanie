@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { formatCountdown, linkExpiry } from "@/lib/link-expiry";
-import { sessionQuery } from "@/lib/session";
+import { clearSession, sessionQuery } from "@/lib/session";
 
 /**
  * Avertissement avant l'expiration de la session (espace connecté) : à partir de 5 minutes,
@@ -61,11 +61,7 @@ export function SessionExpiryWarning() {
   async function reconnect() {
     if (expiry.expired) {
       // Sans cela, /connexion lit encore l'ancienne session en cache et renvoie aussitôt ici.
-      queryClient.setQueryData(sessionQuery.queryKey, {
-        user: null,
-        expiresAt: null,
-        googleLoginEnabled: false,
-      });
+      clearSession(queryClient);
       await navigate({
         to: "/connexion",
         search: {

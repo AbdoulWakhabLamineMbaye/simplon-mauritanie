@@ -141,10 +141,10 @@ export class GoogleAuthController {
     const payload = this.readState(secret, readCookie(req, STATE_COOKIE_NAME));
     if (!code || !payload || payload.state !== state) return this.fail(res, "google");
 
-    const idToken = await this.oauthClient.exchangeCode(code, this.redirectUri);
-    if (!idToken) return this.fail(res, "google");
-
     try {
+      // Dans le try : une panne de l'échange (googleLoginUnavailable) doit aussi revenir à la connexion.
+      const idToken = await this.oauthClient.exchangeCode(code, this.redirectUri);
+      if (!idToken) return this.fail(res, "google");
       const { user, token, expiresAt } = await this.loginWithGoogle.execute(idToken, payload.nonce);
       res.locals["user"] = user;
       res.clearCookie(STATE_COOKIE_NAME, this.stateCookieOptions);

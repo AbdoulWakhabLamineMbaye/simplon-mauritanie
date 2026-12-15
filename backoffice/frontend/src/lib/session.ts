@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 
 import { authApi } from "@/lib/api/endpoints";
 import type { Permission, Role, SessionUser } from "@/lib/api/types";
@@ -13,6 +13,19 @@ export const sessionQuery = queryOptions({
   staleTime: 60_000,
   retry: false,
 });
+
+/**
+ * Vide la session en cache après expiration, en gardant `googleLoginEnabled` :
+ * il dépend de la configuration de l'API, pas de la session, et `/connexion` s'en sert
+ * pour afficher le bouton Google à la reconnexion.
+ */
+export function clearSession(queryClient: QueryClient): void {
+  queryClient.setQueryData(sessionQuery.queryKey, (old) => ({
+    user: null,
+    expiresAt: null,
+    googleLoginEnabled: old?.googleLoginEnabled ?? false,
+  }));
+}
 
 /** Utilisateur connecté. À n'utiliser que sous la route protégée `_app`, qui garantit la session. */
 export function useCurrentUser(): SessionUser {

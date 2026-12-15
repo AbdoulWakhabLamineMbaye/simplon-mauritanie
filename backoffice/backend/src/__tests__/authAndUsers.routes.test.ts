@@ -81,7 +81,8 @@ describe("authentification", () => {
     const retryAfter = Number(limited.headers["retry-after"]);
     expect(retryAfter).toBeGreaterThan(0);
     expect(retryAfter).toBeLessThanOrEqual(15 * 60);
-  });
+    // Onze vérifications scrypt réelles : prévoir la charge des suites parallèles.
+  }, 60_000);
 
   it("refuse un mauvais mot de passe avec un message qui ne dit pas lequel des deux est faux", async () => {
     const { app, editor } = await buildTestApp();

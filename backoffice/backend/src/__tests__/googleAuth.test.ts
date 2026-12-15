@@ -1,6 +1,7 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import request from "supertest";
 import { LoginWithGoogleUseCase } from "../application/use-cases/users/LoginWithGoogleUseCase.js";
+import { googleLoginUnavailable } from "../domain/errors/DomainError.js";
 import { env } from "../infrastructure/config/index.js";
 import { GoogleJwksIdTokenVerifier } from "../infrastructure/security/GoogleVerifiers.js";
 import { buildUser } from "../test-utils/factories/user.factory.js";
@@ -139,14 +140,17 @@ describe("GoogleJwksIdTokenVerifier", () => {
 
 /** Faux Google pour les routes : l'échange reçoit « bon-code », le vérifieur rend l'identité réglée. */
 function fakeGoogleOAuth() {
-  const state = { email: "", token: "valid-token" };
+  const state = { email: "", token: "valid-token", exchangeFails: false };
   return {
     state,
     config: {
       clientId: "test-client",
       clientSecret: "test-secret",
       client: {
-        exchangeCode: async (code: string) => (code === "bon-code" ? state.token : null),
+        exchangeCode: async (code: string) => {
+          if (state.exchangeFails) throw googleLoginUnavailable();
+          return code === "bon-code" ? state.token : null;
+        },
       },
       verifier: {
         verify: async (token: string, nonce?: string) =>
@@ -229,6 +233,23 @@ describe("routes Google (connexion et callback)", () => {
     );
     const anonymousSession = await request(unconfigured.app).get(`${API}/auth/session`).expect(200);
     expect(anonymousSession.body.googleLoginEnabled).toBe(false);
+  });
+
+  it("ramène à la connexion quand l'échange avec Google échoue techniquement", async () => {
+    const fake = fakeGoogleOAuth();
+    const { app, editor } = await buildTestApp(fake.config);
+    fake.state.email = editor.email;
+    fake.state.exchangeFails = true;
+    const agent = request.agent(app);
+
+    const login = await agent.get(`${API}/auth/google/login`).expect(302);
+    const state = new URL(login.headers.location as string).searchParams.get("state");
+    const callback = await agent
+      .get(`${API}/auth/google/callback?code=bon-code&state=${state}`)
+      .expect(302);
+    expect(callback.headers.location).toBe(
+      `${env.BACKOFFICE_URL}/connexion?error=google-unavailable`,
+    );
   });
 
   it("redirige proprement plutôt que de répondre en JSON quand le callback dépasse le quota", async () => {

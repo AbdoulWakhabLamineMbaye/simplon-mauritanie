@@ -2,10 +2,10 @@
 
 ## Authentification et sessions
 
-- Comptes réservés aux adresses `@simplon.co`. Connexion Google (OAuth, si `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` sont configurés) : l'id-token est vérifié (signature par les clés Google, audience, e-mail vérifié) et la connexion n'aboutit que pour un compte `@simplon.co` déjà existant, actif et activé — aucun compte n'est créé automatiquement. URI de retour à déclarer chez Google : `PUBLIC_URL` + `/api/v1/auth/google/callback`. Pas d'inscription libre : un administrateur invite, la personne choisit son mot de passe depuis un lien personnel (48 h, usage unique).
+- Comptes réservés aux adresses `@simplon.co`. Connexion Google (OAuth, si `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` sont configurés) : l'id-token est vérifié (signature par les clés Google, audience, e-mail vérifié, domaine Google Workspace (`hd`) = `simplon.co`) et la connexion n'aboutit que pour un compte `@simplon.co` déjà existant, actif et activé — aucun compte n'est créé automatiquement. Une connexion Google réussie est inscrite au journal d'activité comme une connexion par mot de passe. URI de retour à déclarer chez Google : `PUBLIC_URL` + `/api/v1/auth/google/callback`. Pas d'inscription libre : un administrateur invite, la personne choisit son mot de passe depuis un lien personnel (48 h, usage unique).
 - Mots de passe hachés avec **scrypt** (N=2^15, r=8, p=3), comparaison en temps constant ; règle : 8 caractères, majuscule, chiffre, caractère spécial.
 - Session : jeton aléatoire de 256 bits dans un cookie `HttpOnly`, `SameSite=Lax`, `Secure` en production ; seule son empreinte SHA-256 est en base. Durée de vie configurable (8 h par défaut). Changer de mot de passe ou désactiver un compte ferme ses sessions. Le back-office avertit 5 minutes avant l'expiration et permet de se reconnecter par mot de passe (`POST /auth/session/refresh`, limité comme la connexion) sans quitter la page en cours.
-- Message d'erreur identique pour un e-mail inconnu, un mot de passe faux ou un compte désactivé. Connexion et liens par e-mail limités à 10 essais / 15 min / adresse IP.
+- Message d'erreur identique pour un e-mail inconnu, un mot de passe faux ou un compte désactivé. Connexion et liens par e-mail limités à 10 essais / 15 min / adresse IP ; le retour de Google (callback) a sa propre limite de 30 passages / 15 min / adresse IP, avec redirection vers la page de connexion en cas de dépassement.
 
 ## Autorisations
 
