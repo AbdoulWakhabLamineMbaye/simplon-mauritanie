@@ -78,6 +78,8 @@ services:
     image: axllent/mailpit:latest
     ports:
       - "8025:8025"
+      # SMTP publié aussi : une API lancée sur l'hôte (npm run dev) peut envoyer dans Mailpit.
+      - "1025:1025"
 
 volumes:
   db_data:
