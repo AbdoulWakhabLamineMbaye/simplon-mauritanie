@@ -42,6 +42,10 @@ services:
       SMTP_AUTH: "false"
       SMTP_STARTTLS: "false"
       MAIL_FROM: "Simplon Mauritanie <no-reply@simplon.co>"
+      # Connexion Google : à renseigner dans l'environnement de la machine ou le .env racine
+      # (vides = connexion Google indisponible, la connexion par mot de passe reste active).
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ports:
       - "3000:3000"
     volumes:
