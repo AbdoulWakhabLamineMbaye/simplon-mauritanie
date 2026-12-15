@@ -74,13 +74,20 @@ export class HttpGoogleOAuthClient implements GoogleOAuthClient {
       throw googleLoginUnavailable();
     }
     // 4xx = code refusé (expiré, déjà utilisé…) ; 5xx ou réponse illisible = panne de l'échange.
+    // Dans les deux cas on laisse une trace (statut et motif Google, jamais le code ni les jetons).
     if (!response.ok) {
+      const failure = asRecord((await response.json().catch(() => null)) as unknown);
+      const reason = typeof failure?.["error"] === "string" ? `: ${failure["error"]}` : "";
+      logger.error(`Échange du code Google refusé (HTTP ${response.status})${reason}`);
       if (response.status >= 500) throw googleLoginUnavailable();
       return null;
     }
     const result = asRecord((await response.json().catch(() => null)) as unknown);
     const idToken = result?.["id_token"];
-    if (typeof idToken !== "string") throw googleLoginUnavailable();
+    if (typeof idToken !== "string") {
+      logger.error("Échange du code Google : réponse sans id-token.");
+      throw googleLoginUnavailable();
+    }
     return idToken;
   }
 }

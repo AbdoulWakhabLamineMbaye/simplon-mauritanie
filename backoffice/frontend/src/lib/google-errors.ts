@@ -12,5 +12,6 @@ export const GOOGLE_ERROR_MESSAGES = {
 export type GoogleError = keyof typeof GOOGLE_ERROR_MESSAGES;
 
 export function isGoogleError(value: unknown): value is GoogleError {
-  return typeof value === "string" && value in GOOGLE_ERROR_MESSAGES;
+  // `hasOwn` plutôt que `in` : « toString » ou « __proto__ » ne sont pas des motifs.
+  return typeof value === "string" && Object.hasOwn(GOOGLE_ERROR_MESSAGES, value);
 }

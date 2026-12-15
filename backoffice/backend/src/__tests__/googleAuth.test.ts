@@ -3,7 +3,11 @@ import request from "supertest";
 import { LoginWithGoogleUseCase } from "../application/use-cases/users/LoginWithGoogleUseCase.js";
 import { googleLoginUnavailable } from "../domain/errors/DomainError.js";
 import { env } from "../infrastructure/config/index.js";
-import { GoogleJwksIdTokenVerifier } from "../infrastructure/security/GoogleVerifiers.js";
+import {
+  GoogleJwksIdTokenVerifier,
+  HttpGoogleOAuthClient,
+} from "../infrastructure/security/GoogleVerifiers.js";
+import { logger } from "../utils/logger.js";
 import { buildUser } from "../test-utils/factories/user.factory.js";
 import { InMemorySessionRepository, InMemoryUserRepository } from "../test-utils/InMemoryRepositories.js";
 import { API, buildTestApp } from "../test-utils/testApp.js";
@@ -60,6 +64,51 @@ describe("LoginWithGoogleUseCase", () => {
       });
       expect(sessions.sessions.size).toBe(0);
     }
+  });
+});
+
+describe("HttpGoogleOAuthClient (échange du code)", () => {
+  const originalFetch = globalThis.fetch;
+  const originalLogError = logger.error;
+  let logs: string[] = [];
+
+  beforeEach(() => {
+    logs = [];
+    logger.error = (...args: unknown[]) => {
+      logs.push(args.join(" "));
+    };
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    logger.error = originalLogError;
+  });
+
+  function stubExchange(status: number, body: unknown) {
+    globalThis.fetch = (async () => ({
+      ok: status >= 200 && status < 300,
+      status,
+      json: async () => body,
+    })) as unknown as typeof fetch;
+  }
+
+  it("journalise un refus de Google (sans le code) et rend null", async () => {
+    stubExchange(400, { error: "invalid_grant" });
+    const client = new HttpGoogleOAuthClient("client-id", "client-secret");
+    await expect(client.exchangeCode("code-secret-xyz", "http://localhost/callback")).resolves.toBeNull();
+    expect(logs.join("\n")).toContain("HTTP 400");
+    expect(logs.join("\n")).toContain("invalid_grant");
+    expect(logs.join("\n")).not.toContain("code-secret-xyz");
+  });
+
+  it("journalise et signale l'indisponibilité sur une panne de Google", async () => {
+    stubExchange(503, { error: "backend unavailable" });
+    const client = new HttpGoogleOAuthClient("client-id", "client-secret");
+    await expect(client.exchangeCode("code-secret-xyz", "http://localhost/callback")).rejects.toMatchObject({
+      code: "GOOGLE_LOGIN_UNAVAILABLE",
+    });
+    expect(logs.join("\n")).toContain("HTTP 503");
+    expect(logs.join("\n")).not.toContain("code-secret-xyz");
   });
 });
 
