@@ -10,14 +10,18 @@ const cookieOptions: CookieOptions = {
   path: "/",
 };
 
-export function readSessionToken(req: Request): string | undefined {
+export function readCookie(req: Request, name: string): string | undefined {
   for (const part of req.headers.cookie?.split(";") ?? []) {
     const separator = part.indexOf("=");
-    if (separator !== -1 && part.slice(0, separator).trim() === SESSION_COOKIE_NAME) {
+    if (separator !== -1 && part.slice(0, separator).trim() === name) {
       return part.slice(separator + 1).trim() || undefined;
     }
   }
   return undefined;
+}
+
+export function readSessionToken(req: Request): string | undefined {
+  return readCookie(req, SESSION_COOKIE_NAME);
 }
 
 export function setSessionCookie(res: Response, token: string, expiresAt: Date): void {

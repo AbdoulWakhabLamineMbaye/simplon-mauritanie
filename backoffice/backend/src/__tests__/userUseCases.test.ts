@@ -349,7 +349,7 @@ describe("RefreshSessionUseCase", () => {
     session!.expiresAt = new Date(Date.now() + 60 * 1000);
     const refresh = new RefreshSessionUseCase(users, sessions, HOUR);
 
-    await expect(refresh.execute(token, "mauvais")).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
+    await expect(refresh.execute(token, "mauvais")).rejects.toMatchObject({ code: "WRONG_CURRENT_PASSWORD" });
     expect(session!.expiresAt.getTime()).toBeLessThan(Date.now() + 2 * 60 * 1000);
 
     const { expiresAt } = await refresh.execute(token, TEST_PASSWORD);

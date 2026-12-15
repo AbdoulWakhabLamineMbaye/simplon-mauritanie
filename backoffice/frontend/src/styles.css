@@ -131,6 +131,8 @@
   --accent-foreground: oklch(0.97 0.008 200);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.984 0.003 247.858);
+  /* Plus clair qu'en thème clair : sinon le texte « réussi » manque de contraste sur la carte sombre. */
+  --success: oklch(0.7 0.14 155);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.783 0.097 192.8);

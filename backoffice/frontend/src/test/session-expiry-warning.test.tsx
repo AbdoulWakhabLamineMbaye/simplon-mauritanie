@@ -28,7 +28,7 @@ const user: SessionUser = {
 
 function renderWarning(expiresAt: string, children?: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(sessionQuery.queryKey, { user, expiresAt });
+  client.setQueryData(sessionQuery.queryKey, { user, expiresAt, googleLoginEnabled: false });
   const view = render(
     <QueryClientProvider client={client}>
       {children ?? <SessionExpiryWarning />}
@@ -107,5 +107,30 @@ describe("avertissement avant expiration de la session", () => {
 
     expect(await screen.findByText("Mot de passe incorrect.")).toBeInTheDocument();
     expect(input).toHaveValue("Mon brouillon");
+  });
+
+  it("vide la session en cache avant de renvoyer une session expirée vers la connexion", async () => {
+    const { client } = renderWarning(new Date(Date.now() - 1000).toISOString());
+    fireEvent.click(screen.getByRole("button", { name: "Se reconnecter" }));
+    await waitFor(() => {
+      expect(client.getQueryData(sessionQuery.queryKey)).toEqual({
+        user: null,
+        expiresAt: null,
+        googleLoginEnabled: false,
+      });
+    });
+  });
+
+  it("rend le focus au bouton à la fermeture de la fenêtre (Échap)", async () => {
+    renderWarning(new Date(Date.now() + 240_000).toISOString());
+    const button = screen.getByRole("button", { name: "Se reconnecter" });
+    fireEvent.click(button);
+    expect(screen.getByLabelText("Mot de passe")).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByLabelText("Mot de passe")).toBeNull();
+    });
+    expect(button).toHaveFocus();
   });
 });

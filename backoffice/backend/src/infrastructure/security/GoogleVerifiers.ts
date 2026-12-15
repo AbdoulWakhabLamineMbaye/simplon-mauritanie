@@ -1,4 +1,5 @@
 import { constants, createPublicKey, verify as verifySignature } from "node:crypto";
+import { googleLoginUnavailable } from "../../domain/errors/DomainError.js";
 import type {
   GoogleIdTokenVerifier,
   GoogleIdentity,
@@ -54,8 +55,9 @@ export class HttpGoogleOAuthClient implements GoogleOAuthClient {
   }
 
   async exchangeCode(code: string, redirectUri: string): Promise<string | null> {
+    let response: Response;
     try {
-      const response = await fetch(TOKEN_URL, {
+      response = await fetch(TOKEN_URL, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
@@ -67,13 +69,19 @@ export class HttpGoogleOAuthClient implements GoogleOAuthClient {
         }),
         signal: AbortSignal.timeout(5000),
       });
-      if (!response.ok) return null;
-      const result = asRecord((await response.json()) as unknown);
-      return typeof result?.["id_token"] === "string" ? result["id_token"] : null;
     } catch (cause) {
       logger.error("Échange du code Google impossible :", cause);
+      throw googleLoginUnavailable();
+    }
+    // 4xx = code refusé (expiré, déjà utilisé…) ; 5xx ou réponse illisible = panne de l'échange.
+    if (!response.ok) {
+      if (response.status >= 500) throw googleLoginUnavailable();
       return null;
     }
+    const result = asRecord((await response.json().catch(() => null)) as unknown);
+    const idToken = result?.["id_token"];
+    if (typeof idToken !== "string") throw googleLoginUnavailable();
+    return idToken;
   }
 }
 
@@ -141,6 +149,7 @@ export class GoogleJwksIdTokenVerifier implements GoogleIdTokenVerifier {
         sub: payload["sub"],
         email,
         emailVerified: payload["email_verified"] === true || payload["email_verified"] === "true",
+        hostedDomain: typeof payload["hd"] === "string" ? payload["hd"] : undefined,
         nonce,
       };
     } catch {

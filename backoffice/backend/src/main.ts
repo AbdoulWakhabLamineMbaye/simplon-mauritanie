@@ -112,12 +112,6 @@ import { NewsletterController } from "./infrastructure/web/controllers/newslette
 import { NotificationController } from "./infrastructure/web/controllers/notifications/NotificationController.js";
 import { SectionController } from "./infrastructure/web/controllers/sections/SectionController.js";
 import { SubmissionController } from "./infrastructure/web/controllers/submissions/SubmissionController.js";
-import {
-  DisabledGoogleIdTokenVerifier,
-  DisabledGoogleOAuthClient,
-  GoogleJwksIdTokenVerifier,
-  HttpGoogleOAuthClient,
-} from "./infrastructure/security/GoogleVerifiers.js";
 import { AuthController } from "./infrastructure/web/controllers/users/AuthController.js";
 import { GoogleAuthController } from "./infrastructure/web/controllers/users/GoogleAuthController.js";
 import { ProfileController } from "./infrastructure/web/controllers/users/ProfileController.js";
@@ -189,15 +183,13 @@ export interface AppDependencies {
   consentRepository: CookieConsentRepository;
   mailer: AccountMailer & NotificationMailer & SubmissionMailer & NewsletterMailer;
   captcha: CaptchaVerifier;
-  /** Connexion Google injectée (tests) ; absente, elle est construite depuis l'environnement. */
-  googleOAuth?:
-    | {
-        clientId: string;
-        clientSecret: string;
-        client: GoogleOAuthClient;
-        verifier: GoogleIdTokenVerifier;
-      }
-    | undefined;
+  /** Connexion Google : adaptateurs construits par le point d'entrée (`index.ts`), comme le captcha. */
+  googleOAuth: {
+    clientId?: string | undefined;
+    clientSecret?: string | undefined;
+    client: GoogleOAuthClient;
+    verifier: GoogleIdTokenVerifier;
+  };
   imageStorage: ImageStorage;
   documentStorage: DocumentStorage;
   videoStorage: VideoStorage;
@@ -231,28 +223,20 @@ export function createApp(deps: AppDependencies): Express {
     resetPassword: new ResetPasswordUseCase(userRepository, deps.passwordResetRepository, sessionRepository),
     activateAccount: new ActivateAccountUseCase(userRepository, deps.accountActivationRepository, sessionRepository, sessionTtlMs),
     refreshSession: new RefreshSessionUseCase(userRepository, sessionRepository, sessionTtlMs),
+    googleLoginEnabled: Boolean(deps.googleOAuth.clientId && deps.googleOAuth.clientSecret),
   });
 
-  const googleClientId = deps.googleOAuth?.clientId ?? env.GOOGLE_CLIENT_ID;
-  const googleClientSecret = deps.googleOAuth?.clientSecret ?? env.GOOGLE_CLIENT_SECRET;
-  const googleConfigured = Boolean(googleClientId && googleClientSecret);
   const googleController = new GoogleAuthController(
     new LoginWithGoogleUseCase(
       userRepository,
       sessionRepository,
-      deps.googleOAuth?.verifier ??
-        (googleConfigured
-          ? new GoogleJwksIdTokenVerifier(googleClientId!)
-          : new DisabledGoogleIdTokenVerifier()),
+      deps.googleOAuth.verifier,
       sessionTtlMs,
     ),
-    deps.googleOAuth?.client ??
-      (googleConfigured
-        ? new HttpGoogleOAuthClient(googleClientId!, googleClientSecret!)
-        : new DisabledGoogleOAuthClient()),
+    deps.googleOAuth.client,
     {
-      clientId: googleClientId,
-      clientSecret: googleClientSecret,
+      clientId: deps.googleOAuth.clientId,
+      clientSecret: deps.googleOAuth.clientSecret,
       publicUrl: env.PUBLIC_URL,
       backofficeUrl: env.BACKOFFICE_URL,
       secureCookies: env.NODE_ENV === "production",
@@ -510,6 +494,7 @@ export function createApp(deps: AppDependencies): Express {
       guards,
       authController,
       googleController,
+      backofficeUrl: env.BACKOFFICE_URL,
       userController,
       profileController,
       activityController: new ActivityController(

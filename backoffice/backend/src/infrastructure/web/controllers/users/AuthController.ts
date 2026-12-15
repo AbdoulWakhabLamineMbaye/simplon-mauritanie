@@ -26,6 +26,7 @@ export class AuthController {
   private readonly resetPasswordUseCase: ResetPasswordUseCase;
   private readonly activateAccount: ActivateAccountUseCase;
   private readonly refreshSession: RefreshSessionUseCase;
+  private readonly googleLoginEnabled: boolean;
 
   constructor(useCases: {
     login: LoginUseCase;
@@ -35,6 +36,7 @@ export class AuthController {
     resetPassword: ResetPasswordUseCase;
     activateAccount: ActivateAccountUseCase;
     refreshSession: RefreshSessionUseCase;
+    googleLoginEnabled: boolean;
   }) {
     this.loginUseCase = useCases.login;
     this.logoutUseCase = useCases.logout;
@@ -43,6 +45,7 @@ export class AuthController {
     this.resetPasswordUseCase = useCases.resetPassword;
     this.activateAccount = useCases.activateAccount;
     this.refreshSession = useCases.refreshSession;
+    this.googleLoginEnabled = useCases.googleLoginEnabled;
   }
 
   session: RequestHandler = async (req, res) => {
@@ -50,6 +53,7 @@ export class AuthController {
     res.json({
       user: session ? toSessionUserView(session.user) : null,
       expiresAt: session?.expiresAt ?? null,
+      googleLoginEnabled: this.googleLoginEnabled,
     });
   };
 

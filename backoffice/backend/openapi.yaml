@@ -901,7 +901,7 @@ components:
         url: { type: string }
     SessionResponse:
       type: object
-      required: [user, expiresAt]
+      required: [user, expiresAt, googleLoginEnabled]
       properties:
         user:
           anyOf:
@@ -911,6 +911,7 @@ components:
           anyOf:
             - { type: string, format: date-time }
             - { type: "null" }
+        googleLoginEnabled: { type: boolean }
     SessionRefreshResponse:
       type: object
       required: [expiresAt]

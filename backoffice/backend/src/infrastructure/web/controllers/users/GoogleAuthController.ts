@@ -2,9 +2,10 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { CookieOptions, RequestHandler } from "express";
 import type { LoginWithGoogleUseCase } from "../../../../application/use-cases/users/LoginWithGoogleUseCase.js";
 import { DomainError } from "../../../../domain/errors/DomainError.js";
+import { ALLOWED_EMAIL_DOMAIN } from "../../../../domain/entities/users/User.js";
 import type { GoogleOAuthClient } from "../../../../domain/services/security/GoogleOAuth.js";
 import { logger } from "../../../../utils/logger.js";
-import { setSessionCookie } from "../../sessionCookie.js";
+import { readCookie, setSessionCookie } from "../../sessionCookie.js";
 
 export interface GoogleOAuthConfig {
   clientId?: string | undefined;
@@ -39,14 +40,6 @@ function safeRedirect(value: unknown): string {
     return "/";
   }
   return value;
-}
-
-function readCookie(req: { headers: { cookie?: string | undefined } }, name: string): string | undefined {
-  for (const part of req.headers.cookie?.split(";") ?? []) {
-    const separator = part.indexOf("=");
-    if (part.slice(0, separator).trim() === name) return part.slice(separator + 1).trim() || undefined;
-  }
-  return undefined;
 }
 
 /**
@@ -92,19 +85,17 @@ export class GoogleAuthController {
     res.redirect(`${this.config.backofficeUrl}/connexion?error=${kind}`);
   }
 
-  private signState(payload: OAuthStatePayload): string {
+  private signState(secret: string, payload: OAuthStatePayload): string {
     const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-    const signature = createHmac("sha256", this.config.clientSecret!)
-      .update(body)
-      .digest("base64url");
+    const signature = createHmac("sha256", secret).update(body).digest("base64url");
     return `${body}.${signature}`;
   }
 
-  private readState(value: string | undefined): OAuthStatePayload | null {
+  private readState(secret: string, value: string | undefined): OAuthStatePayload | null {
     if (!value) return null;
     const [body, signature, ...rest] = value.split(".");
     if (!body || !signature || rest.length > 0) return null;
-    const expected = createHmac("sha256", this.config.clientSecret!).update(body).digest();
+    const expected = createHmac("sha256", secret).update(body).digest();
     const provided = Buffer.from(signature, "base64url");
     if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) return null;
     try {
@@ -116,7 +107,9 @@ export class GoogleAuthController {
   }
 
   login: RequestHandler = async (req, res) => {
-    if (!this.configured) return this.fail(res, "google-unavailable");
+    const clientId = this.config.clientId;
+    const secret = this.config.clientSecret;
+    if (!this.configured || !clientId || !secret) return this.fail(res, "google-unavailable");
 
     const payload: OAuthStatePayload = {
       state: randomBytes(32).toString("base64url"),
@@ -124,26 +117,28 @@ export class GoogleAuthController {
       redirect: safeRedirect(req.query["redirect"]),
       exp: Date.now() + STATE_TTL_MS,
     };
-    res.cookie(STATE_COOKIE_NAME, this.signState(payload), this.stateCookieOptions);
+    res.cookie(STATE_COOKIE_NAME, this.signState(secret, payload), this.stateCookieOptions);
 
     const params = new URLSearchParams({
-      client_id: this.config.clientId!,
+      client_id: clientId,
       redirect_uri: this.redirectUri,
       response_type: "code",
       scope: "openid email",
       state: payload.state,
       nonce: payload.nonce,
+      hd: ALLOWED_EMAIL_DOMAIN,
       prompt: "select_account",
     });
     res.redirect(`${AUTHORIZATION_URL}?${params.toString()}`);
   };
 
   callback: RequestHandler = async (req, res) => {
-    if (!this.configured) return this.fail(res, "google-unavailable");
+    const secret = this.config.clientSecret;
+    if (!this.configured || !secret) return this.fail(res, "google-unavailable");
 
     const code = typeof req.query["code"] === "string" ? req.query["code"] : undefined;
     const state = typeof req.query["state"] === "string" ? req.query["state"] : undefined;
-    const payload = this.readState(readCookie(req, STATE_COOKIE_NAME));
+    const payload = this.readState(secret, readCookie(req, STATE_COOKIE_NAME));
     if (!code || !payload || payload.state !== state) return this.fail(res, "google");
 
     const idToken = await this.oauthClient.exchangeCode(code, this.redirectUri);

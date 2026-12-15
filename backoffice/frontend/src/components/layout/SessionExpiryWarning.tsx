@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Loader2, Timer } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ export function SessionExpiryWarning() {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const reconnectButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!expiresAt) return;
@@ -59,6 +60,12 @@ export function SessionExpiryWarning() {
 
   async function reconnect() {
     if (expiry.expired) {
+      // Sans cela, /connexion lit encore l'ancienne session en cache et renvoie aussitôt ici.
+      queryClient.setQueryData(sessionQuery.queryKey, {
+        user: null,
+        expiresAt: null,
+        googleLoginEnabled: false,
+      });
       await navigate({
         to: "/connexion",
         search: {
@@ -102,7 +109,7 @@ export function SessionExpiryWarning() {
             </>
           )}
         </span>
-        <Button type="button" size="sm" onClick={() => void reconnect()}>
+        <Button ref={reconnectButton} type="button" size="sm" onClick={() => void reconnect()}>
           Se reconnecter
         </Button>
       </div>
@@ -117,12 +124,20 @@ export function SessionExpiryWarning() {
           }
         }}
       >
-        <DialogContent>
+        <DialogContent
+          onCloseAutoFocus={(event) => {
+            // Ouverte sans DialogTrigger : Radix ne sait pas où rendre le focus.
+            if (!reconnectButton.current) return;
+            event.preventDefault();
+            reconnectButton.current.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Se reconnecter</DialogTitle>
             <DialogDescription>
               Votre page et votre saisie en cours restent telles quelles : confirmez votre mot de
-              passe pour prolonger votre session.
+              passe pour prolonger votre session. Si vous vous connectez habituellement avec Google,
+              utilisez le mot de passe de votre compte back-office (défini à l’activation).
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submit} className="space-y-4">

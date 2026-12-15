@@ -1,5 +1,10 @@
 import { googleAccountNotAllowed } from "../../../domain/errors/DomainError.js";
-import { isAllowedEmail, normalizeEmail, type User } from "../../../domain/entities/users/User.js";
+import {
+  ALLOWED_EMAIL_DOMAIN,
+  isAllowedEmail,
+  normalizeEmail,
+  type User,
+} from "../../../domain/entities/users/User.js";
 import type { SessionRepository } from "../../../domain/repositories/users/SessionRepository.js";
 import type { UserRepository } from "../../../domain/repositories/users/UserRepository.js";
 import type { GoogleIdTokenVerifier } from "../../../domain/services/security/GoogleOAuth.js";
@@ -36,7 +41,13 @@ export class LoginWithGoogleUseCase {
 
   async execute(idToken: string, expectedNonce?: string | undefined): Promise<LoginWithGoogleResult> {
     const identity = await this.verifier.verify(idToken, expectedNonce);
-    if (!identity || !identity.emailVerified || !isAllowedEmail(identity.email)) {
+    // Le domaine de l'e-mail ne suffit pas : seul `hd` atteste un compte de l'organisation Google Workspace.
+    if (
+      !identity ||
+      !identity.emailVerified ||
+      identity.hostedDomain !== ALLOWED_EMAIL_DOMAIN ||
+      !isAllowedEmail(identity.email)
+    ) {
       throw googleAccountNotAllowed();
     }
 

@@ -100,13 +100,12 @@ describe("apiFieldErrors", () => {
     expect(apiFieldErrors(details)).toEqual({});
   });
 
-  it("traduit un 429 en message indiquant le délai d'attente (Retry-After)", async () => {
+  it("affiche le message du serveur sur un 429 (le délai y est déjà calculé par l'API)", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
         ok: false,
         status: 429,
-        headers: new Headers({ "retry-after": "754" }),
         json: () =>
           Promise.resolve({
             error: {
@@ -121,14 +120,10 @@ describe("apiFieldErrors", () => {
       throw new Error("La requête aurait dû échouer.");
     } catch (error) {
       expect(error).toBeInstanceOf(ApiError);
-      expect((error as ApiError).retryAfterSeconds).toBe(754);
       expect(errorMessage(error)).toBe("Trop de tentatives. Réessayez dans environ 13 minutes.");
     } finally {
       vi.unstubAllGlobals();
     }
-
-    const soon = new ApiError("Trop de tentatives.", 429, "TOO_MANY_REQUESTS", [], 30);
-    expect(errorMessage(soon)).toBe("Trop de tentatives. Réessayez dans moins d’une minute.");
   });
 
   it("retire un champ modifié et ses sous-champs", () => {

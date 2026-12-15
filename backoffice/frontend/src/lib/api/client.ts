@@ -10,8 +10,6 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code?: string,
     readonly fields: readonly ApiFieldError[] = [],
-    /** Délai d'attente imposé par l'API (en-tête `Retry-After`), pour les 429. */
-    readonly retryAfterSeconds?: number | undefined,
   ) {
     super(message);
     this.name = "ApiError";
@@ -51,18 +49,6 @@ function parseFieldErrors(value: unknown): ApiFieldError[] {
   });
 }
 
-/** Délai indiqué par l'API sur un 429 (en-tête `Retry-After`, en secondes ou en date HTTP). */
-function parseRetryAfter(response: Response): number | undefined {
-  const header = response.headers?.get?.("retry-after");
-  if (!header) return undefined;
-  const seconds = Number(header);
-  if (Number.isFinite(seconds)) return seconds > 0 ? Math.ceil(seconds) : undefined;
-  const deadline = Date.parse(header);
-  if (Number.isNaN(deadline)) return undefined;
-  const remaining = Math.ceil((deadline - Date.now()) / 1000);
-  return remaining > 0 ? remaining : undefined;
-}
-
 async function toApiError(response: Response): Promise<ApiError> {
   const payload = (await response.json().catch(() => undefined)) as
     | {
@@ -76,7 +62,7 @@ async function toApiError(response: Response): Promise<ApiError> {
   const code = typeof payload?.error?.code === "string" ? payload.error.code : undefined;
   const fields = parseFieldErrors(payload?.error?.fields);
   if (code === "UNAUTHENTICATED") window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
-  return new ApiError(message, response.status, code, fields, parseRetryAfter(response));
+  return new ApiError(message, response.status, code, fields);
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -143,20 +129,11 @@ export async function downloadFile(path: string, fallbackName: string): Promise<
   URL.revokeObjectURL(url);
 }
 
-/** « moins d'une minute » ou « environ N minutes » : le délai à attendre après un 429. */
-function formatRetryDelay(seconds: number): string {
-  if (seconds < 60) return "moins d’une minute";
-  const minutes = Math.ceil(seconds / 60);
-  return `environ ${minutes} minute${minutes > 1 ? "s" : ""}`;
-}
-
 export function errorMessage(error: unknown): string {
-  if (!(error instanceof ApiError)) return "Une erreur inattendue s’est produite. Réessayez.";
-  // Après le quota de tentatives (par exemple 10 essais de connexion), indiquer le délai réel.
-  if (error.code === "TOO_MANY_REQUESTS" && error.retryAfterSeconds) {
-    return `Trop de tentatives. Réessayez dans ${formatRetryDelay(error.retryAfterSeconds)}.`;
-  }
-  return error.message;
+  // Le délai d'attente d'un 429 est déjà calculé dans le message renvoyé par l'API.
+  return error instanceof ApiError
+    ? error.message
+    : "Une erreur inattendue s’est produite. Réessayez.";
 }
 
 /**

@@ -31,6 +31,10 @@ import {
   InMemoryImageStorage,
   InMemoryVideoStorage,
 } from "./InMemoryMedia.js";
+import {
+  DisabledGoogleIdTokenVerifier,
+  DisabledGoogleOAuthClient,
+} from "../infrastructure/security/GoogleVerifiers.js";
 import { InMemoryNotificationRepository } from "./InMemoryNotificationRepository.js";
 import {
   InMemoryAccountActivationRepository,
@@ -97,7 +101,10 @@ export async function buildTestApp(googleOAuth?: AppDependencies["googleOAuth"])
     consentRepository,
     mailer,
     captcha,
-    googleOAuth,
+    googleOAuth: googleOAuth ?? {
+      client: new DisabledGoogleOAuthClient(),
+      verifier: new DisabledGoogleIdTokenVerifier(),
+    },
     imageStorage,
     documentStorage: new InMemoryDocumentStorage(),
     videoStorage: new InMemoryVideoStorage(),

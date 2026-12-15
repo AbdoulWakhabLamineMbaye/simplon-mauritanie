@@ -49,6 +49,23 @@ describe("redirection depuis /connexion", () => {
     await expect(redirectTarget({ user: null, expiresAt: null })).resolves.toBeNull();
     await expect(redirectTarget(null)).resolves.toBeNull();
   });
+
+  it("remonte la disponibilité de Google depuis la session lue par beforeLoad", async () => {
+    await expect(
+      beforeLoad({
+        context: {
+          queryClient: {
+            ensureQueryData: async () => ({
+              user: null,
+              expiresAt: null,
+              googleLoginEnabled: true,
+            }),
+          },
+        },
+        search: {},
+      }),
+    ).resolves.toEqual({ googleEnabled: true });
+  });
 });
 
 describe("safeInternalPath", () => {

@@ -37,6 +37,7 @@ export interface RouteDependencies {
   guards: RouteGuards;
   authController: AuthController;
   googleController: GoogleAuthController;
+  backofficeUrl: string;
   userController: UserController;
   profileController: ProfileController;
   activityController: ActivityController;
@@ -77,7 +78,7 @@ export function createApiRouter(deps: RouteDependencies): Router {
   api.use(recordActivity(deps.recordActivity, deps.resolveActivityEntity));
   api.use(createLiveRoutes(deps.contentChangeBroadcaster));
 
-  api.use(createAuthRoutes(deps.authController, deps.googleController));
+  api.use(createAuthRoutes(deps.authController, deps.googleController, deps.backofficeUrl));
   api.use(createUserRoutes(deps.userController, guards));
   api.use(createProfileRoutes(deps.profileController, guards));
   api.use(createActivityRoutes(deps.activityController, guards));

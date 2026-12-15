@@ -1,4 +1,4 @@
-import type { RequestHandler } from "express";
+import type { RequestHandler, Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import { HttpError } from "./errorHandler.js";
 
@@ -6,13 +6,22 @@ import { HttpError } from "./errorHandler.js";
  * Limite le nombre de requêtes par adresse IP sur une fenêtre de temps. Chaque appel crée un compteur
  * distinct : les formulaires, la connexion et la réinitialisation sont freinés séparément.
  */
-export function limiter(limit: number, windowMinutes = 15): RequestHandler {
+export function limiter(
+  limit: number,
+  windowMinutes = 15,
+  onLimitReached?: ((res: Response) => void) | undefined,
+): RequestHandler {
   return rateLimit({
     windowMs: windowMinutes * 60 * 1000,
     limit,
     standardHeaders: "draft-8",
     legacyHeaders: false,
     handler: (_req, res, next) => {
+      // Navigations de page (callback Google) : redirection propre plutôt que le JSON du 429.
+      if (onLimitReached) {
+        onLimitReached(res);
+        return;
+      }
       // Le limiter vient de poser Retry-After (secondes restantes) : en déduire le délai à indiquer.
       const retryAfterSeconds = Number(res.getHeader("Retry-After"));
       const waitMinutes = retryAfterSeconds > 0

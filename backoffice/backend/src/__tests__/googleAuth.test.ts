@@ -11,14 +11,23 @@ const HOUR = 60 * 60 * 1000;
 
 describe("LoginWithGoogleUseCase", () => {
   async function setup(
-    identity: { email?: string | undefined; emailVerified: boolean },
+    identity: {
+      email?: string | undefined;
+      emailVerified: boolean;
+      hostedDomain?: string | undefined;
+    },
     userOverrides = {},
   ) {
     const user = await buildUser(userOverrides);
     const users = new InMemoryUserRepository([user]);
     const sessions = new InMemorySessionRepository();
     const verifier = {
-      verify: async () => ({ sub: "google-1", email: identity.email ?? user.email, emailVerified: identity.emailVerified }),
+      verify: async () => ({
+        sub: "google-1",
+        email: identity.email ?? user.email,
+        emailVerified: identity.emailVerified,
+        hostedDomain: identity.hostedDomain ?? "simplon.co",
+      }),
     };
     const login = new LoginWithGoogleUseCase(users, sessions, verifier, HOUR);
     return { user, sessions, login };
@@ -32,13 +41,15 @@ describe("LoginWithGoogleUseCase", () => {
   });
 
   it("refuse un e-mail non vérifié, hors domaine, inconnu, désactivé ou non activé, sans créer de compte", async () => {
-    const user = await buildUser();
+    // Sans `email`, l'identité Google reprend l'adresse du compte créé par setup : seul le motif change.
     const cases = [
-      { identity: { email: user.email, emailVerified: false }, overrides: {} },
+      { identity: { emailVerified: false }, overrides: {} },
       { identity: { email: "awa@gmail.com", emailVerified: true }, overrides: {} },
+      { identity: { emailVerified: true, hostedDomain: "" }, overrides: {} },
+      { identity: { emailVerified: true, hostedDomain: "autre.co" }, overrides: {} },
       { identity: { email: "inconnu@simplon.co", emailVerified: true }, overrides: {} },
-      { identity: { email: user.email, emailVerified: true }, overrides: { isActive: false } },
-      { identity: { email: user.email, emailVerified: true }, overrides: { activatedAt: null } },
+      { identity: { emailVerified: true }, overrides: { isActive: false } },
+      { identity: { emailVerified: true }, overrides: { activatedAt: null } },
     ];
 
     for (const { identity, overrides } of cases) {
@@ -75,6 +86,7 @@ describe("GoogleJwksIdTokenVerifier", () => {
       sub: "google-1",
       email: "awa@simplon.co",
       email_verified: true,
+      hd: "simplon.co",
       iat: now,
       exp: now + 3600,
       ...overrides,
@@ -103,6 +115,7 @@ describe("GoogleJwksIdTokenVerifier", () => {
       sub: "google-1",
       email: "awa@simplon.co",
       emailVerified: true,
+      hostedDomain: "simplon.co",
     });
   });
 
@@ -138,7 +151,13 @@ function fakeGoogleOAuth() {
       verifier: {
         verify: async (token: string, nonce?: string) =>
           token === state.token
-            ? { sub: "google-1", email: state.email, emailVerified: true, nonce }
+            ? {
+                sub: "google-1",
+                email: state.email,
+                emailVerified: true,
+                hostedDomain: "simplon.co",
+                nonce,
+              }
             : null,
       },
     },
@@ -148,7 +167,7 @@ function fakeGoogleOAuth() {
 describe("routes Google (connexion et callback)", () => {
   it("redirige vers Google avec un état, puis ouvre la session d'un compte existant @simplon.co", async () => {
     const fake = fakeGoogleOAuth();
-    const { app, editor } = await buildTestApp(fake.config);
+    const { app, editor, activityLogRepository } = await buildTestApp(fake.config);
     fake.state.email = editor.email;
     const agent = request.agent(app);
 
@@ -168,11 +187,18 @@ describe("routes Google (connexion et callback)", () => {
 
     const session = await agent.get(`${API}/auth/session`).expect(200);
     expect(session.body.user.email).toBe(editor.email);
+    expect(session.body.googleLoginEnabled).toBe(true);
+    // L'inscription au journal part sur l'événement « finish » : laisser un court délai au cas où.
+    for (let attempt = 0; attempt < 40 && activityLogRepository.entries.length === 0; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    expect(activityLogRepository.entries.map((entry) => entry.action)).toEqual(["login"]);
+    expect(activityLogRepository.entries[0]?.ipAddress).toBeTruthy();
   });
 
   it("refuse un compte Google inconnu du domaine sans ouvrir de session ni en créer", async () => {
     const fake = fakeGoogleOAuth();
-    const { app } = await buildTestApp(fake.config);
+    const { app, activityLogRepository } = await buildTestApp(fake.config);
     fake.state.email = "inconnu@simplon.co";
     const agent = request.agent(app);
 
@@ -185,6 +211,7 @@ describe("routes Google (connexion et callback)", () => {
 
     const session = await agent.get(`${API}/auth/session`).expect(200);
     expect(session.body.user).toBeNull();
+    expect(activityLogRepository.entries).toHaveLength(0);
   });
 
   it("refuse un callback sans état valide, et signale l'indisponibilité sans configuration", async () => {
@@ -200,5 +227,24 @@ describe("routes Google (connexion et callback)", () => {
     expect(unavailable.headers.location).toBe(
       `${env.BACKOFFICE_URL}/connexion?error=google-unavailable`,
     );
+    const anonymousSession = await request(unconfigured.app).get(`${API}/auth/session`).expect(200);
+    expect(anonymousSession.body.googleLoginEnabled).toBe(false);
+  });
+
+  it("redirige proprement plutôt que de répondre en JSON quand le callback dépasse le quota", async () => {
+    const fake = fakeGoogleOAuth();
+    const { app } = await buildTestApp(fake.config);
+
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const refused = await request(app)
+        .get(`${API}/auth/google/callback?code=bon-code&state=fabrique`)
+        .expect(302);
+      expect(refused.headers.location).toBe(`${env.BACKOFFICE_URL}/connexion?error=google`);
+    }
+
+    const limited = await request(app)
+      .get(`${API}/auth/google/callback?code=bon-code&state=fabrique`)
+      .expect(302);
+    expect(limited.headers.location).toBe(`${env.BACKOFFICE_URL}/connexion?error=google-rate`);
   });
 });

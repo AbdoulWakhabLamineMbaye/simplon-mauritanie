@@ -33,7 +33,10 @@ export type { ActivityFilters, NewTeamUser, SubmissionFilters };
 const id = (value: string) => encodeURIComponent(value);
 
 export const authApi = {
-  session: () => api.get<{ user: SessionUser | null; expiresAt: string | null }>("/auth/session"),
+  session: () =>
+    api.get<{ user: SessionUser | null; expiresAt: string | null; googleLoginEnabled: boolean }>(
+      "/auth/session",
+    ),
   login: (email: string, password: string) =>
     api.post<{ user: SessionUser; expiresAt: string }>("/auth/login", { email, password }),
   refreshSession: (password: string) =>

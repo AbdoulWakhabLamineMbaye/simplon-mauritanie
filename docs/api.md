@@ -62,7 +62,7 @@ Tout formulaire accepte `website` (piège à robots, à laisser vide), `captchaT
 
 | Méthode | Route | Description |
 | --- | --- | --- |
-| GET | `/auth/session` | `{ user, expiresAt }` (avec `permissions`) ou `{ user: null, expiresAt: null }` |
+| GET | `/auth/session` | `{ user, expiresAt, googleLoginEnabled }` (avec `permissions`) ou `{ user: null, expiresAt: null, googleLoginEnabled }` |
 | POST | `/auth/session/refresh` | `{ password }` → prolonge la session (reconnexion sans quitter la page) |
 | GET | `/auth/google/login` · `/auth/google/callback` | Connexion Google (OAuth) : redirections, réservée aux comptes `@simplon.co` existants et activés ; aucun compte créé automatiquement |
 | POST | `/auth/login` | `{ email, password }` → cookie `smr_session` (HttpOnly) |

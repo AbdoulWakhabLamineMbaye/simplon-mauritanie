@@ -14,9 +14,10 @@ import { Label } from "@/components/ui/label";
 import { API_BASE_URL, errorMessage, query } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { safeInternalPath } from "@/lib/auth-redirect";
+import { GOOGLE_ERROR_MESSAGES, type GoogleError } from "@/lib/google-errors";
 import { formatRemaining, linkExpiry } from "@/lib/link-expiry";
 import { activationQuery, passwordResetQuery } from "@/lib/queries";
-import { sessionQuery } from "@/lib/session";
+import { sessionQuery, type SessionData } from "@/lib/session";
 
 function AuthLayout({
   title,
@@ -161,23 +162,16 @@ function SubmitButton({
   );
 }
 
-/** Motifs de refus de la connexion Google, renvoyés par le callback de l'API. */
-const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
-  google: "Connexion Google refusée. Réessayez, ou connectez-vous par mot de passe.",
-  "google-account":
-    "Connexion Google réservée aux comptes @simplon.co existants et activés : aucun compte n’a été créé automatiquement.",
-  "google-unavailable":
-    "Connexion Google momentanément indisponible. Réessayez plus tard, ou connectez-vous par mot de passe.",
-};
-
 export function LoginPage({
   redirect,
   expired,
   googleError,
+  googleEnabled = false,
 }: {
   redirect: string | undefined;
   expired: boolean;
-  googleError?: string | undefined;
+  googleError?: GoogleError | undefined;
+  googleEnabled?: boolean | undefined;
 }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -194,7 +188,9 @@ export function LoginPage({
     loginErrors.reset();
     try {
       const { user, expiresAt } = await authApi.login(email, password);
-      queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt });
+      const googleLoginEnabled =
+        queryClient.getQueryData<SessionData>(sessionQuery.queryKey)?.googleLoginEnabled ?? false;
+      queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt, googleLoginEnabled });
       await navigate({ to: safeInternalPath(redirect) });
     } catch (cause) {
       loginErrors.fromError(cause);
@@ -252,20 +248,24 @@ export function LoginPage({
         />
         {error && <FormAlert>{error}</FormAlert>}
         <SubmitButton busy={busy}>Se connecter</SubmitButton>
-        <div className="flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-border" />
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            ou
-          </span>
-          <span className="h-px flex-1 bg-border" />
-        </div>
-        <Button asChild variant="outline" className="h-11 w-full rounded-xl font-bold">
-          <a
-            href={`${API_BASE_URL}/api/v1/auth/google/login${query({ redirect: safeInternalPath(redirect) })}`}
-          >
-            Continuer avec Google
-          </a>
-        </Button>
+        {googleEnabled && (
+          <>
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                ou
+              </span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button asChild variant="outline" className="h-11 w-full rounded-xl font-bold">
+              <a
+                href={`${API_BASE_URL}/api/v1/auth/google/login${query({ redirect: safeInternalPath(redirect) })}`}
+              >
+                Continuer avec Google
+              </a>
+            </Button>
+          </>
+        )}
         <Link
           to="/mot-de-passe-oublie"
           className="block text-center text-sm font-semibold text-primary underline-offset-4 hover:underline dark:text-brand-green"
@@ -501,7 +501,10 @@ export function ActivationPage({ token }: { token: string | undefined }) {
         expiresAt={pending.data?.expiresAt}
         onSubmit={async (password) => {
           const { user, expiresAt } = await authApi.activate(token, password);
-          queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt });
+          const googleLoginEnabled =
+            queryClient.getQueryData<SessionData>(sessionQuery.queryKey)?.googleLoginEnabled ??
+            false;
+          queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt, googleLoginEnabled });
           await navigate({ to: "/" });
         }}
       />

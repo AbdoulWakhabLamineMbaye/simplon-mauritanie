@@ -92,6 +92,7 @@ describe("lecture des filtres depuis l'adresse (validateSearch)", () => {
       redirect: "/demandes",
       error: "google-account",
     });
+    expect(validate(ConnexionRoute, { error: "google-rate" })).toEqual({ error: "google-rate" });
     expect(validate(ConnexionRoute, { error: "autre-chose" })).toEqual({});
   });
 

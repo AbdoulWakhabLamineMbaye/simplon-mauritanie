@@ -3409,6 +3409,7 @@ export interface components {
         SessionResponse: {
             user: components["schemas"]["SessionUser"] | null;
             expiresAt: string | null;
+            googleLoginEnabled: boolean;
         };
         SessionRefreshResponse: {
             /** Format: date-time */

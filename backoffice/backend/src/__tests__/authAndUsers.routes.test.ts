@@ -49,8 +49,8 @@ describe("authentification", () => {
     const wrong = await asEditor
       .post(`${API}/auth/session/refresh`)
       .send({ password: "mauvais" })
-      .expect(401);
-    expect(wrong.body.error.code).toBe("INVALID_CREDENTIALS");
+      .expect(400);
+    expect(wrong.body.error.code).toBe("WRONG_CURRENT_PASSWORD");
     await asEditor.get(`${API}/auth/session`).expect(200);
 
     const refreshed = await asEditor

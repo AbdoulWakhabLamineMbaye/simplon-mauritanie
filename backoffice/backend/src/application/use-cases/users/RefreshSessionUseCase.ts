@@ -1,4 +1,4 @@
-import { invalidCredentials, sessionExpired } from "../../../domain/errors/DomainError.js";
+import { sessionExpired, wrongCurrentPassword } from "../../../domain/errors/DomainError.js";
 import { isAllowedEmail } from "../../../domain/entities/users/User.js";
 import type { SessionRepository } from "../../../domain/repositories/users/SessionRepository.js";
 import type { UserRepository } from "../../../domain/repositories/users/UserRepository.js";
@@ -30,7 +30,7 @@ export class RefreshSessionUseCase {
     if (!user || !user.isActive || !user.activatedAt || !isAllowedEmail(user.email)) {
       throw sessionExpired();
     }
-    if (!(await verifyPassword(password, user.passwordHash))) throw invalidCredentials();
+    if (!(await verifyPassword(password, user.passwordHash))) throw wrongCurrentPassword();
 
     const expiresAt = new Date(Date.now() + this.sessionTtlMs);
     await this.sessions.updateExpiry(tokenHash, expiresAt);
