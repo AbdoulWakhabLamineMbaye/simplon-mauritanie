@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { SessionExpiryWarning } from "@/components/layout/SessionExpiryWarning";
 import { authApi, notificationsApi } from "@/lib/api/endpoints";
 import { formatRelative, SITE_URL } from "@/lib/format";
 import { NAVIGATION } from "@/lib/navigation";
@@ -270,6 +271,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <UserMenu />
           </div>
         </header>
+
+        <SessionExpiryWarning />
 
         <main className="mx-auto max-w-7xl px-4 py-8 lg:px-8">{children}</main>
       </div>

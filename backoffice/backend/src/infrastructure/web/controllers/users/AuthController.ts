@@ -3,9 +3,10 @@ import type { ActivateAccountUseCase } from "../../../../application/use-cases/u
 import type { GetSessionUserUseCase } from "../../../../application/use-cases/users/GetSessionUserUseCase.js";
 import type { LoginUseCase } from "../../../../application/use-cases/users/LoginUseCase.js";
 import type { LogoutUseCase } from "../../../../application/use-cases/users/LogoutUseCase.js";
+import type { RefreshSessionUseCase } from "../../../../application/use-cases/users/RefreshSessionUseCase.js";
 import type { RequestPasswordResetUseCase } from "../../../../application/use-cases/users/RequestPasswordResetUseCase.js";
 import type { ResetPasswordUseCase } from "../../../../application/use-cases/users/ResetPasswordUseCase.js";
-import { invalidActivationToken } from "../../../../domain/errors/DomainError.js";
+import { invalidActivationToken, invalidResetToken } from "../../../../domain/errors/DomainError.js";
 import { clearSessionCookie, readSessionToken, setSessionCookie } from "../../sessionCookie.js";
 import { toSessionUserView } from "../../userView.js";
 import {
@@ -13,6 +14,7 @@ import {
   activationTokenSchema,
   forgotPasswordSchema,
   loginSchema,
+  refreshSessionSchema,
   resetPasswordSchema,
 } from "../../validators/users/userSchemas.js";
 
@@ -23,6 +25,8 @@ export class AuthController {
   private readonly requestPasswordReset: RequestPasswordResetUseCase;
   private readonly resetPasswordUseCase: ResetPasswordUseCase;
   private readonly activateAccount: ActivateAccountUseCase;
+  private readonly refreshSession: RefreshSessionUseCase;
+  private readonly googleLoginEnabled: boolean;
 
   constructor(useCases: {
     login: LoginUseCase;
@@ -31,6 +35,8 @@ export class AuthController {
     requestPasswordReset: RequestPasswordResetUseCase;
     resetPassword: ResetPasswordUseCase;
     activateAccount: ActivateAccountUseCase;
+    refreshSession: RefreshSessionUseCase;
+    googleLoginEnabled: boolean;
   }) {
     this.loginUseCase = useCases.login;
     this.logoutUseCase = useCases.logout;
@@ -38,11 +44,24 @@ export class AuthController {
     this.requestPasswordReset = useCases.requestPasswordReset;
     this.resetPasswordUseCase = useCases.resetPassword;
     this.activateAccount = useCases.activateAccount;
+    this.refreshSession = useCases.refreshSession;
+    this.googleLoginEnabled = useCases.googleLoginEnabled;
   }
 
   session: RequestHandler = async (req, res) => {
-    const user = await this.getSessionUser.execute(readSessionToken(req));
-    res.json({ user: user ? toSessionUserView(user) : null });
+    const session = await this.getSessionUser.findSession(readSessionToken(req));
+    res.json({
+      user: session ? toSessionUserView(session.user) : null,
+      expiresAt: session?.expiresAt ?? null,
+      googleLoginEnabled: this.googleLoginEnabled,
+    });
+  };
+
+  // Reconnexion avant expiration : le mot de passe est revérifié et la session prolongée, sans quitter la page.
+  refresh: RequestHandler = async (req, res) => {
+    const { password } = refreshSessionSchema.parse(req.body);
+    const { expiresAt } = await this.refreshSession.execute(readSessionToken(req), password);
+    res.json({ expiresAt });
   };
 
   login: RequestHandler = async (req, res) => {
@@ -63,11 +82,20 @@ export class AuthController {
     res.status(204).end();
   };
 
-  // Accueille la personne sur la page d'activation : son prénom et son e-mail, ou une erreur si le lien a expiré.
+  // Expiration du lien de réinitialisation : sert à avertir avant la coupure, sans connaître le compte.
+  resetPasswordInfo: RequestHandler = async (req, res) => {
+    const expiresAt = await this.resetPasswordUseCase.findPendingExpiresAt(
+      activationTokenSchema.parse(req.query.token),
+    );
+    if (!expiresAt) throw invalidResetToken();
+    res.json({ expiresAt });
+  };
+
+  // Accueille la personne sur la page d'activation : son prénom, son e-mail et l'expiration du lien, ou une erreur si le lien a expiré.
   activation: RequestHandler = async (req, res) => {
-    const user = await this.activateAccount.findPendingUser(activationTokenSchema.parse(req.query.token));
-    if (!user) throw invalidActivationToken();
-    res.json({ email: user.email, firstName: user.firstName });
+    const pending = await this.activateAccount.findPending(activationTokenSchema.parse(req.query.token));
+    if (!pending) throw invalidActivationToken();
+    res.json({ email: pending.user.email, firstName: pending.user.firstName, expiresAt: pending.expiresAt });
   };
 
   activate: RequestHandler = async (req, res) => {

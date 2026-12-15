@@ -40,7 +40,8 @@ export function recordActivity(record: RecordActivityUseCase, resolveEntity: Act
     };
 
     res.on("finish", () => {
-      if (res.statusCode < 200 || res.statusCode >= 300) return;
+      // Les redirections comptent aussi : le retour de Google en est une. Un échec n'a pas d'acteur.
+      if (res.statusCode < 200 || res.statusCode >= 400) return;
       // L'utilisateur est posé par les gardes de route, par la connexion ou par l'activation de son compte.
       const actor = res.locals["user"] as User | undefined;
       if (!actor) return;

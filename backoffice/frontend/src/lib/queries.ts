@@ -151,3 +151,12 @@ export const activationQuery = (token: string | undefined) =>
     queryFn: () => authApi.activation(token ?? ""),
     retry: false,
   });
+
+/** Expiration du lien de réinitialisation : un échec (lien invalide ou expiré) ne bloque pas le formulaire. */
+export const passwordResetQuery = (token: string | undefined) =>
+  queryOptions({
+    queryKey: queryKeys.passwordReset.pending(token),
+    queryFn: () => authApi.resetPasswordInfo(token ?? ""),
+    enabled: Boolean(token),
+    retry: false,
+  });

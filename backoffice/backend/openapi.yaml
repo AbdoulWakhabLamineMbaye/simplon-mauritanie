@@ -789,6 +789,11 @@ components:
       required: [email]
       properties:
         email: { type: string, format: email }
+    RefreshSessionRequest:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string }
     PasswordTokenRequest:
       type: object
       required: [token, password]
@@ -896,12 +901,22 @@ components:
         url: { type: string }
     SessionResponse:
       type: object
-      required: [user]
+      required: [user, expiresAt, googleLoginEnabled]
       properties:
         user:
           anyOf:
             - $ref: "#/components/schemas/SessionUser"
             - { type: "null" }
+        expiresAt:
+          anyOf:
+            - { type: string, format: date-time }
+            - { type: "null" }
+        googleLoginEnabled: { type: boolean }
+    SessionRefreshResponse:
+      type: object
+      required: [expiresAt]
+      properties:
+        expiresAt: { type: string, format: date-time }
     UserResponse:
       type: object
       required: [user]
@@ -914,10 +929,16 @@ components:
         user: { $ref: "#/components/schemas/TeamUser" }
     ActivationInfoResponse:
       type: object
-      required: [email, firstName]
+      required: [email, firstName, expiresAt]
       properties:
         email: { type: string, format: email }
         firstName: { type: string }
+        expiresAt: { type: string, format: date-time }
+    PasswordResetInfoResponse:
+      type: object
+      required: [expiresAt]
+      properties:
+        expiresAt: { type: string, format: date-time }
     PasswordChangeResponse:
       type: object
       required: [expiresAt]
@@ -1382,6 +1403,52 @@ paths:
               schema: { $ref: "#/components/schemas/UserResponse" }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
+  /auth/session/refresh:
+    post:
+      tags: [Authentification]
+      summary: Prolonger la session en revérifiant le mot de passe
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshSessionRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionRefreshResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /auth/google/login:
+    get:
+      tags: [Authentification]
+      summary: Redirection vers la connexion Google (OAuth)
+      security: []
+      parameters:
+        - name: redirect
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "302": { description: Redirection vers Google, ou retour à la connexion si Google n'est pas configuré }
+  /auth/google/callback:
+    get:
+      tags: [Authentification]
+      summary: Retour de Google après connexion (échange du code, session ouverte)
+      security: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema: { type: string }
+        - name: state
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "302": { description: Session ouverte puis redirection vers le back-office, ou retour à la connexion en cas de refus }
   /auth/logout:
     post:
       tags: [Authentification]
@@ -1402,6 +1469,18 @@ paths:
         "204": { description: E-mail envoyé }
         "400": { $ref: "#/components/responses/Error" }
   /auth/password/reset:
+    get:
+      tags: [Authentification]
+      summary: Expiration du lien de réinitialisation
+      security: []
+      parameters: [{ name: token, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PasswordResetInfoResponse" }
+        "400": { $ref: "#/components/responses/Error" }
     post:
       tags: [Authentification]
       summary: Nouveau mot de passe via le lien reçu

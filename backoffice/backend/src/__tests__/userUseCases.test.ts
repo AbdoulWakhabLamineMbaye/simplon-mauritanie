@@ -4,6 +4,7 @@ import { CreateUserUseCase } from "../application/use-cases/users/CreateUserUseC
 import { DeleteUserUseCase } from "../application/use-cases/users/DeleteUserUseCase.js";
 import { GetSessionUserUseCase } from "../application/use-cases/users/GetSessionUserUseCase.js";
 import { LoginUseCase } from "../application/use-cases/users/LoginUseCase.js";
+import { RefreshSessionUseCase } from "../application/use-cases/users/RefreshSessionUseCase.js";
 import { RequestPasswordResetUseCase } from "../application/use-cases/users/RequestPasswordResetUseCase.js";
 import { ResendInvitationUseCase } from "../application/use-cases/users/ResendInvitationUseCase.js";
 import { ResetPasswordUseCase } from "../application/use-cases/users/ResetPasswordUseCase.js";
@@ -331,6 +332,36 @@ describe("LoginUseCase", () => {
 
     session!.expiresAt = new Date(Date.now() - 1);
     await expect(new GetSessionUserUseCase(users, sessions).execute(token)).resolves.toBeNull();
+  });
+});
+
+describe("RefreshSessionUseCase", () => {
+  it("prolonge la session si le mot de passe est bon, la refuse sinon ou si elle a expiré", async () => {
+    const user = await buildUser();
+    const users = new InMemoryUserRepository([user]);
+    const sessions = new InMemorySessionRepository();
+    const { token } = await new LoginUseCase(users, sessions, HOUR).execute({
+      email: user.email,
+      password: TEST_PASSWORD,
+    });
+    const [session] = [...sessions.sessions.values()];
+    // Session sur le point d'expirer : le prolongement doit la reculer d'une durée pleine.
+    session!.expiresAt = new Date(Date.now() + 60 * 1000);
+    const refresh = new RefreshSessionUseCase(users, sessions, HOUR);
+
+    await expect(refresh.execute(token, "mauvais")).rejects.toMatchObject({ code: "WRONG_CURRENT_PASSWORD" });
+    expect(session!.expiresAt.getTime()).toBeLessThan(Date.now() + 2 * 60 * 1000);
+
+    const { expiresAt } = await refresh.execute(token, TEST_PASSWORD);
+    expect(expiresAt.getTime()).toBeGreaterThan(Date.now() + 59 * 60 * 1000);
+    expect(expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + HOUR);
+    await expect(new GetSessionUserUseCase(users, sessions).findSession(token)).resolves.toMatchObject({
+      expiresAt,
+    });
+
+    const [stored] = [...sessions.sessions.values()];
+    stored!.expiresAt = new Date(Date.now() - 1000);
+    await expect(refresh.execute(token, TEST_PASSWORD)).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
   });
 });
 

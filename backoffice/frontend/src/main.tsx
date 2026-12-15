@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 
 import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api/client";
-import { sessionQuery } from "@/lib/session";
+import { clearSession } from "@/lib/session";
 import { routeTree } from "./routeTree.gen";
 
 import "./styles.css";
@@ -32,7 +32,7 @@ declare module "@tanstack/react-router" {
 
 // Session expirée pendant le travail : retour à la connexion, en revenant ensuite à la même page.
 window.addEventListener(SESSION_EXPIRED_EVENT, () => {
-  queryClient.setQueryData(sessionQuery.queryKey, null);
+  clearSession(queryClient);
   const redirect = router.state.location.href;
   if (!redirect.startsWith("/connexion"))
     void router.navigate({ to: "/connexion", search: { redirect, expired: true } });

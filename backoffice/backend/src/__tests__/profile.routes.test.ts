@@ -90,7 +90,13 @@ describe("invitation d'un compte par un administrateur", () => {
     expect(mailer.invitations).toHaveLength(2);
     // Le premier lien ne vaut plus.
     await request(app).get(`${API}/auth/activation?token=${mailer.invitations[0]!.token}`).expect(400);
-    await request(app).get(`${API}/auth/activation?token=${mailer.invitations[1]!.token}`).expect(200);
+    const pending = await request(app)
+      .get(`${API}/auth/activation?token=${mailer.invitations[1]!.token}`)
+      .expect(200);
+    // L'expiration du lien d'activation est renvoyée avec les informations du compte.
+    const activationExpiresAt = new Date(pending.body.expiresAt).getTime();
+    expect(Number.isNaN(activationExpiresAt)).toBe(false);
+    expect(activationExpiresAt).toBeGreaterThan(Date.now());
 
     const already = await asAdmin.post(`${API}/admin/users/${editor.id}/invitation`).expect(409);
     expect(already.body.error.code).toBe("ACCOUNT_ALREADY_ACTIVATED");

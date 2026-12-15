@@ -1,19 +1,23 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { PASSWORD_RULE, isValidPassword } from "@/lib/password";
 
+import { PasswordStrength } from "@/components/forms/PasswordStrength";
 import { FieldError } from "@/components/shared/ui-kit";
 import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { errorMessage } from "@/lib/api/client";
+import { API_BASE_URL, errorMessage, query } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
-import { activationQuery } from "@/lib/queries";
-import { sessionQuery } from "@/lib/session";
+import { safeInternalPath } from "@/lib/auth-redirect";
+import { GOOGLE_ERROR_MESSAGES, type GoogleError } from "@/lib/google-errors";
+import { formatRemaining, linkExpiry } from "@/lib/link-expiry";
+import { activationQuery, passwordResetQuery } from "@/lib/queries";
+import { sessionQuery, type SessionData } from "@/lib/session";
 
 function AuthLayout({
   title,
@@ -67,6 +71,7 @@ function PasswordField({
   onChange,
   autoComplete,
   error,
+  describedBy,
 }: {
   id: string;
   label: string;
@@ -74,9 +79,11 @@ function PasswordField({
   onChange: (value: string) => void;
   autoComplete: string;
   error?: string | undefined;
+  describedBy?: string | undefined;
 }) {
   const [visible, setVisible] = useState(false);
   const errorId = error ? `${id}-error` : undefined;
+  const describedIds = [describedBy, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="space-y-2">
       <Label htmlFor={id} className={error ? "text-destructive" : undefined}>
@@ -91,7 +98,7 @@ function PasswordField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={Boolean(error) || undefined}
-          aria-describedby={errorId}
+          aria-describedby={describedIds}
           className={`h-11 pr-11 ${error ? "border-destructive focus-visible:ring-destructive" : ""}`}
         />
         <button
@@ -134,11 +141,19 @@ function FormAlert({
   );
 }
 
-function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+function SubmitButton({
+  busy,
+  disabled,
+  children,
+}: {
+  busy: boolean;
+  disabled?: boolean | undefined;
+  children: ReactNode;
+}) {
   return (
     <Button
       type="submit"
-      disabled={busy}
+      disabled={busy || disabled}
       className="h-11 w-full rounded-xl bg-brand-accent font-bold text-white hover:bg-brand-accent/90"
     >
       {busy && <Loader2 className="size-4 animate-spin" />}
@@ -150,9 +165,13 @@ function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }
 export function LoginPage({
   redirect,
   expired,
+  googleError,
+  googleEnabled = false,
 }: {
   redirect: string | undefined;
   expired: boolean;
+  googleError?: GoogleError | undefined;
+  googleEnabled?: boolean | undefined;
 }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -168,12 +187,11 @@ export function LoginPage({
     setError(null);
     loginErrors.reset();
     try {
-      const { user } = await authApi.login(email, password);
-      queryClient.setQueryData(sessionQuery.queryKey, user);
-      // Seules les adresses internes sont suivies : un lien externe ne peut pas servir de redirection.
-      await navigate({
-        to: redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/",
-      });
+      const { user, expiresAt } = await authApi.login(email, password);
+      const googleLoginEnabled =
+        queryClient.getQueryData<SessionData>(sessionQuery.queryKey)?.googleLoginEnabled ?? false;
+      queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt, googleLoginEnabled });
+      await navigate({ to: safeInternalPath(redirect) });
     } catch (cause) {
       loginErrors.fromError(cause);
       setError(errorMessage(cause));
@@ -188,6 +206,11 @@ export function LoginPage({
         {expired && (
           <FormAlert tone="info">
             Votre session a expiré : reconnectez-vous pour continuer.
+          </FormAlert>
+        )}
+        {googleError && (
+          <FormAlert>
+            {GOOGLE_ERROR_MESSAGES[googleError] ?? GOOGLE_ERROR_MESSAGES["google"]}
           </FormAlert>
         )}
         <div className="space-y-2">
@@ -225,6 +248,24 @@ export function LoginPage({
         />
         {error && <FormAlert>{error}</FormAlert>}
         <SubmitButton busy={busy}>Se connecter</SubmitButton>
+        {googleEnabled && (
+          <>
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                ou
+              </span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button asChild variant="outline" className="h-11 w-full rounded-xl font-bold">
+              <a
+                href={`${API_BASE_URL}/api/v1/auth/google/login${query({ redirect: safeInternalPath(redirect) })}`}
+              >
+                Continuer avec Google
+              </a>
+            </Button>
+          </>
+        )}
         <Link
           to="/mot-de-passe-oublie"
           className="block text-center text-sm font-semibold text-primary underline-offset-4 hover:underline dark:text-brand-green"
@@ -301,12 +342,25 @@ export function ForgotPasswordPage() {
   );
 }
 
+/** Temps restant avant l'expiration du lien, rafraîchi régulièrement : la saisie, elle, n'est jamais réinitialisée. */
+function useLinkExpiry(expiresAt: string | undefined) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (!expiresAt) return;
+    const timer = setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, [expiresAt]);
+  return linkExpiry(expiresAt, nowMs);
+}
+
 /** Choix d'un mot de passe depuis un lien reçu par e-mail : réinitialisation ou activation d'un nouveau compte. */
 function ChoosePasswordForm({
   submitLabel,
+  expiresAt,
   onSubmit,
 }: {
   submitLabel: string;
+  expiresAt?: string | undefined;
   onSubmit: (password: string) => Promise<void>;
 }) {
   const [password, setPassword] = useState("");
@@ -314,10 +368,16 @@ function ChoosePasswordForm({
   const [error, setError] = useState<string | null>(null);
   const passwordErrors = useFieldErrors();
   const [busy, setBusy] = useState(false);
+  const expiry = useLinkExpiry(expiresAt);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     passwordErrors.reset();
+    if (expiry.expired) {
+      return setError(
+        "Ce lien a expiré : votre saisie est conservée sur cette page, mais demandez-en un nouveau.",
+      );
+    }
     if (!isValidPassword(password)) {
       passwordErrors.replace({ password: `Le mot de passe doit contenir ${PASSWORD_RULE}.` });
       return setError(`Le mot de passe doit contenir ${PASSWORD_RULE}.`);
@@ -340,6 +400,18 @@ function ChoosePasswordForm({
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-5">
+      {expiry.expired && (
+        <FormAlert>
+          Ce lien a expiré : votre saisie est conservée sur cette page, mais ce mot de passe ne peut
+          plus être enregistré avec ce lien. Demandez-en un nouveau.
+        </FormAlert>
+      )}
+      {expiry.expiringSoon && expiry.remainingMs !== null && (
+        <FormAlert tone="info">
+          Attention : ce lien expire dans {formatRemaining(expiry.remainingMs)}. Votre saisie est
+          conservée : terminez puis enregistrez votre mot de passe avant son expiration.
+        </FormAlert>
+      )}
       <PasswordField
         id="password"
         label="Nouveau mot de passe"
@@ -350,7 +422,9 @@ function ChoosePasswordForm({
         }}
         autoComplete="new-password"
         error={passwordErrors.errors["password"]}
+        describedBy="password-strength"
       />
+      <PasswordStrength id="password-strength" password={password} />
       <PasswordField
         id="confirmation"
         label="Confirmation"
@@ -362,15 +436,17 @@ function ChoosePasswordForm({
         autoComplete="new-password"
         error={passwordErrors.errors["confirmation"]}
       />
-      <p className="text-xs text-muted-foreground">{PASSWORD_RULE}.</p>
       {error && <FormAlert>{error}</FormAlert>}
-      <SubmitButton busy={busy}>{submitLabel}</SubmitButton>
+      <SubmitButton busy={busy} disabled={expiry.expired}>
+        {submitLabel}
+      </SubmitButton>
     </form>
   );
 }
 
 export function ResetPasswordPage({ token }: { token: string | undefined }) {
   const navigate = useNavigate();
+  const preview = useQuery(passwordResetQuery(token));
   if (!token) {
     return (
       <AuthLayout title="Lien incomplet">
@@ -382,6 +458,7 @@ export function ResetPasswordPage({ token }: { token: string | undefined }) {
     <AuthLayout title="Nouveau mot de passe">
       <ChoosePasswordForm
         submitLabel="Enregistrer le mot de passe"
+        expiresAt={preview.data?.expiresAt}
         onSubmit={async (password) => {
           await authApi.resetPassword(token, password);
           await navigate({ to: "/connexion" });
@@ -421,9 +498,13 @@ export function ActivationPage({ token }: { token: string | undefined }) {
     >
       <ChoosePasswordForm
         submitLabel="Activer mon compte"
+        expiresAt={pending.data?.expiresAt}
         onSubmit={async (password) => {
-          const { user } = await authApi.activate(token, password);
-          queryClient.setQueryData(sessionQuery.queryKey, user);
+          const { user, expiresAt } = await authApi.activate(token, password);
+          const googleLoginEnabled =
+            queryClient.getQueryData<SessionData>(sessionQuery.queryKey)?.googleLoginEnabled ??
+            false;
+          queryClient.setQueryData(sessionQuery.queryKey, { user, expiresAt, googleLoginEnabled });
           await navigate({ to: "/" });
         }}
       />

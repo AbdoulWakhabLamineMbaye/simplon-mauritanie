@@ -182,7 +182,11 @@ describe("CollectionEditor", () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
-    client.setQueryData(sessionQuery.queryKey, user);
+    client.setQueryData(sessionQuery.queryKey, {
+      user,
+      expiresAt: null,
+      googleLoginEnabled: false,
+    });
     render(
       <QueryClientProvider client={client}>
         <CollectionEditor collection={collection} itemId="formation-1" />

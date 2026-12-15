@@ -19,6 +19,9 @@ export const loginSchema = z.strictObject({
 
 export const forgotPasswordSchema = z.strictObject({ email });
 
+// Pas de règle de longueur minimale ici : un mot de passe faux doit donner INVALID_CREDENTIALS, pas INVALID_INPUT.
+export const refreshSessionSchema = z.strictObject({ password: z.string().min(1).max(128) });
+
 export const resetPasswordSchema = z.strictObject({
   token: z.string().min(1).max(200),
   password,

@@ -40,6 +40,8 @@ export function describeActivity(method: string, path: string): ActivityTarget |
   const segments = path.split("/").filter(Boolean);
 
   if (method === "POST" && path === "/auth/login") return { action: "login", entityType: "session", entityId: null };
+  // Retour de Google : la connexion réussie redirige (302) au lieu de répondre en JSON.
+  if (method === "GET" && path === "/auth/google/callback") return { action: "login", entityType: "session", entityId: null };
   if (method === "POST" && path === "/auth/logout") return { action: "logout", entityType: "session", entityId: null };
   if (method === "POST" && path === "/auth/activate") return { action: "activate", entityType: "user", entityId: null };
   if (method === "PATCH" && path === "/me") return { action: "update", entityType: "profile", entityId: null };

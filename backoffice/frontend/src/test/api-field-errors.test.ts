@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, apiFieldErrors, apiRequest, withoutFieldErrors } from "@/lib/api/client";
+import {
+  ApiError,
+  apiFieldErrors,
+  apiRequest,
+  errorMessage,
+  withoutFieldErrors,
+} from "@/lib/api/client";
 
 describe("apiFieldErrors", () => {
   it("transforme les erreurs structurées en messages par champ", () => {
@@ -92,6 +98,32 @@ describe("apiFieldErrors", () => {
       },
     });
     expect(apiFieldErrors(details)).toEqual({});
+  });
+
+  it("affiche le message du serveur sur un 429 (le délai y est déjà calculé par l'API)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        json: () =>
+          Promise.resolve({
+            error: {
+              code: "TOO_MANY_REQUESTS",
+              message: "Trop de tentatives. Réessayez dans environ 13 minutes.",
+            },
+          }),
+      }),
+    );
+    try {
+      await apiRequest("/auth/login");
+      throw new Error("La requête aurait dû échouer.");
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiError);
+      expect(errorMessage(error)).toBe("Trop de tentatives. Réessayez dans environ 13 minutes.");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("retire un champ modifié et ses sous-champs", () => {

@@ -7,6 +7,7 @@ import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 
 import { MediaInput } from "@/components/forms/inputs";
+import { PasswordStrength } from "@/components/forms/PasswordStrength";
 import {
   Badge,
   ConfirmButton,
@@ -734,6 +735,8 @@ export function ProfilePage() {
     try {
       await profileApi.changePassword(passwords.current, passwords.next);
       setPasswords({ current: "", next: "" });
+      // La session a été rouverte par l'API : relire son expiration pour le compte à rebours.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.session.current() });
       toast.success("Mot de passe modifié. Vos autres sessions ont été fermées.");
     } catch (cause) {
       const errors = apiFieldErrors(cause);
@@ -896,9 +899,19 @@ export function ProfilePage() {
                   passwordErrors.clear("new-password");
                 }}
                 {...passwordErrors.props("new-password")}
+                aria-describedby={
+                  [
+                    passwordErrors.errors["new-password"]
+                      ? passwordErrors.errorId("new-password")
+                      : undefined,
+                    "new-password-strength",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
                 className={passwordErrors.errors["new-password"] ? "border-destructive" : undefined}
               />
-              <p className="text-xs text-muted-foreground">{PASSWORD_RULE}.</p>
+              <PasswordStrength id="new-password-strength" password={passwords.next} />
               <FieldError
                 id={passwordErrors.errorId("new-password")}
                 message={passwordErrors.errors["new-password"]}

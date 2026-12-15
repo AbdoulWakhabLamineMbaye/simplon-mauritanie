@@ -25,6 +25,7 @@ Le back-office et l'API doivent partager le même domaine enregistré (`*.simplo
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | ✓ | Connexion MySQL |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_AUTH`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `MAIL_FROM` | ✓ | Envoi des e-mails (voir [email.md](email.md)) |
 | `SESSION_TTL_HOURS` | | 8 par défaut |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | | Connexion Google du back-office (ensemble ou aucun) ; déclarer chez Google l'URI de retour `PUBLIC_URL/api/v1/auth/google/callback` |
 | `CAPTCHA_SECRET`, `CAPTCHA_VERIFY_URL` | conseillé | Anti-robot des formulaires |
 
 Les variables des frontends sont décrites dans [frontends.md](frontends.md) ; celles préfixées `VITE_` sont lues **au build** (arguments de l'image Docker).

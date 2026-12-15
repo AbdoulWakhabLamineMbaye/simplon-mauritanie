@@ -33,17 +33,26 @@ export type { ActivityFilters, NewTeamUser, SubmissionFilters };
 const id = (value: string) => encodeURIComponent(value);
 
 export const authApi = {
-  session: () => api.get<{ user: SessionUser | null }>("/auth/session").then(({ user }) => user),
+  session: () =>
+    api.get<{ user: SessionUser | null; expiresAt: string | null; googleLoginEnabled: boolean }>(
+      "/auth/session",
+    ),
   login: (email: string, password: string) =>
-    api.post<{ user: SessionUser }>("/auth/login", { email, password }),
+    api.post<{ user: SessionUser; expiresAt: string }>("/auth/login", { email, password }),
+  refreshSession: (password: string) =>
+    api.post<{ expiresAt: string }>("/auth/session/refresh", { password }),
   logout: () => api.post<void>("/auth/logout"),
   forgotPassword: (email: string) => api.post<void>("/auth/password/forgot", { email }),
   resetPassword: (token: string, password: string) =>
     api.post<void>("/auth/password/reset", { token, password }),
+  resetPasswordInfo: (token: string) =>
+    api.get<{ expiresAt: string }>(`/auth/password/reset${query({ token })}`),
   activation: (token: string) =>
-    api.get<{ email: string; firstName: string }>(`/auth/activation${query({ token })}`),
+    api.get<{ email: string; firstName: string; expiresAt: string }>(
+      `/auth/activation${query({ token })}`,
+    ),
   activate: (token: string, password: string) =>
-    api.post<{ user: SessionUser }>("/auth/activate", { token, password }),
+    api.post<{ user: SessionUser; expiresAt: string }>("/auth/activate", { token, password }),
 };
 
 export const profileApi = {

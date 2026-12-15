@@ -56,7 +56,9 @@ import { GetSessionUserUseCase } from "./application/use-cases/users/GetSessionU
 import { GetUserUseCase } from "./application/use-cases/users/GetUserUseCase.js";
 import { ListUsersUseCase } from "./application/use-cases/users/ListUsersUseCase.js";
 import { LoginUseCase } from "./application/use-cases/users/LoginUseCase.js";
+import { LoginWithGoogleUseCase } from "./application/use-cases/users/LoginWithGoogleUseCase.js";
 import { LogoutUseCase } from "./application/use-cases/users/LogoutUseCase.js";
+import { RefreshSessionUseCase } from "./application/use-cases/users/RefreshSessionUseCase.js";
 import { RequestPasswordResetUseCase } from "./application/use-cases/users/RequestPasswordResetUseCase.js";
 import { ResendInvitationUseCase } from "./application/use-cases/users/ResendInvitationUseCase.js";
 import { ResetPasswordUseCase } from "./application/use-cases/users/ResetPasswordUseCase.js";
@@ -96,6 +98,7 @@ import type { VideoStorage } from "./domain/services/media/VideoStorage.js";
 import type { NewsletterMailer } from "./domain/services/newsletter/NewsletterMailer.js";
 import type { NotificationMailer } from "./domain/services/notifications/NotificationMailer.js";
 import type { CaptchaVerifier } from "./domain/services/security/CaptchaVerifier.js";
+import type { GoogleIdTokenVerifier, GoogleOAuthClient } from "./domain/services/security/GoogleOAuth.js";
 import type { SubmissionMailer } from "./domain/services/submissions/SubmissionMailer.js";
 import type { AccountMailer } from "./domain/services/users/AccountMailer.js";
 import { ALLOWED_ORIGINS, env } from "./infrastructure/config/index.js";
@@ -110,6 +113,7 @@ import { NotificationController } from "./infrastructure/web/controllers/notific
 import { SectionController } from "./infrastructure/web/controllers/sections/SectionController.js";
 import { SubmissionController } from "./infrastructure/web/controllers/submissions/SubmissionController.js";
 import { AuthController } from "./infrastructure/web/controllers/users/AuthController.js";
+import { GoogleAuthController } from "./infrastructure/web/controllers/users/GoogleAuthController.js";
 import { ProfileController } from "./infrastructure/web/controllers/users/ProfileController.js";
 import { UserController } from "./infrastructure/web/controllers/users/UserController.js";
 import { ContentChangeBroadcaster } from "./infrastructure/web/live/ContentChangeBroadcaster.js";
@@ -179,6 +183,13 @@ export interface AppDependencies {
   consentRepository: CookieConsentRepository;
   mailer: AccountMailer & NotificationMailer & SubmissionMailer & NewsletterMailer;
   captcha: CaptchaVerifier;
+  /** Connexion Google : adaptateurs construits par le point d'entrée (`index.ts`), comme le captcha. */
+  googleOAuth: {
+    clientId?: string | undefined;
+    clientSecret?: string | undefined;
+    client: GoogleOAuthClient;
+    verifier: GoogleIdTokenVerifier;
+  };
   imageStorage: ImageStorage;
   documentStorage: DocumentStorage;
   videoStorage: VideoStorage;
@@ -211,7 +222,26 @@ export function createApp(deps: AppDependencies): Express {
     requestPasswordReset: new RequestPasswordResetUseCase(userRepository, deps.passwordResetRepository, mailer),
     resetPassword: new ResetPasswordUseCase(userRepository, deps.passwordResetRepository, sessionRepository),
     activateAccount: new ActivateAccountUseCase(userRepository, deps.accountActivationRepository, sessionRepository, sessionTtlMs),
+    refreshSession: new RefreshSessionUseCase(userRepository, sessionRepository, sessionTtlMs),
+    googleLoginEnabled: Boolean(deps.googleOAuth.clientId && deps.googleOAuth.clientSecret),
   });
+
+  const googleController = new GoogleAuthController(
+    new LoginWithGoogleUseCase(
+      userRepository,
+      sessionRepository,
+      deps.googleOAuth.verifier,
+      sessionTtlMs,
+    ),
+    deps.googleOAuth.client,
+    {
+      clientId: deps.googleOAuth.clientId,
+      clientSecret: deps.googleOAuth.clientSecret,
+      publicUrl: env.PUBLIC_URL,
+      backofficeUrl: env.BACKOFFICE_URL,
+      secureCookies: env.NODE_ENV === "production",
+    },
+  );
 
   const userController = new UserController({
     list: new ListUsersUseCase(userRepository),
@@ -463,6 +493,8 @@ export function createApp(deps: AppDependencies): Express {
     createApiRouter({
       guards,
       authController,
+      googleController,
+      backofficeUrl: env.BACKOFFICE_URL,
       userController,
       profileController,
       activityController: new ActivityController(

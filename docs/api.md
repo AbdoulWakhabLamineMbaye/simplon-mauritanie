@@ -62,11 +62,13 @@ Tout formulaire accepte `website` (piège à robots, à laisser vide), `captchaT
 
 | Méthode | Route | Description |
 | --- | --- | --- |
-| GET | `/auth/session` | `{ user }` (avec `permissions`) ou `{ user: null }` |
+| GET | `/auth/session` | `{ user, expiresAt, googleLoginEnabled }` (avec `permissions`) ou `{ user: null, expiresAt: null, googleLoginEnabled }` |
+| POST | `/auth/session/refresh` | `{ password }` → prolonge la session (reconnexion sans quitter la page) |
+| GET | `/auth/google/login` · `/auth/google/callback` | Connexion Google (OAuth) : redirections, réservée aux comptes `@simplon.co` existants et activés ; aucun compte créé automatiquement |
 | POST | `/auth/login` | `{ email, password }` → cookie `smr_session` (HttpOnly) |
 | POST | `/auth/logout` | Ferme la session |
-| POST | `/auth/password/forgot` · `/auth/password/reset` | Réinitialisation par lien |
-| GET · POST | `/auth/activation` · `/auth/activate` | Activation d'un compte invité |
+| POST · GET | `/auth/password/forgot` · `/auth/password/reset` (GET : `expiresAt` du lien) | Réinitialisation par lien |
+| GET · POST | `/auth/activation` (`email`, `firstName`, `expiresAt`) · `/auth/activate` | Activation d'un compte invité |
 | GET · PATCH | `/me` | Profil (nom, téléphone, photo) |
 | POST | `/me/password` | `{ currentPassword, newPassword }` |
 

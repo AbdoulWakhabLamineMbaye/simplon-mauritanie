@@ -995,6 +995,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/session/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prolonger la session en revérifiant le mot de passe */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RefreshSessionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionRefreshResponse"];
+                    };
+                };
+                400: components["responses"]["Error"];
+                401: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/google/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Redirection vers la connexion Google (OAuth) */
+        get: {
+            parameters: {
+                query?: {
+                    redirect?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirection vers Google */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retour de Google après connexion (échange du code, session ouverte) */
+        get: {
+            parameters: {
+                query: {
+                    code: string;
+                    state: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Session ouverte puis redirection vers le back-office */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -1075,7 +1190,30 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Expiration du lien de réinitialisation */
+        get: {
+            parameters: {
+                query: {
+                    token: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PasswordResetInfoResponse"];
+                    };
+                };
+                400: components["responses"]["Error"];
+            };
+        };
         put?: never;
         /** Nouveau mot de passe via le lien reçu */
         post: {
@@ -3179,6 +3317,9 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        RefreshSessionRequest: {
+            password: string;
+        };
         PasswordTokenRequest: {
             token: string;
             password: string;
@@ -3267,6 +3408,12 @@ export interface components {
         };
         SessionResponse: {
             user: components["schemas"]["SessionUser"] | null;
+            expiresAt: string | null;
+            googleLoginEnabled: boolean;
+        };
+        SessionRefreshResponse: {
+            /** Format: date-time */
+            expiresAt: string;
         };
         UserResponse: {
             user: components["schemas"]["SessionUser"];
@@ -3278,6 +3425,12 @@ export interface components {
             /** Format: email */
             email: string;
             firstName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PasswordResetInfoResponse: {
+            /** Format: date-time */
+            expiresAt: string;
         };
         PasswordChangeResponse: {
             /** Format: date-time */

@@ -18,6 +18,12 @@ import { MysqlSessionRepository } from "./infrastructure/database/users/MysqlSes
 import { MysqlUserRepository } from "./infrastructure/database/users/MysqlUserRepository.js";
 import { createSmtpMailer } from "./infrastructure/mail/SmtpMailer.js";
 import { DisabledCaptchaVerifier, SiteverifyCaptchaVerifier } from "./infrastructure/security/CaptchaVerifiers.js";
+import {
+  DisabledGoogleIdTokenVerifier,
+  DisabledGoogleOAuthClient,
+  GoogleJwksIdTokenVerifier,
+  HttpGoogleOAuthClient,
+} from "./infrastructure/security/GoogleVerifiers.js";
 import { LocalAttachmentStorage } from "./infrastructure/storage/media/LocalAttachmentStorage.js";
 import { LocalDocumentStorage } from "./infrastructure/storage/media/LocalDocumentStorage.js";
 import { LocalImageStorage } from "./infrastructure/storage/media/LocalImageStorage.js";
@@ -75,6 +81,18 @@ const app = createApp({
   captcha: env.CAPTCHA_SECRET
     ? new SiteverifyCaptchaVerifier(env.CAPTCHA_SECRET, env.CAPTCHA_VERIFY_URL)
     : new DisabledCaptchaVerifier(),
+  googleOAuth:
+    env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? {
+          clientId: env.GOOGLE_CLIENT_ID,
+          clientSecret: env.GOOGLE_CLIENT_SECRET,
+          client: new HttpGoogleOAuthClient(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
+          verifier: new GoogleJwksIdTokenVerifier(env.GOOGLE_CLIENT_ID),
+        }
+      : {
+          client: new DisabledGoogleOAuthClient(),
+          verifier: new DisabledGoogleIdTokenVerifier(),
+        },
   mailer: createSmtpMailer({
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,

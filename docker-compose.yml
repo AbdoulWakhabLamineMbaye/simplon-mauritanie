@@ -42,6 +42,10 @@ services:
       SMTP_AUTH: "false"
       SMTP_STARTTLS: "false"
       MAIL_FROM: "Simplon Mauritanie <no-reply@simplon.co>"
+      # Connexion Google : à renseigner dans l'environnement de la machine ou le .env racine
+      # (vides = connexion Google indisponible, la connexion par mot de passe reste active).
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ports:
       - "3000:3000"
     volumes:
@@ -74,6 +78,8 @@ services:
     image: axllent/mailpit:latest
     ports:
       - "8025:8025"
+      # SMTP publié aussi : une API lancée sur l'hôte (npm run dev) peut envoyer dans Mailpit.
+      - "127.0.0.1:1025:1025"
 
 volumes:
   db_data:

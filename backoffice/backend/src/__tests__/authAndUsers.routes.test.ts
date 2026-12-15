@@ -37,6 +37,53 @@ describe("authentification", () => {
     expect(response.headers["cache-control"]).toBe("no-store");
   });
 
+  it("renvoie l'expiration de la session et prolonge la session sur reconnexion par mot de passe", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+
+    const before = await asEditor.get(`${API}/auth/session`).expect(200);
+    const firstExpiry = new Date(before.body.expiresAt).getTime();
+    expect(Number.isNaN(firstExpiry)).toBe(false);
+    expect(firstExpiry).toBeGreaterThan(Date.now());
+
+    const wrong = await asEditor
+      .post(`${API}/auth/session/refresh`)
+      .send({ password: "mauvais" })
+      .expect(400);
+    expect(wrong.body.error.code).toBe("WRONG_CURRENT_PASSWORD");
+    await asEditor.get(`${API}/auth/session`).expect(200);
+
+    const refreshed = await asEditor
+      .post(`${API}/auth/session/refresh`)
+      .send({ password: TEST_PASSWORD })
+      .expect(200);
+    expect(new Date(refreshed.body.expiresAt).getTime()).toBeGreaterThanOrEqual(firstExpiry);
+  });
+
+  it("indique le délai d'attente après 10 tentatives de connexion (429)", async () => {
+    const { app, editor } = await buildTestApp();
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await request(app)
+        .post(`${API}/auth/login`)
+        .send({ email: editor.email, password: "mauvais" })
+        .expect(401);
+    }
+
+    const limited = await request(app)
+      .post(`${API}/auth/login`)
+      .send({ email: editor.email, password: "mauvais" })
+      .expect(429);
+    expect(limited.body.error.code).toBe("TOO_MANY_REQUESTS");
+    expect(limited.body.error.message).toMatch(
+      /^Trop de tentatives\. Réessayez dans environ \d+ minutes?\.$/,
+    );
+    const retryAfter = Number(limited.headers["retry-after"]);
+    expect(retryAfter).toBeGreaterThan(0);
+    expect(retryAfter).toBeLessThanOrEqual(15 * 60);
+    // Onze vérifications scrypt réelles : prévoir la charge des suites parallèles.
+  }, 60_000);
+
   it("refuse un mauvais mot de passe avec un message qui ne dit pas lequel des deux est faux", async () => {
     const { app, editor } = await buildTestApp();
     const response = await request(app).post(`${API}/auth/login`).send({ email: editor.email, password: "faux" }).expect(401);
@@ -134,7 +181,17 @@ describe("mot de passe oublié", () => {
     const [mail] = mailer.passwordResets;
     expect(mail?.to).toBe(editor.email);
 
+    // L'expiration du lien est lisible avant de choisir le mot de passe (avertissement avant coupure).
+    const info = await request(app).get(`${API}/auth/password/reset?token=${mail!.token}`).expect(200);
+    const expiresAt = new Date(info.body.expiresAt).getTime();
+    expect(Number.isNaN(expiresAt)).toBe(false);
+    expect(expiresAt).toBeGreaterThan(Date.now());
+    expect(expiresAt).toBeLessThanOrEqual(Date.now() + 60 * 60 * 1000);
+    const invalid = await request(app).get(`${API}/auth/password/reset?token=invalide`).expect(400);
+    expect(invalid.body.error.code).toBe("INVALID_RESET_TOKEN");
+
     await request(app).post(`${API}/auth/password/reset`).send({ token: mail!.token, password: "Nouveau1@" }).expect(204);
+    await request(app).get(`${API}/auth/password/reset?token=${mail!.token}`).expect(400);
     await request(app).post(`${API}/auth/password/reset`).send({ token: mail!.token, password: "Encore1@" }).expect(400);
     await loginAs(app, editor.email, "Nouveau1@");
   });

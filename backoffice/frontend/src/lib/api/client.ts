@@ -130,6 +130,7 @@ export async function downloadFile(path: string, fallbackName: string): Promise<
 }
 
 export function errorMessage(error: unknown): string {
+  // Le délai d'attente d'un 429 est déjà calculé dans le message renvoyé par l'API.
   return error instanceof ApiError
     ? error.message
     : "Une erreur inattendue s’est produite. Réessayez.";
