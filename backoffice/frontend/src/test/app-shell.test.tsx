@@ -202,9 +202,9 @@ describe("menu latéral repliable (coquille)", () => {
     expect(asideAndContent().content.className).toContain("lg:pl-20");
     expect(asideAndContent().content.className).not.toContain("lg:pl-72");
     expect(localStorage.getItem("smr_admin_sidebar")).toBe("collapsed");
-    // Les libellés restent disponibles pour les lecteurs d'écran et en infobulle.
+    // Les libellés restent disponibles pour les lecteurs d'écran (l'info-bulle est portée par un tooltip).
     const inboxLink = screen.getByRole("link", { name: "Boîte de réception" });
-    expect(inboxLink).toHaveAttribute("title", "Boîte de réception");
+    expect(inboxLink).not.toHaveAttribute("title");
     expect(screen.getByText("Pilotage")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Déplier le menu" }));

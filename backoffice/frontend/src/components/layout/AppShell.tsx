@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { SessionExpiryWarning } from "@/components/layout/SessionExpiryWarning";
 import { SkipLink } from "@/components/layout/SkipLink";
@@ -87,40 +88,54 @@ function SidebarNav({
                 const badge = showUnreadBadge ? unreadCount : 0;
                 return (
                   <li key={to}>
-                    <Link
-                      to={to}
-                      onClick={onNavigate}
-                      activeOptions={{ exact: to === "/" }}
-                      aria-label={
-                        badge > 0 ? `${label}, ${badge} demande(s) non lue(s)` : undefined
-                      }
-                      title={collapsed ? label : undefined}
-                      className={cn(
-                        "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green",
-                        collapsed && "justify-center px-2",
-                      )}
-                    >
-                      <Icon
-                        aria-hidden="true"
-                        className={cn("shrink-0", collapsed ? "size-5" : "size-4")}
-                      />
-                      <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>
-                        {label}
-                      </span>
-                      {badge > 0 && (
-                        <span
-                          aria-hidden="true"
+                    {(() => {
+                      const link = (
+                        <Link
+                          to={to}
+                          onClick={onNavigate}
+                          activeOptions={{ exact: to === "/" }}
+                          aria-label={
+                            badge > 0 ? `${label}, ${badge} demande(s) non lue(s)` : undefined
+                          }
                           className={cn(
-                            "flex items-center justify-center rounded-full bg-brand-accent font-bold text-white tabular-nums",
-                            collapsed
-                              ? "absolute right-1 top-1 min-w-5 px-1 text-[10px] leading-4"
-                              : "ml-auto min-w-6 px-1.5 text-[11px] leading-5",
+                            "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green",
+                            collapsed && "justify-center px-2",
                           )}
                         >
-                          {badge > 99 ? "99+" : badge}
-                        </span>
-                      )}
-                    </Link>
+                          <Icon
+                            aria-hidden="true"
+                            className={cn("shrink-0", collapsed ? "size-5" : "size-4")}
+                          />
+                          <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>
+                            {label}
+                          </span>
+                          {badge > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "flex items-center justify-center rounded-full bg-brand-accent font-bold text-white tabular-nums",
+                                collapsed
+                                  ? "absolute right-1 top-1 min-w-5 px-1 text-[10px] leading-4"
+                                  : "ml-auto min-w-6 px-1.5 text-[11px] leading-5",
+                              )}
+                            >
+                              {badge > 99 ? "99+" : badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+
+                      if (!collapsed) return link;
+
+                      return (
+                        <Tooltip>
+                          <TooltipTrigger asChild>{link}</TooltipTrigger>
+                          <TooltipContent side="right" sideOffset={8}>
+                            {label}
+                          </TooltipContent>
+                        </Tooltip>
+                      );
+                    })()}
                   </li>
                 );
               })}
@@ -296,102 +311,132 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40 dark:bg-background">
-      <SkipLink />
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden flex-col overflow-y-auto bg-primary py-6 transition-[width] duration-200 lg:flex dark:bg-sidebar",
-          sidebarCollapsed ? "w-20 px-2" : "w-72 px-4",
-        )}
-      >
-        <Link
-          to="/"
-          className={cn("mb-8", sidebarCollapsed ? "flex justify-center px-0" : "block px-3")}
-          aria-label="Tableau de bord"
+    <TooltipProvider delayDuration={0}>
+      <div className="min-h-screen bg-muted/40 dark:bg-background">
+        <SkipLink />
+        <aside
+          className={cn(
+            "fixed inset-y-0 left-0 z-30 hidden flex-col overflow-y-auto bg-primary py-6 transition-[width] duration-200 lg:flex dark:bg-sidebar",
+            sidebarCollapsed ? "w-20 px-2" : "w-72 px-4",
+          )}
         >
-          <Brand collapsed={sidebarCollapsed} />
-        </Link>
-        <div className="flex-1">
-          <SidebarNav collapsed={sidebarCollapsed} />
-        </div>
-        <div className="mt-6 border-t border-white/10 pt-4">
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            aria-expanded={!sidebarCollapsed}
-            aria-label={sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}
-            title={sidebarCollapsed ? "Déplier le menu" : undefined}
-            className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
-              sidebarCollapsed && "justify-center px-2",
-            )}
-          >
-            {sidebarCollapsed ? (
-              <ChevronsRight aria-hidden="true" className="size-5 shrink-0" />
-            ) : (
-              <ChevronsLeft aria-hidden="true" className="size-5 shrink-0" />
-            )}
-            <span className={sidebarCollapsed ? "sr-only" : undefined}>
-              {sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}
-            </span>
-          </button>
-        </div>
-      </aside>
-      <div
-        className={cn(
-          "transition-[padding] duration-200",
-          sidebarCollapsed ? "lg:pl-20" : "lg:pl-72",
-        )}
-      >
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="mr-auto lg:hidden"
-                aria-label="Ouvrir le menu"
+          {(() => {
+            const brandLink = (
+              <Link
+                to="/"
+                className={cn("mb-8", sidebarCollapsed ? "flex justify-center px-0" : "block px-3")}
+                aria-label="Tableau de bord"
               >
-                <Menu className="size-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="w-80 overflow-y-auto bg-primary px-4 py-6 text-white"
-            >
-              <SheetTitle className="mb-8 px-3">
-                <Brand />
-              </SheetTitle>
-              <SidebarNav onNavigate={() => setMenuOpen(false)} />
-            </SheetContent>
-          </Sheet>
+                <Brand collapsed={sidebarCollapsed} />
+              </Link>
+            );
 
-          <CommandPalette />
+            if (!sidebarCollapsed) return brandLink;
 
-          <div className="flex items-center gap-1">
-            {SITE_URL && (
-              <Button variant="ghost" size="sm" asChild>
-                <a href={SITE_URL} target="_blank" rel="noreferrer">
-                  <ExternalLink className="size-4" /> Voir le site
-                </a>
-              </Button>
-            )}
-            <ThemeButton />
-            {hasPermission(user, "inbox.manage") && <NotificationBell />}
-            <UserMenu />
+            return (
+              <Tooltip>
+                <TooltipTrigger asChild>{brandLink}</TooltipTrigger>
+                <TooltipContent side="right" sideOffset={8}>
+                  Tableau de bord
+                </TooltipContent>
+              </Tooltip>
+            );
+          })()}
+          <div className="flex-1">
+            <SidebarNav collapsed={sidebarCollapsed} />
           </div>
-        </header>
+          <div className="mt-6 border-t border-white/10 pt-4">
+            {(() => {
+              const label = sidebarCollapsed ? "Déplier le menu" : "Replier le menu";
+              const button = (
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  aria-expanded={!sidebarCollapsed}
+                  aria-label={label}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+                    sidebarCollapsed && "justify-center px-2",
+                  )}
+                >
+                  {sidebarCollapsed ? (
+                    <ChevronsRight aria-hidden="true" className="size-5 shrink-0" />
+                  ) : (
+                    <ChevronsLeft aria-hidden="true" className="size-5 shrink-0" />
+                  )}
+                  <span className={sidebarCollapsed ? "sr-only" : undefined}>{label}</span>
+                </button>
+              );
 
-        <SessionExpiryWarning />
+              if (!sidebarCollapsed) return button;
 
-        <main
-          id="contenu"
-          tabIndex={-1}
-          className="mx-auto max-w-7xl px-4 py-8 outline-none lg:px-8"
+              return (
+                <Tooltip>
+                  <TooltipTrigger asChild>{button}</TooltipTrigger>
+                  <TooltipContent side="right" sideOffset={8}>
+                    {label}
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })()}
+          </div>
+        </aside>
+        <div
+          className={cn(
+            "transition-[padding] duration-200",
+            sidebarCollapsed ? "lg:pl-20" : "lg:pl-72",
+          )}
         >
-          {children}
-        </main>
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="mr-auto lg:hidden"
+                  aria-label="Ouvrir le menu"
+                >
+                  <Menu className="size-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                className="w-80 overflow-y-auto bg-primary px-4 py-6 text-white"
+              >
+                <SheetTitle className="mb-8 px-3">
+                  <Brand />
+                </SheetTitle>
+                <SidebarNav onNavigate={() => setMenuOpen(false)} />
+              </SheetContent>
+            </Sheet>
+
+            <CommandPalette />
+
+            <div className="flex items-center gap-1">
+              {SITE_URL && (
+                <Button variant="ghost" size="sm" asChild>
+                  <a href={SITE_URL} target="_blank" rel="noreferrer">
+                    <ExternalLink className="size-4" /> Voir le site
+                  </a>
+                </Button>
+              )}
+              <ThemeButton />
+              {hasPermission(user, "inbox.manage") && <NotificationBell />}
+              <UserMenu />
+            </div>
+          </header>
+
+          <SessionExpiryWarning />
+
+          <main
+            id="contenu"
+            tabIndex={-1}
+            className="mx-auto max-w-7xl px-4 py-8 outline-none lg:px-8"
+          >
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }
