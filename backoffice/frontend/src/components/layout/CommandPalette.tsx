@@ -114,6 +114,9 @@ export function CommandPalette() {
     noRemoteResults &&
     (submissionsQuery.isFetching || contentQueries.some((query) => query.isFetching));
 
+  const searchFailed =
+    remoteEnabled && (submissionsQuery.isError || contentQueries.some((query) => query.isError));
+
   function closePalette() {
     setOpen(false);
     setSearch("");
@@ -233,12 +236,22 @@ export function CommandPalette() {
               une demande.
             </div>
           )}
+
           {isSearching && (
             <div className="px-3 py-2 text-sm text-muted-foreground" role="status">
               Recherche en cours…
             </div>
           )}
-          <CommandEmpty>Aucun résultat.</CommandEmpty>
+
+          {searchFailed && (
+            <div className="px-3 py-2 text-sm text-destructive" role="alert">
+              La recherche n’a pas pu aboutir : certains résultats peuvent manquer.
+            </div>
+          )}
+
+          {needle.length !== 1 && !isSearching && !searchFailed && (
+            <CommandEmpty>Aucun résultat.</CommandEmpty>
+          )}
         </CommandList>
         <div className="flex items-center gap-4 border-t border-border px-3 py-2 text-xs text-muted-foreground">
           <span>
