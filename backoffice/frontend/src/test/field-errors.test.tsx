@@ -387,6 +387,8 @@ describe("SectionEditor", () => {
     await screen.findByLabelText(/^Titre/);
     fireEvent.keyDown(window, { key: "s", ctrlKey: true });
 
+    // La mutation part de façon asynchrone : sans cette attente, le test passerait même sans la garde.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(pageSaveMock).not.toHaveBeenCalled();
   });
 });
