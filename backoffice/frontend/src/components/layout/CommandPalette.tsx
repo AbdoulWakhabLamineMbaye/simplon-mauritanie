@@ -55,9 +55,10 @@ export function CommandPalette() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.repeat || !(event.ctrlKey || event.metaKey)) return;
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
       if (event.key.toLowerCase() !== "k") return;
       event.preventDefault();
+      if (event.repeat || document.querySelector('[role="alertdialog"][data-state="open"]')) return;
       setOpen((previous) => {
         if (!previous) setSearch("");
         return !previous;
