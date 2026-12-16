@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
+import { RouteError } from "@/components/layout/RouteError";
 import { LoginPage } from "@/features/auth/AuthPages";
 import { safeInternalPath } from "@/lib/auth-redirect";
 import { isGoogleError, type GoogleError } from "@/lib/google-errors";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/connexion")({
     if (session?.user) throw redirect({ to: safeInternalPath(search.redirect) });
     return { googleEnabled: session?.googleLoginEnabled ?? false };
   },
+  errorComponent: RouteError,
   component: function RouteComponent() {
     const { redirect, expired, error } = Route.useSearch();
     const { googleEnabled } = Route.useRouteContext();

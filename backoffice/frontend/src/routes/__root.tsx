@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 
 import { DocumentTitle } from "@/components/layout/DocumentTitle";
+import { RouteError } from "@/components/layout/RouteError";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -28,4 +29,5 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     );
   },
   notFoundComponent: NotFound,
+  errorComponent: RouteError,
 });

@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { RequirePermission } from "@/components/layout/RequirePermission";
+import { RouteError } from "@/components/layout/RouteError";
 import { CollectionList, type CollectionSearch } from "@/features/content/ContentFeature";
 import { PUBLICATION_STATUSES } from "@/lib/api/types";
 import { findCollection } from "@/lib/collections";
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/_app/contenus/$collection/")({
   loader: ({ params }) => {
     if (!findCollection(params.collection)) throw notFound();
   },
+  errorComponent: RouteError,
   component: function RouteComponent() {
     const collection = findCollection(Route.useParams().collection)!;
     return (
