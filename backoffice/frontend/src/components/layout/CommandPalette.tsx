@@ -90,6 +90,8 @@ export function CommandPalette() {
     })),
   });
   const contentGroups: ContentSearchGroup[] = permittedCollections.flatMap((collection, index) => {
+    // Le cache et `keepPreviousData` gardent des données même quand la recherche est désactivée.
+    if (!remoteEnabled) return [];
     const items = (contentQueries[index]?.data ?? [])
       .map((item) => ({ item, title: String(item[collection.titleField] ?? "").trim() }))
       .filter(({ title }) => title !== "" && matchesText(title, needle))
@@ -97,14 +99,13 @@ export function CommandPalette() {
       .map(({ item }) => item);
     return items.length > 0 ? [{ collection, items }] : [];
   });
-
   const canSearchSubmissions = hasPermission(user, "inbox.manage");
   const submissionsQuery = useQuery({
     ...submissionsListQuery({ search: search.trim(), pageSize: 5 }),
     enabled: remoteEnabled && canSearchSubmissions,
     placeholderData: keepPreviousData,
   });
-  const submissionResults = submissionsQuery.data?.items ?? [];
+  const submissionResults = remoteEnabled ? (submissionsQuery.data?.items ?? []) : [];
 
   const noRemoteResults = contentGroups.length === 0 && submissionResults.length === 0;
   const isSearching =
