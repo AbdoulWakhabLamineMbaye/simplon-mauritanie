@@ -39,6 +39,7 @@ import { formatDate, formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { contentDetailQuery, contentListQuery } from "@/lib/queries";
 import { displayName, useCan } from "@/lib/session";
+import { useSaveShortcut } from "@/lib/use-save-shortcut";
 
 function cellValue(
   collection: CollectionDefinition,
@@ -306,6 +307,20 @@ export function CollectionEditor({
     },
   });
 
+  // Même sauvegarde pour le bouton et pour Ctrl+S, avec les mêmes gardes et validations.
+  // Avant le chargement de l'élément existant, Ctrl+S ne crée rien par erreur.
+  const submit = () => {
+    if (save.isPending || (!creating && !existing.data)) return;
+    const errors = validateFields(collection.fields, values);
+    contentErrors.replace(errors);
+    if (Object.keys(errors).length > 0) {
+      toast.error("Corrigez les champs signalés avant d’enregistrer.");
+      return;
+    }
+    save.mutate({ values, status });
+  };
+  useSaveShortcut(submit);
+
   const remove = async () => {
     try {
       await contentApi.delete(collection.path, itemId);
@@ -336,13 +351,7 @@ export function CollectionEditor({
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const errors = validateFields(collection.fields, values);
-        contentErrors.replace(errors);
-        if (Object.keys(errors).length > 0) {
-          toast.error("Corrigez les champs signalés avant d’enregistrer.");
-          return;
-        }
-        save.mutate({ values, status });
+        submit();
       }}
     >
       <Breadcrumb
@@ -387,6 +396,7 @@ export function CollectionEditor({
             <Button
               type="submit"
               disabled={save.isPending}
+              aria-keyshortcuts="Control+S"
               className="bg-brand-accent text-white hover:bg-brand-accent/90"
             >
               <Save className="size-4" /> Enregistrer

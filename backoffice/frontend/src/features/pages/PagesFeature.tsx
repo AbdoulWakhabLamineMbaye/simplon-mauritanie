@@ -25,6 +25,7 @@ import { formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { pageSectionQuery, pagesQuery } from "@/lib/queries";
 import { displayName } from "@/lib/session";
+import { useSaveShortcut } from "@/lib/use-save-shortcut";
 
 /** Catalogue des pages du site et de leurs sections, avec l'état de chacune. */
 export function PagesCatalog() {
@@ -171,6 +172,20 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     },
   });
 
+  // Même sauvegarde pour le bouton et pour Ctrl+S, avec les mêmes gardes et validations.
+  const submit = () => {
+    const currentSection = detail.data?.section;
+    if (!currentSection?.editable || save.isPending) return;
+    const errors = validateFields(currentSection.fields as FormField[], values);
+    sectionErrors.replace(errors);
+    if (Object.keys(errors).length > 0) {
+      toast.error("Corrigez les champs signalés avant d’enregistrer.");
+      return;
+    }
+    save.mutate({ values, status });
+  };
+  useSaveShortcut(submit);
+
   if (detail.isPending) return <Loading />;
   if (detail.isError)
     return (
@@ -183,13 +198,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const errors = validateFields(section.fields as FormField[], values);
-        sectionErrors.replace(errors);
-        if (Object.keys(errors).length > 0) {
-          toast.error("Corrigez les champs signalés avant d’enregistrer.");
-          return;
-        }
-        save.mutate({ values, status });
+        submit();
       }}
     >
       <Breadcrumb
@@ -206,6 +215,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
           <Button
             type="submit"
             disabled={save.isPending || !section.editable}
+            aria-keyshortcuts="Control+S"
             className="bg-brand-accent text-white hover:bg-brand-accent/90"
           >
             <Save className="size-4" /> Enregistrer

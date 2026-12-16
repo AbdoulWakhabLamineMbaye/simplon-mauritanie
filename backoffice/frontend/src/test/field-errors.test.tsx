@@ -222,6 +222,23 @@ describe("CollectionEditor", () => {
     expect(screen.getByText("Ce champ est obligatoire.")).toBeInTheDocument();
     expect(updateMock).not.toHaveBeenCalled();
   });
+
+  it("enregistre avec Ctrl+S comme avec le bouton", async () => {
+    getMock.mockResolvedValue(item);
+    updateMock.mockResolvedValue(item);
+    renderEditor();
+
+    await screen.findByLabelText(/^Titre/);
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+
+    await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
+    expect(updateMock).toHaveBeenCalledWith(
+      "trainings",
+      "training",
+      "formation-1",
+      expect.objectContaining({ title: "Formation bureautique", status: "published" }),
+    );
+  });
 });
 
 describe("SectionEditor", () => {
@@ -299,6 +316,77 @@ describe("SectionEditor", () => {
 
     await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
     expect(screen.getByText("Ce champ est obligatoire.")).toBeInTheDocument();
+    expect(pageSaveMock).not.toHaveBeenCalled();
+  });
+
+  it("enregistre avec Ctrl+S comme avec le bouton", async () => {
+    pageSectionMock.mockResolvedValue({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable: true,
+        content: { title: "Accueil" },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    pageSaveMock.mockResolvedValue({});
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
+      </QueryClientProvider>,
+    );
+
+    await screen.findByLabelText(/^Titre/);
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+
+    await waitFor(() => expect(pageSaveMock).toHaveBeenCalledTimes(1));
+    expect(pageSaveMock).toHaveBeenCalledWith("accueil", "hero", { title: "Accueil" }, "published");
+  });
+
+  it("n'enregistre pas avec Ctrl+S une section non modifiable", async () => {
+    pageSectionMock.mockResolvedValue({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable: false,
+        content: { title: "Accueil" },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    pageSaveMock.mockClear();
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
+      </QueryClientProvider>,
+    );
+
+    await screen.findByLabelText(/^Titre/);
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+
     expect(pageSaveMock).not.toHaveBeenCalled();
   });
 });
