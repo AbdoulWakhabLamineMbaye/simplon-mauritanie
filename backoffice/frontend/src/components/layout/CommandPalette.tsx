@@ -141,7 +141,7 @@ export function CommandPalette() {
         className="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-2.5 text-sm text-muted-foreground shadow-sm transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-44 lg:mr-auto lg:w-64"
       >
         <Search className="size-4 shrink-0" aria-hidden="true" />
-        <span className="hidden truncate min-[400px]:inline">
+        <span className="hidden truncate sm:inline">
           Rechercher un écran, un contenu, une demande…
         </span>
         <kbd className="ml-auto hidden shrink-0 rounded border border-border bg-muted px-1.5 font-sans text-[10px] font-semibold md:inline-flex">
