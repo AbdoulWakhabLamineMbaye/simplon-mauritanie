@@ -130,6 +130,7 @@ function CommandDialog({
           Rechercher un écran, un contenu ou une demande, puis valider pour l'ouvrir.
         </DialogDescription>
         <Command
+          label={label}
           shouldFilter={shouldFilter ?? true}
           className="[&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5"
         >
