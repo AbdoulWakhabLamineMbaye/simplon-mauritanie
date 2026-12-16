@@ -226,3 +226,25 @@ describe("menu latéral repliable (coquille)", () => {
     expect(inboxLink).toHaveTextContent("3");
   });
 });
+
+describe("lien d'évitement « Aller au contenu » (coquille)", () => {
+  it("est le premier lien, masqué jusqu'au focus, et vise le contenu principal", async () => {
+    statsMock.mockResolvedValue(statsWithUnread(0));
+    renderShell(["inbox.manage"]);
+
+    const skipLink = await screen.findByRole("link", { name: "Aller au contenu" });
+    expect(skipLink).toHaveAttribute("href", "#contenu");
+    expect(skipLink.className).toContain("sr-only");
+    expect(skipLink.className).toContain("focus:not-sr-only");
+
+    // Avant le menu latéral dans l'ordre du document : c'est le premier arrêt de tabulation.
+    const aside = document.querySelector("aside")!;
+    expect(skipLink.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const main = document.getElementById("contenu");
+    expect(main?.tagName).toBe("MAIN");
+    expect(main).toHaveAttribute("tabindex", "-1");
+    // Le lien d'évitement doit précéder le menu dans l'ordre de tabulation.
+    expect(skipLink.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

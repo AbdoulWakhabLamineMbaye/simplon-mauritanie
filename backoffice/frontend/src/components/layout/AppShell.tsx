@@ -25,6 +25,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { SessionExpiryWarning } from "@/components/layout/SessionExpiryWarning";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { authApi, notificationsApi } from "@/lib/api/endpoints";
 import { formatRelative, SITE_URL } from "@/lib/format";
 import { NAVIGATION } from "@/lib/navigation";
@@ -296,6 +297,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-muted/40 dark:bg-background">
+      <SkipLink />
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-30 hidden flex-col overflow-y-auto bg-primary py-6 transition-[width] duration-200 lg:flex dark:bg-sidebar",
@@ -382,7 +384,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <SessionExpiryWarning />
 
-        <main className="mx-auto max-w-7xl px-4 py-8 lg:px-8">{children}</main>
+        <main
+          id="contenu"
+          tabIndex={-1}
+          className="mx-auto max-w-7xl px-4 py-8 outline-none lg:px-8"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );
