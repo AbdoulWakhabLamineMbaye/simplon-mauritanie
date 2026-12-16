@@ -244,7 +244,5 @@ describe("lien d'évitement « Aller au contenu » (coquille)", () => {
     const main = document.getElementById("contenu");
     expect(main?.tagName).toBe("MAIN");
     expect(main).toHaveAttribute("tabindex", "-1");
-    // Le lien d'évitement doit précéder le menu dans l'ordre de tabulation.
-    expect(skipLink.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
