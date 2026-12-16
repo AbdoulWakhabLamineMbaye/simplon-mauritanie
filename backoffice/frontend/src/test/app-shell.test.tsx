@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,12 +17,14 @@ vi.mock("@tanstack/react-router", () => ({
     to,
     onClick,
     className,
+    title,
     "aria-label": ariaLabel,
   }: {
     children?: ReactNode;
     to?: string;
     onClick?: () => void;
     className?: string;
+    title?: string;
     "aria-label"?: string;
   }) => (
     <a
@@ -30,6 +32,7 @@ vi.mock("@tanstack/react-router", () => ({
       onClick={onClick}
       aria-label={ariaLabel}
       className={className}
+      title={title}
     >
       {children}
     </a>
@@ -85,6 +88,7 @@ function renderShell(permissions: Permission[], children: ReactNode = <p>Contenu
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   notificationsMock.mockResolvedValue({ notifications: [], unreadCount: 0 });
   metaMock.mockResolvedValue({ kinds: [] });
 });
@@ -170,5 +174,55 @@ describe("pastille de la boîte de réception (coquille)", () => {
     // Au moins le lien du menu et celui du fil d'Ariane de la fiche.
     expect(screen.getAllByRole("link", { name: "Boîte de réception" }).length).toBeGreaterThan(0);
     expect(statsMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("menu latéral repliable (coquille)", () => {
+  function asideAndContent() {
+    const aside = document.querySelector("aside")!;
+    return { aside, content: aside.nextElementSibling as HTMLElement };
+  }
+
+  it("bascule en mode icônes, ajuste le contenu et mémorise le choix", async () => {
+    statsMock.mockResolvedValue(statsWithUnread(0));
+    renderShell(["inbox.manage"]);
+
+    const toggle = await screen.findByRole("button", { name: "Replier le menu" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(asideAndContent().aside.className).toContain("w-72");
+    expect(asideAndContent().content.className).toContain("lg:pl-72");
+
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole("button", { name: "Déplier le menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(asideAndContent().aside.className).toContain("w-20");
+    expect(asideAndContent().content.className).toContain("lg:pl-20");
+    expect(asideAndContent().content.className).not.toContain("lg:pl-72");
+    expect(localStorage.getItem("smr_admin_sidebar")).toBe("collapsed");
+    // Les libellés restent disponibles pour les lecteurs d'écran et en infobulle.
+    const inboxLink = screen.getByRole("link", { name: "Boîte de réception" });
+    expect(inboxLink).toHaveAttribute("title", "Boîte de réception");
+    expect(screen.getByText("Pilotage")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Déplier le menu" }));
+    expect(asideAndContent().aside.className).toContain("w-72");
+    expect(localStorage.getItem("smr_admin_sidebar")).toBe("expanded");
+  });
+
+  it("démarre en mode icônes quand le choix mémorisé est le repli", async () => {
+    localStorage.setItem("smr_admin_sidebar", "collapsed");
+    statsMock.mockResolvedValue(statsWithUnread(3));
+    renderShell(["inbox.manage"]);
+
+    expect(await screen.findByRole("button", { name: "Déplier le menu" })).toBeInTheDocument();
+    expect(asideAndContent().aside.className).toContain("w-20");
+    // La pastille des non-lues reste visible sur l'icône repliée.
+    const inboxLink = await screen.findByRole("link", {
+      name: "Boîte de réception, 3 demande(s) non lue(s)",
+    });
+    expect(inboxLink).toHaveTextContent("3");
   });
 });

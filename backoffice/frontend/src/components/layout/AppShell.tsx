@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, ExternalLink, LogOut, Menu, Moon, Sun } from "lucide-react";
+import {
+  Bell,
+  ChevronsLeft,
+  ChevronsRight,
+  ExternalLink,
+  LogOut,
+  Menu,
+  Moon,
+  Sun,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -21,11 +30,19 @@ import { formatRelative, SITE_URL } from "@/lib/format";
 import { NAVIGATION } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
 import { notificationsQuery, unreadSubmissionsQuery } from "@/lib/queries";
+import { storeSidebarCollapsed, storedSidebarCollapsed } from "@/lib/sidebar";
 import { displayName, hasPermission, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-function Brand() {
+function Brand({ collapsed = false }: { collapsed?: boolean }) {
+  if (collapsed) {
+    return (
+      <span className="font-heading text-xl font-extrabold leading-none text-white">
+        s<span className="text-brand-accent">.</span>
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-baseline gap-1.5 font-heading leading-none">
       <span className="text-xl font-extrabold text-white">
@@ -36,7 +53,14 @@ function Brand() {
   );
 }
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNav({
+  onNavigate,
+  collapsed = false,
+}: {
+  onNavigate?: () => void;
+  /** Mode icônes (grand écran uniquement) : libellés masqués visuellement mais gardés pour les lecteurs d'écran et en infobulle. */
+  collapsed?: boolean;
+}) {
   const user = useCurrentUser();
   // Sans `inbox.manage`, l'entrée est masquée et l'API refuserait le compteur : pas d'appel.
   const unreadSubmissions = useQuery(unreadSubmissionsQuery(hasPermission(user, "inbox.manage")));
@@ -50,9 +74,13 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         if (items.length === 0) return null;
         return (
           <div key={group.label}>
-            <p className="px-3 text-xs font-bold uppercase tracking-wider text-white/45">
-              {group.label}
-            </p>
+            {collapsed ? (
+              <p className="sr-only">{group.label}</p>
+            ) : (
+              <p className="px-3 text-xs font-bold uppercase tracking-wider text-white/45">
+                {group.label}
+              </p>
+            )}
             <ul className="mt-2 space-y-1">
               {items.map(({ to, label, Icon, showUnreadBadge }) => {
                 const badge = showUnreadBadge ? unreadCount : 0;
@@ -65,14 +93,28 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                       aria-label={
                         badge > 0 ? `${label}, ${badge} demande(s) non lue(s)` : undefined
                       }
-                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green"
+                      title={collapsed ? label : undefined}
+                      className={cn(
+                        "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green",
+                        collapsed && "justify-center px-2",
+                      )}
                     >
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />
-                      {label}
+                      <Icon
+                        aria-hidden="true"
+                        className={cn("shrink-0", collapsed ? "size-5" : "size-4")}
+                      />
+                      <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>
+                        {label}
+                      </span>
                       {badge > 0 && (
                         <span
                           aria-hidden="true"
-                          className="ml-auto flex min-w-6 items-center justify-center rounded-full bg-brand-accent px-1.5 text-[11px] font-bold leading-5 text-white tabular-nums"
+                          className={cn(
+                            "flex items-center justify-center rounded-full bg-brand-accent font-bold text-white tabular-nums",
+                            collapsed
+                              ? "absolute right-1 top-1 min-w-5 px-1 text-[10px] leading-4"
+                              : "ml-auto min-w-6 px-1.5 text-[11px] leading-5",
+                          )}
                         >
                           {badge > 99 ? "99+" : badge}
                         </span>
@@ -242,17 +284,63 @@ function UserMenu() {
 /** Gabarit de l'espace connecté : menu latéral, barre supérieure et contenu de la page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Repli du menu latéral (grand écran), relu dès le premier rendu puis mémorisé entre les visites.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(storedSidebarCollapsed);
   const user = useCurrentUser();
+
+  function toggleSidebar() {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    storeSidebarCollapsed(next);
+  }
 
   return (
     <div className="min-h-screen bg-muted/40 dark:bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 overflow-y-auto bg-primary px-4 py-6 lg:block dark:bg-sidebar">
-        <Link to="/" className="mb-8 block px-3" aria-label="Tableau de bord">
-          <Brand />
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-30 hidden flex-col overflow-y-auto bg-primary py-6 transition-[width] duration-200 lg:flex dark:bg-sidebar",
+          sidebarCollapsed ? "w-20 px-2" : "w-72 px-4",
+        )}
+      >
+        <Link
+          to="/"
+          className={cn("mb-8", sidebarCollapsed ? "flex justify-center px-0" : "block px-3")}
+          aria-label="Tableau de bord"
+        >
+          <Brand collapsed={sidebarCollapsed} />
         </Link>
-        <SidebarNav />
+        <div className="flex-1">
+          <SidebarNav collapsed={sidebarCollapsed} />
+        </div>
+        <div className="mt-6 border-t border-white/10 pt-4">
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-expanded={!sidebarCollapsed}
+            aria-label={sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}
+            title={sidebarCollapsed ? "Déplier le menu" : undefined}
+            className={cn(
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+              sidebarCollapsed && "justify-center px-2",
+            )}
+          >
+            {sidebarCollapsed ? (
+              <ChevronsRight aria-hidden="true" className="size-5 shrink-0" />
+            ) : (
+              <ChevronsLeft aria-hidden="true" className="size-5 shrink-0" />
+            )}
+            <span className={sidebarCollapsed ? "sr-only" : undefined}>
+              {sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}
+            </span>
+          </button>
+        </div>
       </aside>
-      <div className="lg:pl-72">
+      <div
+        className={cn(
+          "transition-[padding] duration-200",
+          sidebarCollapsed ? "lg:pl-20" : "lg:pl-72",
+        )}
+      >
         <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
