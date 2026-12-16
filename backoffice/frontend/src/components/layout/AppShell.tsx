@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { CommandPalette } from "@/components/layout/CommandPalette";
 import { SessionExpiryWarning } from "@/components/layout/SessionExpiryWarning";
 import { authApi, notificationsApi } from "@/lib/api/endpoints";
 import { formatRelative, SITE_URL } from "@/lib/format";
@@ -274,6 +275,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SidebarNav onNavigate={() => setMenuOpen(false)} />
             </SheetContent>
           </Sheet>
+
+          <CommandPalette />
 
           <div className="flex items-center gap-1">
             {SITE_URL && (
