@@ -239,6 +239,37 @@ describe("CollectionEditor", () => {
       expect.objectContaining({ title: "Formation bureautique", status: "published" }),
     );
   });
+
+  it("n'enregistre pas avec Ctrl+S quand la confirmation de suppression est ouverte", async () => {
+    updateMock.mockClear();
+    getMock.mockResolvedValue(item);
+    updateMock.mockResolvedValue(item);
+
+    renderEditor();
+
+    await screen.findByLabelText(/^Titre/);
+
+    // Ouvrir la confirmation de suppression
+    fireEvent.click(screen.getByRole("button", { name: /Supprimer/ }));
+
+    // Ctrl + S ne doit pas enregistrer pendant que le dialogue est ouvert
+    fireEvent.keyDown(await screen.findByRole("alertdialog"), {
+      key: "s",
+      ctrlKey: true,
+    });
+
+    // Fermer le dialogue
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    // Ctrl + S doit fonctionner après la fermeture du dialogue
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+
+    await waitFor(() => expect(updateMock).toHaveBeenCalled());
+
+    expect(updateMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("SectionEditor", () => {
