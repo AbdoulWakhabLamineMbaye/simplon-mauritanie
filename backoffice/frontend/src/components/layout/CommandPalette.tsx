@@ -100,19 +100,29 @@ export function CommandPalette() {
       .map(({ item }) => item);
     return items.length > 0 ? [{ collection, items }] : [];
   });
+  const [remoteSearch, setRemoteSearch] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRemoteSearch(search.trim()), 300);
+
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  const typing = remoteSearch !== search.trim();
   const canSearchSubmissions = hasPermission(user, "inbox.manage");
   const submissionsQuery = useQuery({
-    ...submissionsListQuery({ search: search.trim(), pageSize: 5 }),
-    enabled: remoteEnabled && canSearchSubmissions,
+    ...submissionsListQuery({ search: remoteSearch, pageSize: 5 }),
+    enabled: remoteEnabled && !typing && canSearchSubmissions,
     placeholderData: keepPreviousData,
   });
   const submissionResults = remoteEnabled ? (submissionsQuery.data?.items ?? []) : [];
 
   const noRemoteResults = contentGroups.length === 0 && submissionResults.length === 0;
   const isSearching =
-    remoteEnabled &&
-    noRemoteResults &&
-    (submissionsQuery.isFetching || contentQueries.some((query) => query.isFetching));
+    typing ||
+    (remoteEnabled &&
+      noRemoteResults &&
+      (submissionsQuery.isFetching || contentQueries.some((query) => query.isFetching)));
 
   const searchFailed =
     remoteEnabled && (submissionsQuery.isError || contentQueries.some((query) => query.isError));
