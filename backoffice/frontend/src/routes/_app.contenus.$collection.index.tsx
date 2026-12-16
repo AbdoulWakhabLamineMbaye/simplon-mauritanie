@@ -5,6 +5,7 @@ import { CollectionList, type CollectionSearch } from "@/features/content/Conten
 import { PUBLICATION_STATUSES } from "@/lib/api/types";
 import { findCollection } from "@/lib/collections";
 import { readChoice, readPage, readText } from "@/lib/filters";
+import { pageTitle } from "@/lib/page-title";
 
 export const Route = createFileRoute("/_app/contenus/$collection/")({
   validateSearch: (search: Record<string, unknown>): CollectionSearch => {
@@ -17,6 +18,10 @@ export const Route = createFileRoute("/_app/contenus/$collection/")({
       ...(status ? { status } : {}),
       ...(page ? { page } : {}),
     };
+  },
+  head: ({ match }) => {
+    const collection = findCollection(match.params.collection);
+    return { meta: [{ title: pageTitle(collection?.label ?? "Page introuvable") }] };
   },
   loader: ({ params }) => {
     if (!findCollection(params.collection)) throw notFound();
