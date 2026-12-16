@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 
+import { DocumentTitle } from "@/components/layout/DocumentTitle";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -20,6 +21,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   component: function Root() {
     return (
       <>
+        <DocumentTitle />
         <Outlet />
         <Toaster richColors position="top-right" />
       </>
