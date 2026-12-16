@@ -19,7 +19,7 @@ import { authApi, notificationsApi } from "@/lib/api/endpoints";
 import { formatRelative, SITE_URL } from "@/lib/format";
 import { NAVIGATION } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
-import { notificationsQuery } from "@/lib/queries";
+import { notificationsQuery, unreadSubmissionsQuery } from "@/lib/queries";
 import { displayName, hasPermission, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,9 @@ function Brand() {
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const user = useCurrentUser();
+  // Sans `inbox.manage`, l'entrée est masquée et l'API refuserait le compteur : pas d'appel.
+  const unreadSubmissions = useQuery(unreadSubmissionsQuery(hasPermission(user, "inbox.manage")));
+  const unreadCount = unreadSubmissions.data?.unread ?? 0;
   return (
     <nav aria-label="Menu du back-office" className="space-y-6">
       {NAVIGATION.map((group) => {
@@ -50,19 +53,33 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               {group.label}
             </p>
             <ul className="mt-2 space-y-1">
-              {items.map(({ to, label, Icon }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    onClick={onNavigate}
-                    activeOptions={{ exact: to === "/" }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green"
-                  >
-                    <Icon aria-hidden="true" className="size-4 shrink-0" />
-                    {label}
-                  </Link>
-                </li>
-              ))}
+              {items.map(({ to, label, Icon, showUnreadBadge }) => {
+                const badge = showUnreadBadge ? unreadCount : 0;
+                return (
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      onClick={onNavigate}
+                      activeOptions={{ exact: to === "/" }}
+                      aria-label={
+                        badge > 0 ? `${label}, ${badge} demande(s) non lue(s)` : undefined
+                      }
+                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green"
+                    >
+                      <Icon aria-hidden="true" className="size-4 shrink-0" />
+                      {label}
+                      {badge > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="ml-auto flex min-w-6 items-center justify-center rounded-full bg-brand-accent px-1.5 text-[11px] font-bold leading-5 text-white tabular-nums"
+                        >
+                          {badge > 99 ? "99+" : badge}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         );
