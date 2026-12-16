@@ -14,12 +14,12 @@ export function useSaveShortcut(onSave: () => void): void {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.repeat || event.isComposing || event.altKey || event.defaultPrevented) return;
+      if (event.isComposing || event.altKey || event.shiftKey || event.defaultPrevented) return;
       if (!(event.ctrlKey || event.metaKey)) return;
       if (event.key.toLowerCase() !== "s") return;
-
       event.preventDefault();
-      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      if (event.repeat) return;
+      if (document.querySelector('[role$="dialog"][data-state="open"]')) return;
       saveRef.current();
     }
 
