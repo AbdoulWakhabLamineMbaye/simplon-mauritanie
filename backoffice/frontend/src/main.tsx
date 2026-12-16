@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
+import { RouteError } from "@/components/layout/RouteError";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api/client";
 import { clearSession } from "@/lib/session";
 import { routeTree } from "./routeTree.gen";
@@ -22,6 +23,7 @@ const router = createRouter({
   defaultPreload: "intent",
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
+  defaultErrorComponent: RouteError,
 });
 
 declare module "@tanstack/react-router" {

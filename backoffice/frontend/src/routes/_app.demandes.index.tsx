@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { RequirePermission } from "@/components/layout/RequirePermission";
-import { RouteError } from "@/components/layout/RouteError";
 import { InboxPage, type InboxSearch } from "@/features/inbox/InboxFeature";
 import { SUBMISSION_KINDS } from "@/lib/api/types";
 import { readChoice, readFlag, readPage, readText } from "@/lib/filters";
@@ -24,7 +23,6 @@ export const Route = createFileRoute("/_app/demandes/")({
       ...(page ? { page } : {}),
     };
   },
-  errorComponent: RouteError,
   component: function RouteComponent() {
     return (
       <RequirePermission permission="inbox.manage">

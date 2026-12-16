@@ -13,11 +13,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RouteError } from "@/components/layout/RouteError";
 import { ApiError } from "@/lib/api/client";
 
-const routeModules = import.meta.glob<{ Route: { options: { errorComponent?: unknown } } }>(
-  "../routes/*.tsx",
-  { eager: true },
-);
-
 function Shell() {
   return (
     <div>
@@ -63,15 +58,6 @@ beforeEach(() => {
 });
 
 describe("écran d'erreur par route", () => {
-  it("chaque route déclare l'écran d'erreur partagé", () => {
-    const files = Object.keys(routeModules);
-    expect(files).toHaveLength(20);
-    const missing = Object.entries(routeModules)
-      .filter(([, mod]) => mod.Route.options.errorComponent !== RouteError)
-      .map(([file]) => file);
-    expect(missing).toEqual([]);
-  });
-
   it("une erreur d'affichage montre « Réessayer » sans démonter la coquille, puis l'écran se rétablit", async () => {
     // L'échec persiste tant que le test ne le retire pas : un rendu concurrent avorté
     // puis rejoué par React doit échouer à nouveau, pas réussir par accident.

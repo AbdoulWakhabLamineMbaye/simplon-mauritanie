@@ -4,9 +4,9 @@ import { ErrorState } from "@/components/shared/ui-kit";
 import { errorMessage } from "@/lib/api/client";
 
 /**
- * Écran d'erreur d'une route (`errorComponent`) : là où un écran blanc s'affichait quand
- * son rendu ou son chargement levait une exception. Déclaré sur chaque route, il se rend
- * à la place du seul écran fautif — la coquille parente reste montée.
+ * Écran d'erreur par défaut du routeur (`defaultErrorComponent`) : là où un écran blanc
+ * s'affichait quand le rendu ou le chargement d'une route levait une exception. Il se rend
+ * à la place de l'écran fautif en gardant la coquille parente montée.
  * « Réessayer » réinitialise la frontière et invalide le routeur, ce qui rejoue le rendu
  * comme les loaders. Le message suit la règle générale : message de l'API s'il y en a un,
  * jamais le détail technique d'une erreur inattendue.
