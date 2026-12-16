@@ -111,9 +111,20 @@ function CommandDialog({
   shouldFilter,
   ...props
 }: React.ComponentPropsWithoutRef<typeof Dialog> & { label?: string; shouldFilter?: boolean }) {
+  const previousFocus = React.useRef<Element | null>(null);
   return (
     <Dialog {...props}>
-      <DialogContent className="overflow-hidden p-0 [&>button]:hidden">
+      <DialogContent
+        className="overflow-hidden p-0 [&>button]:hidden"
+        // Sans `DialogTrigger`, Radix ne sait pas à qui rendre le focus à la fermeture.
+        onOpenAutoFocus={() => {
+          previousFocus.current = document.activeElement;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (previousFocus.current instanceof HTMLElement) previousFocus.current.focus();
+        }}
+      >
         <DialogTitle className="sr-only">{label}</DialogTitle>
         <DialogDescription className="sr-only">
           Rechercher un écran, un contenu ou une demande, puis valider pour l'ouvrir.
