@@ -15,7 +15,13 @@ import {
   YAxis,
 } from "recharts";
 
-import type { DailyCount, SubmissionKind, SubmissionStatsByKind } from "@/lib/api/types";
+import {
+  SUBMISSION_KINDS,
+  type DailyCount,
+  type SubmissionKind,
+  type SubmissionStatsByKind,
+  type WeeklySubmissionStats,
+} from "@/lib/api/types";
 import type { CollectionDefinition } from "@/lib/collections";
 
 // Graphiques du tableau de bord : une couleur par thème, des libellés courts et des infobulles
@@ -34,6 +40,15 @@ const TREND_COLOR = CHART_COLORS[0];
 const PUBLISHED_COLOR = CHART_COLORS[1];
 const STATUS_COLOR = CHART_COLORS[2];
 const DRAFT_COLOR = CHART_COLORS[3];
+
+// Une couleur fixe par type de demande : même teinte dans l'anneau et les barres hebdomadaires.
+const SUBMISSION_KIND_COLORS: Record<SubmissionKind, string> = {
+  contact: CHART_COLORS[0],
+  training_application: CHART_COLORS[1],
+  job_application: CHART_COLORS[2],
+  spontaneous_application: CHART_COLORS[3],
+  partnership_request: CHART_COLORS[4],
+};
 
 const AXIS_TICK = { fill: "var(--color-muted-foreground)", fontSize: 12 } as const;
 const GRID_STROKE = "var(--color-border)";
@@ -65,11 +80,29 @@ const fullDayFormat = new Intl.DateTimeFormat("fr-FR", {
   month: "long",
   timeZone: "UTC",
 });
+const weekTickFormat = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+const weekLongFormat = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const formatCount = (value: number) => numberFormat.format(value);
 const formatDay = (date: string) => dayFormat.format(new Date(`${date}T00:00:00Z`));
 const formatFullDay = (date: string) => fullDayFormat.format(new Date(`${date}T00:00:00Z`));
+const formatWeekTick = (date: string) => weekTickFormat.format(new Date(`${date}T00:00:00Z`));
+const formatWeekLong = (date: string) =>
+  `Semaine du ${weekLongFormat.format(new Date(`${date}T00:00:00Z`))}`;
 const demandeLabel = (count: number) => (count > 1 ? "demandes" : "demande");
+
+function isSubmissionKind(value: unknown): value is SubmissionKind {
+  return (SUBMISSION_KINDS as readonly unknown[]).includes(value);
+}
 
 function ChartEmpty({ children }: { children: ReactNode }) {
   return (
@@ -148,6 +181,167 @@ export function SubmissionsTrendChart({ trend }: { trend: DailyCount[] }) {
   );
 }
 
+interface WeeklyTooltipPayload {
+  dataKey?: string | number | undefined;
+  value?: number | string | undefined;
+}
+
+function WeeklySubmissionsTooltip({
+  active,
+  payload,
+  label,
+  labelFor,
+}: {
+  active?: boolean | undefined;
+  payload?: readonly WeeklyTooltipPayload[] | undefined;
+  label?: string | number | undefined;
+  labelFor: (kind: SubmissionKind) => string;
+}) {
+  if (!active || !payload?.length || label === undefined) return null;
+  const entries = payload.flatMap((entry) => {
+    const count = Number(entry.value ?? 0);
+    return isSubmissionKind(entry.dataKey) && count > 0 ? [{ kind: entry.dataKey, count }] : [];
+  });
+  if (entries.length === 0) return null;
+  const total = entries.reduce((sum, entry) => sum + entry.count, 0);
+
+  return (
+    <div className="min-w-52 rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground shadow-xl">
+      <p className="font-semibold text-foreground">{formatWeekLong(String(label))}</p>
+      <p className="mt-1 text-muted-foreground">
+        {formatCount(total)} {demandeLabel(total)}
+      </p>
+      <ul className="mt-2 space-y-1.5">
+        {entries.map((entry) => (
+          <li key={entry.kind} className="flex items-center justify-between gap-4">
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="size-2.5 shrink-0 rounded-sm"
+                style={{ backgroundColor: SUBMISSION_KIND_COLORS[entry.kind] }}
+                aria-hidden="true"
+              />
+              <span className="truncate">{labelFor(entry.kind)}</span>
+            </span>
+            <span className="shrink-0 font-semibold tabular-nums">{formatCount(entry.count)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Barres empilées des demandes reçues par semaine, une couleur par type. */
+export function WeeklySubmissionsChart({
+  weeks,
+  labelFor,
+}: {
+  weeks: WeeklySubmissionStats[];
+  labelFor: (kind: SubmissionKind) => string;
+}) {
+  const totalsByKind = Object.fromEntries(SUBMISSION_KINDS.map((kind) => [kind, 0])) as Record<
+    SubmissionKind,
+    number
+  >;
+  for (const week of weeks) {
+    for (const entry of week.byKind) totalsByKind[entry.kind] += entry.count;
+  }
+  const total = SUBMISSION_KINDS.reduce((sum, kind) => sum + totalsByKind[kind], 0);
+  if (total === 0)
+    return <ChartEmpty>Aucune demande reçue sur les 8 dernières semaines.</ChartEmpty>;
+
+  const data = weeks.map((week) => {
+    const row: Record<SubmissionKind | "week", string | number> = {
+      week: week.week,
+      contact: 0,
+      training_application: 0,
+      job_application: 0,
+      spontaneous_application: 0,
+      partnership_request: 0,
+    };
+    for (const entry of week.byKind) row[entry.kind] = entry.count;
+    return row;
+  });
+
+  return (
+    <div>
+      <ul
+        className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm"
+        aria-label="Légende des types de demandes"
+      >
+        {SUBMISSION_KINDS.map((kind) => (
+          <li key={kind} className="inline-flex items-center gap-2 text-muted-foreground">
+            <span
+              className="size-2.5 shrink-0 rounded-sm"
+              style={{ backgroundColor: SUBMISSION_KIND_COLORS[kind] }}
+              aria-hidden="true"
+            />
+            {labelFor(kind)}
+            <span className="font-semibold tabular-nums text-foreground">
+              {formatCount(totalsByKind[kind])}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="h-72 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            accessibilityLayer
+            title="Demandes reçues par semaine et par type sur les 8 dernières semaines"
+            data={data}
+            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+            barCategoryGap="22%"
+          >
+            <CartesianGrid vertical={false} stroke={GRID_STROKE} strokeDasharray="3 3" />
+            <XAxis
+              dataKey="week"
+              tickFormatter={formatWeekTick}
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              minTickGap={12}
+            />
+            <YAxis
+              allowDecimals={false}
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={false}
+              width={32}
+            />
+            <Tooltip
+              content={<WeeklySubmissionsTooltip labelFor={labelFor} />}
+              cursor={{ fill: "var(--color-muted)", opacity: 0.45 }}
+              wrapperStyle={{ outline: "none" }}
+            />
+            {SUBMISSION_KINDS.map((kind) => (
+              <Bar
+                key={kind}
+                dataKey={kind}
+                name={labelFor(kind)}
+                stackId="demandes"
+                fill={SUBMISSION_KIND_COLORS[kind]}
+                maxBarSize={44}
+              />
+            ))}
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="sr-only">
+        {weeks
+          .map((week) => {
+            const details = week.byKind
+              .map((entry) => `${labelFor(entry.kind)} : ${formatCount(entry.count)}`)
+              .join(", ");
+            return `${formatWeekLong(week.week)} : ${formatCount(week.total)} ${demandeLabel(week.total)}${
+              details ? ` (${details})` : ""
+            }`;
+          })
+          .join(" ; ")}
+      </p>
+    </div>
+  );
+}
+
 /** Anneau de répartition des demandes par type, avec une légende qui mène aux demandes filtrées. */
 export function SubmissionsByKindChart({
   rows,
@@ -159,7 +353,12 @@ export function SubmissionsByKindChart({
   const total = rows.reduce((sum, row) => sum + row.total, 0);
   if (total === 0) return <ChartEmpty>Aucune demande pour le moment.</ChartEmpty>;
 
-  const data = rows.map((row) => ({ kind: row.kind, name: labelFor(row.kind), value: row.total }));
+  const data = rows.map((row) => ({
+    kind: row.kind,
+    name: labelFor(row.kind),
+    value: row.total,
+    color: SUBMISSION_KIND_COLORS[row.kind],
+  }));
 
   return (
     <div className="flex flex-col gap-4">
@@ -175,8 +374,8 @@ export function SubmissionsByKindChart({
               paddingAngle={2}
               stroke="none"
             >
-              {data.map((entry, index) => (
-                <Cell key={entry.kind} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+              {data.map((entry) => (
+                <Cell key={entry.kind} fill={entry.color} />
               ))}
             </Pie>
             <Tooltip
@@ -198,11 +397,11 @@ export function SubmissionsByKindChart({
         </div>
       </div>
       <ul className="space-y-2">
-        {data.map((entry, index) => (
+        {data.map((entry) => (
           <li key={entry.kind} className="flex items-center gap-2 text-sm">
             <span
               className="size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
+              style={{ backgroundColor: entry.color }}
               aria-hidden="true"
             />
             <Link

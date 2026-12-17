@@ -83,6 +83,82 @@ describe("tableau de bord", () => {
     expect(forAdmin.newsletter).toEqual({ activeSubscribers: 0 });
   });
 
+  it("regroupe les demandes actives par semaine et par type sur les 8 dernières semaines", async () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const startOfUtcWeek = (date: Date) => {
+      const mondayOffset = (date.getUTCDay() + 6) % 7;
+      return new Date(
+        Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) -
+          mondayOffset * DAY_MS,
+      );
+    };
+    const currentWeek = startOfUtcWeek(new Date());
+    const previousWeek = new Date(currentWeek.getTime() - 7 * DAY_MS);
+    const twoWeeksAgo = new Date(currentWeek.getTime() - 14 * DAY_MS);
+    const tooOld = new Date(currentWeek.getTime() - 8 * 7 * DAY_MS);
+
+    const { app, admin, submissionRepository } = await buildTestApp();
+    const add = async (
+      kind: "contact" | "training_application" | "job_application" | "partnership_request",
+      createdAt: Date,
+      trashed = false,
+    ) => {
+      const created = await submissionRepository.create({
+        kind,
+        status: "new",
+        fullName: "Aïssata Diallo",
+        email: "aissata@example.com",
+        phone: null,
+        subject: "Demande de test",
+        targetId: null,
+        data: {},
+        attachments: [],
+      });
+      submissionRepository.submissions.get(created.id)!.createdAt = createdAt;
+      if (trashed) await submissionRepository.trash([created.id]);
+    };
+
+    await add("contact", new Date(previousWeek.getTime() + 2 * DAY_MS));
+    await add("contact", new Date(previousWeek.getTime() + 3 * DAY_MS));
+    await add("partnership_request", new Date(previousWeek.getTime() + 4 * DAY_MS));
+    await add("contact", currentWeek);
+    await add("training_application", currentWeek);
+    await add("job_application", twoWeeksAgo, true);
+    await add("contact", tooOld);
+
+    const weekly = (
+      await (await loginAs(app, admin.email)).get(`${API}/admin/dashboard`).expect(200)
+    ).body.submissions.weekly as {
+      week: string;
+      total: number;
+      byKind: { kind: string; count: number }[];
+    }[];
+
+    expect(weekly).toHaveLength(8);
+    expect(weekly.map((week) => week.week)).toEqual(
+      Array.from({ length: 8 }, (_, index) =>
+        new Date(currentWeek.getTime() - (7 - index) * 7 * DAY_MS).toISOString().slice(0, 10),
+      ),
+    );
+    expect(weekly.map((week) => week.total)).toEqual([0, 0, 0, 0, 0, 0, 3, 2]);
+    expect(weekly[6]).toEqual({
+      week: previousWeek.toISOString().slice(0, 10),
+      total: 3,
+      byKind: [
+        { kind: "contact", count: 2 },
+        { kind: "partnership_request", count: 1 },
+      ],
+    });
+    expect(weekly[7]).toEqual({
+      week: currentWeek.toISOString().slice(0, 10),
+      total: 2,
+      byKind: [
+        { kind: "contact", count: 1 },
+        { kind: "training_application", count: 1 },
+      ],
+    });
+  });
+
   it("exige une session", async () => {
     const { app } = await buildTestApp();
     await request(app).get(`${API}/admin/dashboard`).expect(401);

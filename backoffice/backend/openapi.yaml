@@ -654,6 +654,25 @@ components:
       properties:
         date: { type: string, format: date, description: Jour UTC (AAAA-MM-JJ). }
         count: { type: integer }
+    SubmissionKindCount:
+      type: object
+      required: [kind, count]
+      properties:
+        kind: { $ref: "#/components/schemas/SubmissionKind" }
+        count: { type: integer }
+    WeeklySubmissionStats:
+      type: object
+      required: [week, total, byKind]
+      properties:
+        week:
+          type: string
+          format: date
+          description: Lundi de la semaine UTC (AAAA-MM-JJ).
+        total: { type: integer, description: Demandes actives reçues pendant la semaine. }
+        byKind:
+          type: array
+          description: Types ayant reçu au moins une demande cette semaine.
+          items: { $ref: "#/components/schemas/SubmissionKindCount" }
     AudienceSource:
       type: object
       required: [source, visits]
@@ -699,7 +718,7 @@ components:
         submissions:
           anyOf:
             - type: object
-              required: [total, unread, byKind, byStatus, latest, trend]
+              required: [total, unread, byKind, byStatus, latest, trend, weekly]
               properties:
                 total: { type: integer }
                 unread: { type: integer }
@@ -716,6 +735,10 @@ components:
                   type: array
                   description: Demandes reçues par jour sur les 30 derniers jours, jours vides inclus.
                   items: { $ref: "#/components/schemas/DailyCount" }
+                weekly:
+                  type: array
+                  description: Demandes reçues par semaine et par type sur les 8 dernières semaines (lundi UTC), semaines vides incluses.
+                  items: { $ref: "#/components/schemas/WeeklySubmissionStats" }
             - { type: "null" }
         newsletter:
           anyOf:

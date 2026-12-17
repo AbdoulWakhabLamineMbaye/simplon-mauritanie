@@ -16,6 +16,7 @@ import {
   SubmissionsByKindChart,
   SubmissionsStatusChart,
   SubmissionsTrendChart,
+  WeeklySubmissionsChart,
   type ContentStatusRow,
 } from "@/features/dashboard/DashboardCharts";
 import { errorMessage } from "@/lib/api/client";
@@ -310,6 +311,15 @@ export function DashboardPage() {
             <SubmissionsByKindChart rows={submissions.byKind} labelFor={kindLabel} />
           </Panel>
         </div>
+      )}
+
+      {submissions && (
+        <Panel
+          title="Évolution des demandes par semaine"
+          actions={<span className="text-sm text-muted-foreground">8 dernières semaines</span>}
+        >
+          <WeeklySubmissionsChart weeks={submissions.weekly} labelFor={kindLabel} />
+        </Panel>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">

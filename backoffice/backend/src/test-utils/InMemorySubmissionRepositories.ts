@@ -12,7 +12,19 @@ import type {
   SubmissionFilter,
   SubmissionRepository,
   SubmissionStats,
+  WeeklyKindCount,
 } from "../domain/repositories/submissions/SubmissionRepository.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Lundi 00:00 UTC de la semaine contenant `date`. */
+function startOfUtcWeek(date: Date): Date {
+  const day = date.getUTCDay();
+  const mondayOffset = (day + 6) % 7;
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - mondayOffset * DAY_MS,
+  );
+}
 
 function countValues(values: string[]): SubmissionCounts {
   const counts = new Map<string, number>();
@@ -130,6 +142,21 @@ export class InMemorySubmissionRepository implements SubmissionRepository {
     return [...counts.entries()]
       .map(([date, count]) => ({ date, count }))
       .sort((left, right) => left.date.localeCompare(right.date));
+  }
+
+  async countPerWeekByKind(from: Date): Promise<WeeklyKindCount[]> {
+    const counts = new Map<string, WeeklyKindCount>();
+    for (const submission of this.submissions.values()) {
+      if (submission.deletedAt !== null || submission.createdAt < from) continue;
+      const week = startOfUtcWeek(submission.createdAt).toISOString().slice(0, 10);
+      const key = `${week}:${submission.kind}`;
+      const current = counts.get(key);
+      if (current) current.count += 1;
+      else counts.set(key, { week, kind: submission.kind, count: 1 });
+    }
+    return [...counts.values()].sort(
+      (left, right) => left.week.localeCompare(right.week) || left.kind.localeCompare(right.kind),
+    );
   }
 
   async countBy(kind: SubmissionKind, field: string): Promise<SubmissionCounts> {

@@ -3211,6 +3211,21 @@ export interface components {
             date: string;
             count: number;
         };
+        SubmissionKindCount: {
+            kind: components["schemas"]["SubmissionKind"];
+            count: number;
+        };
+        WeeklySubmissionStats: {
+            /**
+             * Format: date
+             * @description Lundi de la semaine UTC (AAAA-MM-JJ).
+             */
+            week: string;
+            /** @description Demandes actives reçues pendant la semaine. */
+            total: number;
+            /** @description Types ayant reçu au moins une demande cette semaine. */
+            byKind: components["schemas"]["SubmissionKindCount"][];
+        };
         AudienceSource: {
             /** @example google / organic */
             source: string;
@@ -3247,6 +3262,8 @@ export interface components {
                 latest: components["schemas"]["Submission"][];
                 /** @description Demandes reçues par jour sur les 30 derniers jours, jours vides inclus. */
                 trend: components["schemas"]["DailyCount"][];
+                /** @description Demandes reçues par semaine et par type sur les 8 dernières semaines (lundi UTC), semaines vides incluses. */
+                weekly: components["schemas"]["WeeklySubmissionStats"][];
             } | null;
             newsletter: {
                 activeSubscribers: number;

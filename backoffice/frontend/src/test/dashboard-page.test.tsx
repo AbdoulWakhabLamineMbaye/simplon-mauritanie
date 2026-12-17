@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { dashboardGetMock, contentListMock } = vi.hoisted(() => ({
+const { dashboardGetMock, contentListMock, submissionsMetaMock } = vi.hoisted(() => ({
   dashboardGetMock: vi.fn(),
   contentListMock: vi.fn(),
+  submissionsMetaMock: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -26,6 +27,7 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
     ...actual,
     dashboardApi: { ...actual.dashboardApi, get: dashboardGetMock },
     contentApi: { ...actual.contentApi, list: contentListMock },
+    submissionsApi: { ...actual.submissionsApi, meta: submissionsMetaMock },
   };
 });
 
@@ -61,6 +63,19 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-12-17T12:00:00.000Z"));
   vi.clearAllMocks();
   contentListMock.mockResolvedValue([]);
+  submissionsMetaMock.mockResolvedValue({
+    kinds: [
+      { kind: "contact", label: "Message de contact", statuses: [], fields: [], breakdowns: [] },
+      {
+        kind: "training_application",
+        label: "Candidature à une formation",
+        statuses: [],
+        fields: [],
+        breakdowns: [],
+      },
+    ],
+    valueLabels: {},
+  });
   dashboardGetMock.mockResolvedValue({
     content: {
       articles: { published: 4, draft: 1 },
@@ -296,5 +311,65 @@ describe("rapport d’audience Google Analytics 4 (tableau de bord)", () => {
     renderDashboard(["audience.manage"]);
     expect(await screen.findByRole("heading", { name: "Rapport d’audience" })).toBeInTheDocument();
     expect(screen.getByText("Aucune source sur la période.")).toBeInTheDocument();
+  });
+});
+
+describe("évolution des demandes par semaine (tableau de bord)", () => {
+  it("affiche le graphique hebdomadaire, sa légende et ses valeurs accessibles", async () => {
+    dashboardGetMock.mockResolvedValue({
+      content: {},
+      newsletter: null,
+      analytics: null,
+      submissions: {
+        total: 4,
+        unread: 1,
+        byKind: [
+          { kind: "contact", total: 3, unread: 1 },
+          { kind: "training_application", total: 1, unread: 0 },
+        ],
+        byStatus: [{ value: "new", count: 2 }],
+        latest: [],
+        trend: [{ date: "2026-12-17", count: 4 }],
+        weekly: [
+          {
+            week: "2026-11-09",
+            total: 1,
+            byKind: [{ kind: "contact", count: 1 }],
+          },
+          {
+            week: "2026-11-16",
+            total: 3,
+            byKind: [
+              { kind: "contact", count: 2 },
+              { kind: "training_application", count: 1 },
+            ],
+          },
+        ],
+      },
+    });
+
+    renderDashboard(["inbox.manage"]);
+
+    expect(
+      await screen.findByRole("heading", { name: "Évolution des demandes par semaine" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("8 dernières semaines")).toBeInTheDocument();
+    const legend = screen.getByRole("list", { name: "Légende des types de demandes" });
+    expect(await within(legend).findByText("Message de contact")).toBeInTheDocument();
+    expect(within(legend).getByText("Candidature à une formation")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Semaine du 16 novembre 2026 : 3 demandes \(Message de contact : 2, Candidature à une formation : 1\)/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("masque le graphique hebdomadaire sans accès aux demandes", async () => {
+    renderDashboard(["content.edit"]);
+
+    expect(await screen.findByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Évolution des demandes par semaine" }),
+    ).toBeNull();
   });
 });
