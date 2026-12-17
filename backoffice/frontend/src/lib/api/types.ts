@@ -61,6 +61,8 @@ export type DailyCount = Schemas["DailyCount"];
 
 export type Subscriber = Schemas["Subscriber"];
 export type ConsentStats = Schemas["ConsentStats"];
+export type AudienceSource = Schemas["AudienceSource"];
+export type AudienceReport = Schemas["AudienceReport"];
 export type TeamUser = Schemas["TeamUser"];
 export type ActivityEntry = Schemas["ActivityEntry"];
 export type AppNotification = Schemas["AppNotification"];

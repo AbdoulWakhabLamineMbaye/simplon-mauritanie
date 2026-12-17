@@ -126,6 +126,23 @@ describe("contrat OpenAPI (openapi.yaml)", () => {
     expectConformsTo("SubmissionResponse", detail.body);
   });
 
+  it("valide le tableau de bord avec le rapport d'audience contre Dashboard", async () => {
+    const analytics = {
+      visits: 128,
+      pageViews: 420,
+      sources: [{ source: "google / organic", visits: 80 }],
+    };
+    const { app, admin } = await buildTestApp(undefined, {
+      async report() {
+        return analytics;
+      },
+    });
+    const asAdmin = await loginAs(app, admin.email);
+    const dashboard = await asAdmin.get(`${API}/admin/dashboard`).expect(200);
+    expect(dashboard.body.analytics).toEqual(analytics);
+    expectConformsTo("Dashboard", dashboard.body);
+  });
+
   it("valide une erreur de validation contre Error et FieldError", async () => {
     const { app, admin } = await buildTestApp();
     const asAdmin = await loginAs(app, admin.email);

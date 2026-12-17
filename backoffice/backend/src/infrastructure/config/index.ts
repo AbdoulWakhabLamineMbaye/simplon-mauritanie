@@ -8,6 +8,11 @@ const origins = z
   .transform((value) => (value ?? "").split(",").map((origin) => origin.trim().replace(/\/+$/, "")).filter(Boolean))
   .pipe(z.array(z.url()));
 
+const optionalEmail = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().trim().email().optional(),
+);
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -56,17 +61,33 @@ const envSchema = z
     // Vérification anti-robot des formulaires publics (reCAPTCHA v3 ou Cloudflare Turnstile). Vide : désactivée.
     CAPTCHA_SECRET: z.string().optional(),
     CAPTCHA_VERIFY_URL: z.url().default("https://www.google.com/recaptcha/api/siteverify"),
+
+    // Rapport d'audience Google Analytics 4 (Data API) : les trois variables vont ensemble, vides = rapport absent.
+    GA4_PROPERTY_ID: z.string().trim().optional(),
+    GA4_SERVICE_ACCOUNT_EMAIL: optionalEmail,
+    GA4_SERVICE_ACCOUNT_PRIVATE_KEY: z.string().trim().optional(),
   })
   .refine((env) => !env.SMTP_AUTH || (env.SMTP_USERNAME && env.SMTP_PASSWORD), {
     path: ["SMTP_USERNAME"],
     message: "SMTP_USERNAME et SMTP_PASSWORD sont requis quand SMTP_AUTH vaut true",
   })
+  .refine((env) => Boolean(env.GOOGLE_CLIENT_ID?.trim()) === Boolean(env.GOOGLE_CLIENT_SECRET?.trim()), {
+    path: ["GOOGLE_CLIENT_ID"],
+    message: "GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sont requis ensemble (connexion Google)",
+  })
   .refine(
-    (env) =>
-      Boolean(env.GOOGLE_CLIENT_ID?.trim()) === Boolean(env.GOOGLE_CLIENT_SECRET?.trim()),
+    (env) => {
+      const count = [
+        env.GA4_PROPERTY_ID,
+        env.GA4_SERVICE_ACCOUNT_EMAIL,
+        env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY,
+      ].filter((value) => Boolean(value?.trim())).length;
+      return count === 0 || count === 3;
+    },
     {
-      path: ["GOOGLE_CLIENT_ID"],
-      message: "GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sont requis ensemble (connexion Google)",
+      path: ["GA4_PROPERTY_ID"],
+      message:
+        "GA4_PROPERTY_ID, GA4_SERVICE_ACCOUNT_EMAIL et GA4_SERVICE_ACCOUNT_PRIVATE_KEY sont requis ensemble (rapport d'audience GA4)",
     },
   );
 
@@ -87,6 +108,10 @@ export const env = {
   CAPTCHA_SECRET: parsed.data.CAPTCHA_SECRET?.trim() || undefined,
   GOOGLE_CLIENT_ID: parsed.data.GOOGLE_CLIENT_ID?.trim() || undefined,
   GOOGLE_CLIENT_SECRET: parsed.data.GOOGLE_CLIENT_SECRET?.trim() || undefined,
+  GA4_PROPERTY_ID: parsed.data.GA4_PROPERTY_ID?.trim() || undefined,
+  GA4_SERVICE_ACCOUNT_EMAIL: parsed.data.GA4_SERVICE_ACCOUNT_EMAIL?.trim() || undefined,
+  GA4_SERVICE_ACCOUNT_PRIVATE_KEY:
+    parsed.data.GA4_SERVICE_ACCOUNT_PRIVATE_KEY?.trim() || undefined,
 };
 
 /** Origines autorisées à appeler l'API depuis un navigateur. */

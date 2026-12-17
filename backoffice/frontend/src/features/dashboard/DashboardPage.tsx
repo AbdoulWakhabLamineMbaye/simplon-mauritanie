@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FileText, Inbox, Mail, MailOpen, Plus } from "lucide-react";
+import { Eye, FileText, Inbox, Mail, MailOpen, MousePointerClick, Plus } from "lucide-react";
 
 import {
   Badge,
@@ -22,7 +22,7 @@ import { errorMessage } from "@/lib/api/client";
 import type { SubmissionKind } from "@/lib/api/types";
 import { COLLECTIONS, findCollection, type CollectionDefinition } from "@/lib/collections";
 import { DEADLINE_ALERT_DAYS, deadlineAlerts, type DeadlineAlert } from "@/lib/deadline-alerts";
-import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
+import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import { contentListQuery, dashboardQuery, submissionsMetaQuery } from "@/lib/queries";
 import { displayName, hasPermission, useCurrentUser } from "@/lib/session";
 
@@ -89,7 +89,7 @@ export function DashboardPage() {
         onRetry={() => void dashboard.refetch()}
       />
     );
-  const { content, submissions, newsletter } = dashboard.data;
+  const { content, submissions, newsletter, analytics } = dashboard.data;
 
   // Une ligne par collection affichée au tableau de bord, dans l'ordre du menu.
   const contentRows: ContentStatusRow[] = Object.entries(content).flatMap(([name, counts]) => {
@@ -218,6 +218,84 @@ export function DashboardPage() {
           Icon={FileText}
         />
       </div>
+
+      {analytics && (
+        <Panel
+          title="Rapport d’audience"
+          actions={
+            <span className="text-sm text-muted-foreground">
+              Google Analytics 4 · 30 derniers jours
+            </span>
+          }
+        >
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-border bg-background p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-muted-foreground">Visites</p>
+                  <MousePointerClick
+                    className="size-4 shrink-0 text-brand-green"
+                    aria-hidden="true"
+                  />
+                </div>
+                <p className="mt-3 text-3xl font-extrabold tabular-nums text-foreground">
+                  {formatNumber(analytics.visits)}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">Sessions sur 30 jours</p>
+              </div>
+              <div className="rounded-xl border border-border bg-background p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-muted-foreground">Pages vues</p>
+                  <Eye className="size-4 shrink-0 text-brand-green" aria-hidden="true" />
+                </div>
+                <p className="mt-3 text-3xl font-extrabold tabular-nums text-foreground">
+                  {formatNumber(analytics.pageViews)}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">Sur 30 jours</p>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">Sources</h3>
+              {analytics.sources.length > 0 ? (
+                <ul className="mt-3 space-y-3">
+                  {analytics.sources.map((source) => {
+                    const share =
+                      analytics.visits > 0
+                        ? Math.min(100, Math.round((source.visits / analytics.visits) * 100))
+                        : 0;
+                    return (
+                      <li key={source.source}>
+                        <div className="flex items-baseline justify-between gap-3 text-sm">
+                          <span
+                            className="truncate font-medium text-foreground"
+                            title={source.source}
+                          >
+                            {source.source}
+                          </span>
+                          <span className="shrink-0 tabular-nums text-muted-foreground">
+                            {formatNumber(source.visits)}
+                          </span>
+                        </div>
+                        <div
+                          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
+                          aria-hidden="true"
+                        >
+                          <div
+                            className="h-full rounded-full bg-brand-green"
+                            style={{ width: `${share}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">Aucune source sur la période.</p>
+              )}
+            </div>
+          </div>
+        </Panel>
+      )}
 
       {submissions && (
         <div className="grid gap-6 lg:grid-cols-3">

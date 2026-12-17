@@ -16,6 +16,10 @@ import { MysqlAccountActivationRepository } from "./infrastructure/database/user
 import { MysqlPasswordResetRepository } from "./infrastructure/database/users/MysqlPasswordResetRepository.js";
 import { MysqlSessionRepository } from "./infrastructure/database/users/MysqlSessionRepository.js";
 import { MysqlUserRepository } from "./infrastructure/database/users/MysqlUserRepository.js";
+import {
+  DisabledGa4AudienceAnalytics,
+  Ga4AudienceAnalytics,
+} from "./infrastructure/analytics/Ga4AudienceAnalytics.js";
 import { createSmtpMailer } from "./infrastructure/mail/SmtpMailer.js";
 import { DisabledCaptchaVerifier, SiteverifyCaptchaVerifier } from "./infrastructure/security/CaptchaVerifiers.js";
 import {
@@ -72,6 +76,14 @@ const app = createApp({
   attachmentRepository,
   subscriberRepository: new MysqlSubscriberRepository(pool),
   consentRepository: new MysqlCookieConsentRepository(pool),
+  audienceAnalytics:
+    env.GA4_PROPERTY_ID && env.GA4_SERVICE_ACCOUNT_EMAIL && env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY
+      ? new Ga4AudienceAnalytics({
+          propertyId: env.GA4_PROPERTY_ID,
+          clientEmail: env.GA4_SERVICE_ACCOUNT_EMAIL,
+          privateKey: env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY,
+        })
+      : new DisabledGa4AudienceAnalytics(),
   imageStorage: new LocalImageStorage(uploadsDirectory),
   documentStorage: new LocalDocumentStorage(uploadsDirectory),
   videoStorage: new LocalVideoStorage(uploadsDirectory),

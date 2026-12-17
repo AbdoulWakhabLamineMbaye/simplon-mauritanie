@@ -76,7 +76,7 @@ Tout formulaire accepte `website` (piège à robots, à laisser vide), `captchaT
 
 | Route | Permission | Description |
 | --- | --- | --- |
-| `GET /admin/dashboard` | session | Compteurs, tendance des demandes sur 30 jours, demandes récentes, audience selon les droits |
+| `GET /admin/dashboard` | session | Compteurs, tendance des demandes sur 30 jours, demandes récentes, audience selon les droits. Avec `audience.manage`, `analytics` renvoie `{ visits, pageViews, sources: [{ source, visits }] }` sur les 30 derniers jours (Google Analytics 4), ou `null` si GA4 n'est pas configuré |
 | `GET /admin/pages` | `content.edit` | Catalogue : pages, sections, état, `editable` |
 | `GET · PUT /admin/pages/:page/sections/:key` | `content.edit` (+ `settings.manage` pour `global` et `legal`) | Modèle et contenu ; `PUT { content, status }` |
 | `GET · POST /admin/<collection>` | `content.edit` | Liste `{ <pluriel>: [...] }`, création `{ <singulier>: {...} }` |

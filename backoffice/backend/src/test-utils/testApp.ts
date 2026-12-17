@@ -13,6 +13,8 @@ import {
   testimonialNotFound,
   trainingNotFound,
 } from "../domain/errors/DomainError.js";
+import type { AudienceAnalytics } from "../domain/services/audience/AudienceAnalytics.js";
+import { DisabledGa4AudienceAnalytics } from "../infrastructure/analytics/Ga4AudienceAnalytics.js";
 import type { User } from "../domain/entities/users/User.js";
 import { createApp, type AppDependencies, type ContentRepositories } from "../main.js";
 import { buildUser, TEST_PASSWORD } from "./factories/user.factory.js";
@@ -65,7 +67,10 @@ export function inMemoryContent(users: InMemoryUserRepository): ContentRepositor
 }
 
 /** Application complète branchée sur des dépôts en mémoire, avec un compte de chaque rôle. */
-export async function buildTestApp(googleOAuth?: AppDependencies["googleOAuth"]) {
+export async function buildTestApp(
+  googleOAuth?: AppDependencies["googleOAuth"],
+  audienceAnalytics: AudienceAnalytics = new DisabledGa4AudienceAnalytics(),
+) {
   const superAdmin = await buildUser({ role: "super_admin" });
   const admin = await buildUser({ role: "admin" });
   const editor = await buildUser({ role: "editor" });
@@ -99,6 +104,7 @@ export async function buildTestApp(googleOAuth?: AppDependencies["googleOAuth"])
     attachmentRepository,
     subscriberRepository,
     consentRepository,
+    audienceAnalytics,
     mailer,
     captcha,
     googleOAuth: googleOAuth ?? {
@@ -129,6 +135,7 @@ export async function buildTestApp(googleOAuth?: AppDependencies["googleOAuth"])
     attachmentRepository,
     subscriberRepository,
     consentRepository,
+    audienceAnalytics,
     sectionRepository,
     trainingCategoryRepository,
     content,

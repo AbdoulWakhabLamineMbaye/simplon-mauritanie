@@ -654,6 +654,21 @@ components:
       properties:
         date: { type: string, format: date, description: Jour UTC (AAAA-MM-JJ). }
         count: { type: integer }
+    AudienceSource:
+      type: object
+      required: [source, visits]
+      properties:
+        source: { type: string, examples: ["google / organic"] }
+        visits: { type: integer, description: Sessions attribuées à cette source. }
+    AudienceReport:
+      type: object
+      required: [visits, pageViews, sources]
+      properties:
+        visits: { type: integer, description: Visites (sessions) sur les 30 derniers jours. }
+        pageViews: { type: integer, description: Pages vues sur les 30 derniers jours. }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/AudienceSource" }
     SubmissionStats:
       type: object
       required: [total, unread, byKind, byStatus, breakdowns]
@@ -673,7 +688,7 @@ components:
             items: { $ref: "#/components/schemas/SubmissionStatsRow" }
     Dashboard:
       type: object
-      required: [content, submissions, newsletter]
+      required: [content, submissions, newsletter, analytics]
       properties:
         content:
           type: object
@@ -709,6 +724,11 @@ components:
               properties:
                 activeSubscribers: { type: integer }
             - { type: "null" }
+        analytics:
+          anyOf:
+            - $ref: "#/components/schemas/AudienceReport"
+            - { type: "null" }
+          description: Rapport Google Analytics 4 des 30 derniers jours ; null sans audience.manage ou si GA4 n'est pas configuré.
     Subscriber:
       type: object
       required: [id, email, isActive, source, unsubscribedAt, createdAt]

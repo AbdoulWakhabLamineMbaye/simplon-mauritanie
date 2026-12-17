@@ -3211,6 +3211,19 @@ export interface components {
             date: string;
             count: number;
         };
+        AudienceSource: {
+            /** @example google / organic */
+            source: string;
+            /** @description Sessions attribuées à cette source. */
+            visits: number;
+        };
+        AudienceReport: {
+            /** @description Visites (sessions) sur les 30 derniers jours. */
+            visits: number;
+            /** @description Pages vues sur les 30 derniers jours. */
+            pageViews: number;
+            sources: components["schemas"]["AudienceSource"][];
+        };
         SubmissionStats: {
             total: number;
             unread: number;
@@ -3238,6 +3251,8 @@ export interface components {
             newsletter: {
                 activeSubscribers: number;
             } | null;
+            /** @description Rapport Google Analytics 4 des 30 derniers jours ; null sans audience.manage ou si GA4 n'est pas configuré. */
+            analytics: components["schemas"]["AudienceReport"] | null;
         };
         Subscriber: {
             /** Format: uuid */

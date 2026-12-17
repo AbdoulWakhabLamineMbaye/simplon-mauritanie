@@ -31,6 +31,7 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
 
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import type { Permission } from "@/lib/api/types";
+import { formatNumber } from "@/lib/format";
 import { sessionQuery } from "@/lib/session";
 
 function renderDashboard(permissions: Permission[]) {
@@ -71,6 +72,7 @@ beforeEach(() => {
     },
     submissions: null,
     newsletter: null,
+    analytics: null,
   });
 });
 
@@ -245,5 +247,54 @@ describe("échéances proches (tableau de bord)", () => {
       expect.stringContaining("Offre dans 2 jours"),
       expect.stringContaining("Rentrée dans 5 jours"),
     ]);
+  });
+});
+
+describe("rapport d’audience Google Analytics 4 (tableau de bord)", () => {
+  it("affiche les visites, les pages vues et les sources des 30 derniers jours", async () => {
+    dashboardGetMock.mockResolvedValue({
+      content: {},
+      submissions: null,
+      newsletter: null,
+      analytics: {
+        visits: 1234,
+        pageViews: 5678,
+        sources: [
+          { source: "google / organic", visits: 900 },
+          { source: "(direct) / (none)", visits: 334 },
+        ],
+      },
+    });
+
+    renderDashboard(["audience.manage"]);
+
+    expect(await screen.findByRole("heading", { name: "Rapport d’audience" })).toBeInTheDocument();
+    expect(screen.getByText("Google Analytics 4 · 30 derniers jours")).toBeInTheDocument();
+    expect(screen.getByText("Visites")).toBeInTheDocument();
+    const numberPattern = (value: number) => new RegExp(formatNumber(value).replace(/\s/g, "\\s"));
+    expect(screen.getByText(numberPattern(1234))).toBeInTheDocument();
+    expect(screen.getByText("Pages vues")).toBeInTheDocument();
+    expect(screen.getByText(numberPattern(5678))).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sources" })).toBeInTheDocument();
+    expect(screen.getByText("google / organic")).toBeInTheDocument();
+    expect(screen.getByText("900")).toBeInTheDocument();
+    expect(screen.getByText("(direct) / (none)")).toBeInTheDocument();
+    expect(screen.getByText("334")).toBeInTheDocument();
+  });
+
+  it("masque le rapport quand GA4 n’est pas configuré et gère une liste de sources vide", async () => {
+    renderDashboard(["audience.manage"]);
+    expect(await screen.findByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Rapport d’audience" })).toBeNull();
+
+    dashboardGetMock.mockResolvedValue({
+      content: {},
+      submissions: null,
+      newsletter: null,
+      analytics: { visits: 0, pageViews: 0, sources: [] },
+    });
+    renderDashboard(["audience.manage"]);
+    expect(await screen.findByRole("heading", { name: "Rapport d’audience" })).toBeInTheDocument();
+    expect(screen.getByText("Aucune source sur la période.")).toBeInTheDocument();
   });
 });
