@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { FileText, Inbox, Mail, MailOpen, Plus } from "lucide-react";
 
@@ -20,9 +20,10 @@ import {
 } from "@/features/dashboard/DashboardCharts";
 import { errorMessage } from "@/lib/api/client";
 import type { SubmissionKind } from "@/lib/api/types";
-import { COLLECTIONS, type CollectionDefinition } from "@/lib/collections";
-import { formatRelative } from "@/lib/format";
-import { dashboardQuery, submissionsMetaQuery } from "@/lib/queries";
+import { COLLECTIONS, findCollection, type CollectionDefinition } from "@/lib/collections";
+import { DEADLINE_ALERT_DAYS, deadlineAlerts, type DeadlineAlert } from "@/lib/deadline-alerts";
+import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
+import { contentListQuery, dashboardQuery, submissionsMetaQuery } from "@/lib/queries";
 import { displayName, hasPermission, useCurrentUser } from "@/lib/session";
 
 // Correspondance entre les compteurs de l'API et les collections du back-office.
@@ -36,11 +37,26 @@ const COUNTED: Record<string, string> = {
   jobOffers: "offres",
 };
 
+const INTAKES = findCollection("rentrees")!;
+const JOB_OFFERS = findCollection("offres")!;
+
 /** Libellé du raccourci de création : « Nouvelle actualité », « Nouveau projet », « Nouvel album »… */
 function createActionLabel(collection: CollectionDefinition): string {
   if (collection.article === "une") return `Nouvelle ${collection.singular}`;
   const elides = /^[aeiouàâäéèêëîïôöùûüh]/i.test(collection.singular);
   return `${elides ? "Nouvel" : "Nouveau"} ${collection.singular}`;
+}
+
+function deadlineBadgeLabel(daysLeft: number): string {
+  if (daysLeft <= 0) return "Aujourd’hui";
+  if (daysLeft === 1) return "Demain";
+  return `Dans ${daysLeft} jours`;
+}
+
+function formatClosingDate(kind: DeadlineAlert["kind"], value: string): string {
+  if (kind === "intake") return formatDateTime(value);
+  // Une date sans heure (« 2026-12-20 ») se lit à midi pour éviter un décalage de jour selon le fuseau.
+  return formatDate(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value);
 }
 
 /** Tableau de bord : contenus publiés, demandes à traiter et audience, selon les droits de l'utilisateur. */
@@ -50,6 +66,14 @@ export function DashboardPage() {
   const meta = useQuery({
     ...submissionsMetaQuery(),
     enabled: Boolean(dashboard.data?.submissions),
+  });
+  const canManageContent = hasPermission(user, "content.edit");
+  // Les dates de clôture ne sont pas dans les compteurs : on réutilise le cache des listes.
+  const [intakes, offers] = useQueries({
+    queries: [
+      { ...contentListQuery(INTAKES), enabled: canManageContent },
+      { ...contentListQuery(JOB_OFFERS), enabled: canManageContent },
+    ],
   });
   const kindLabel = (kind: SubmissionKind) =>
     meta.data?.kinds.find((item) => item.kind === kind)?.label ?? kind;
@@ -80,6 +104,9 @@ export function DashboardPage() {
   const quickActions = COLLECTIONS.filter((collection) =>
     hasPermission(user, collection.editPermission),
   );
+  const alerts = canManageContent
+    ? deadlineAlerts(intakes.data ?? [], offers.data ?? [], new Date())
+    : [];
 
   return (
     <div className="space-y-8">
@@ -87,6 +114,42 @@ export function DashboardPage() {
         title={`Bonjour ${user.firstName || displayName(user)} 👋`}
         description="Vue d’ensemble du site, des demandes reçues et de l’audience."
       />
+
+      {alerts.length > 0 && (
+        <Panel
+          title="Échéances proches"
+          actions={
+            <span className="text-sm text-muted-foreground">
+              Rentrées ouvertes et offres qui expirent dans les {DEADLINE_ALERT_DAYS} jours
+            </span>
+          }
+        >
+          <ul className="divide-y divide-border">
+            {alerts.map((alert) => (
+              <li key={`${alert.collection}-${alert.id}`}>
+                <Link
+                  to="/contenus/$collection/$id"
+                  params={{ collection: alert.collection, id: alert.id }}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Badge>{alert.kindLabel}</Badge>
+                      <span className="font-semibold">{alert.title}</span>
+                    </span>
+                    <span className="mt-1 block text-sm text-muted-foreground">
+                      Clôture le {formatClosingDate(alert.kind, alert.closesAtValue)}
+                    </span>
+                  </span>
+                  <Badge tone={alert.daysLeft <= 2 ? "accent" : "pending"}>
+                    {deadlineBadgeLabel(alert.daysLeft)}
+                  </Badge>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       {quickActions.length > 0 && (
         <Panel title="Actions rapides">

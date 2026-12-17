@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { dashboardGetMock } = vi.hoisted(() => ({
+const { dashboardGetMock, contentListMock } = vi.hoisted(() => ({
   dashboardGetMock: vi.fn(),
+  contentListMock: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -24,6 +25,7 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
   return {
     ...actual,
     dashboardApi: { ...actual.dashboardApi, get: dashboardGetMock },
+    contentApi: { ...actual.contentApi, list: contentListMock },
   };
 });
 
@@ -54,7 +56,10 @@ function renderDashboard(permissions: Permission[]) {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-17T12:00:00.000Z"));
   vi.clearAllMocks();
+  contentListMock.mockResolvedValue([]);
   dashboardGetMock.mockResolvedValue({
     content: {
       articles: { published: 4, draft: 1 },
@@ -67,6 +72,10 @@ beforeEach(() => {
     submissions: null,
     newsletter: null,
   });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("raccourcis d'actions fréquentes (tableau de bord)", () => {
@@ -106,6 +115,8 @@ describe("raccourcis d'actions fréquentes (tableau de bord)", () => {
     expect(await screen.findByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Actions rapides" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Nouvelle|Nouveau/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Échéances proches" })).toBeNull();
+    expect(contentListMock).not.toHaveBeenCalled();
   });
 
   it("réserve les raccourcis de réglages à la permission correspondante", async () => {
@@ -114,5 +125,125 @@ describe("raccourcis d'actions fréquentes (tableau de bord)", () => {
     expect(
       await screen.findByRole("link", { name: "Nouveau pop-up ou diapositive" }),
     ).toHaveAttribute("href", "/contenus/promotions/nouveau");
+  });
+});
+
+describe("échéances proches (tableau de bord)", () => {
+  it("met en avant les rentrées ouvertes et les offres qui expirent dans les 7 jours", async () => {
+    contentListMock.mockImplementation(async (path: string) => {
+      if (path === "intakes") {
+        return [
+          {
+            id: "intake-soon",
+            title: "Rentrée février",
+            status: "published",
+            applicationOpensAt: "2026-12-01T00:00:00.000Z",
+            applicationClosesAt: "2026-12-22T12:00:00.000Z",
+          },
+          {
+            id: "intake-boundary",
+            title: "Rentrée limite",
+            status: "published",
+            applicationOpensAt: "2026-12-01T00:00:00.000Z",
+            applicationClosesAt: "2026-12-24T12:00:00.000Z",
+          },
+          {
+            id: "intake-late",
+            title: "Rentrée tardive",
+            status: "published",
+            applicationOpensAt: "2026-12-01T00:00:00.000Z",
+            applicationClosesAt: "2026-12-25T12:00:00.000Z",
+          },
+          {
+            id: "intake-upcoming",
+            title: "Rentrée à venir",
+            status: "published",
+            applicationOpensAt: "2026-12-20T00:00:00.000Z",
+            applicationClosesAt: "2026-12-22T12:00:00.000Z",
+          },
+          {
+            id: "intake-closed",
+            title: "Rentrée fermée",
+            status: "published",
+            applicationOpensAt: "2026-11-01T00:00:00.000Z",
+            applicationClosesAt: "2026-12-16T23:59:00.000Z",
+          },
+        ];
+      }
+      if (path === "job-offers") {
+        return [
+          {
+            id: "offer-today",
+            title: "Chargé de projet",
+            status: "published",
+            deadline: "2026-12-17",
+          },
+          { id: "offer-soon", title: "Formateur web", status: "published", deadline: "2026-12-20" },
+          { id: "offer-late", title: "Offre janvier", status: "published", deadline: "2026-12-25" },
+        ];
+      }
+      return [];
+    });
+
+    renderDashboard(["content.edit"]);
+
+    expect(await screen.findByRole("heading", { name: "Échéances proches" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Rentrée février/ })).toHaveAttribute(
+      "href",
+      "/contenus/rentrees/intake-soon",
+    );
+    expect(screen.getByRole("link", { name: /Chargé de projet/ })).toHaveAttribute(
+      "href",
+      "/contenus/offres/offer-today",
+    );
+    expect(screen.getByRole("link", { name: /Formateur web/ })).toHaveAttribute(
+      "href",
+      "/contenus/offres/offer-soon",
+    );
+    expect(screen.getByRole("link", { name: /Rentrée limite/ })).toBeInTheDocument();
+    expect(screen.getByText("Dans 7 jours")).toBeInTheDocument();
+    expect(screen.getByText("Aujourd’hui")).toBeInTheDocument();
+    expect(screen.getByText(/Clôture le 22 déc. 2026/)).toBeInTheDocument();
+    expect(screen.getByText("Clôture le 20 déc. 2026")).toBeInTheDocument();
+
+    expect(screen.queryByText("Rentrée tardive")).toBeNull();
+    expect(screen.queryByText("Rentrée à venir")).toBeNull();
+    expect(screen.queryByText("Rentrée fermée")).toBeNull();
+    expect(screen.queryByText("Offre janvier")).toBeNull();
+  });
+
+  it("trie les échéances de la plus proche à la plus lointaine", async () => {
+    contentListMock.mockImplementation(async (path: string) =>
+      path === "intakes"
+        ? [
+            {
+              id: "intake-1",
+              title: "Rentrée dans 5 jours",
+              status: "published",
+              applicationOpensAt: "2026-12-01T00:00:00.000Z",
+              applicationClosesAt: "2026-12-22T10:00:00.000Z",
+            },
+          ]
+        : path === "job-offers"
+          ? [
+              {
+                id: "offer-1",
+                title: "Offre dans 2 jours",
+                status: "published",
+                deadline: "2026-12-19",
+              },
+            ]
+          : [],
+    );
+
+    renderDashboard(["content.edit"]);
+
+    const panel = await screen.findByRole("heading", { name: "Échéances proches" });
+    const links = screen.getAllByRole("link", { name: /Clôture le/ });
+    expect(panel).toBeInTheDocument();
+    expect(links.map((link) => link.textContent)).toEqual([
+      expect.stringContaining("Offre dans 2 jours"),
+      expect.stringContaining("Rentrée dans 5 jours"),
+    ]);
   });
 });
