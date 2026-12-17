@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FileText, Inbox, Mail, MailOpen } from "lucide-react";
+import { FileText, Inbox, Mail, MailOpen, Plus } from "lucide-react";
 
 import {
   Badge,
@@ -10,6 +10,7 @@ import {
   Panel,
   StatTile,
 } from "@/components/shared/ui-kit";
+import { Button } from "@/components/ui/button";
 import {
   ContentStatusChart,
   SubmissionsByKindChart,
@@ -19,10 +20,10 @@ import {
 } from "@/features/dashboard/DashboardCharts";
 import { errorMessage } from "@/lib/api/client";
 import type { SubmissionKind } from "@/lib/api/types";
-import { COLLECTIONS } from "@/lib/collections";
+import { COLLECTIONS, type CollectionDefinition } from "@/lib/collections";
 import { formatRelative } from "@/lib/format";
 import { dashboardQuery, submissionsMetaQuery } from "@/lib/queries";
-import { displayName, useCurrentUser } from "@/lib/session";
+import { displayName, hasPermission, useCurrentUser } from "@/lib/session";
 
 // Correspondance entre les compteurs de l'API et les collections du back-office.
 const COUNTED: Record<string, string> = {
@@ -34,6 +35,13 @@ const COUNTED: Record<string, string> = {
   partners: "partenaires",
   jobOffers: "offres",
 };
+
+/** Libellé du raccourci de création : « Nouvelle actualité », « Nouveau projet », « Nouvel album »… */
+function createActionLabel(collection: CollectionDefinition): string {
+  if (collection.article === "une") return `Nouvelle ${collection.singular}`;
+  const elides = /^[aeiouàâäéèêëîïôöùûüh]/i.test(collection.singular);
+  return `${elides ? "Nouvel" : "Nouveau"} ${collection.singular}`;
+}
 
 /** Tableau de bord : contenus publiés, demandes à traiter et audience, selon les droits de l'utilisateur. */
 export function DashboardPage() {
@@ -68,6 +76,10 @@ export function DashboardPage() {
   });
   const publishedTotal = contentRows.reduce((sum, row) => sum + row.published, 0);
   const draftTotal = contentRows.reduce((sum, row) => sum + row.draft, 0);
+  // Un raccourci par collection que la personne peut créer, sans appel supplémentaire.
+  const quickActions = COLLECTIONS.filter((collection) =>
+    hasPermission(user, collection.editPermission),
+  );
 
   return (
     <div className="space-y-8">
@@ -75,6 +87,37 @@ export function DashboardPage() {
         title={`Bonjour ${user.firstName || displayName(user)} 👋`}
         description="Vue d’ensemble du site, des demandes reçues et de l’audience."
       />
+
+      {quickActions.length > 0 && (
+        <Panel title="Actions rapides">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {quickActions.map((collection) => {
+              const Icon = collection.Icon;
+              return (
+                <Button
+                  key={collection.key}
+                  asChild
+                  variant="outline"
+                  className="h-auto justify-start whitespace-normal rounded-xl px-4 py-3 text-left"
+                >
+                  <Link
+                    to="/contenus/$collection/$id"
+                    params={{ collection: collection.key, id: "nouveau" }}
+                  >
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-accent-soft text-brand-accent">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1 font-semibold">
+                      {createActionLabel(collection)}
+                    </span>
+                    <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                </Button>
+              );
+            })}
+          </div>
+        </Panel>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {submissions && (
