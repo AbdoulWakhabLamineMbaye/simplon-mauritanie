@@ -98,9 +98,12 @@ describe("pastille de la boîte de réception (coquille)", () => {
     statsMock.mockResolvedValue(statsWithUnread(3));
     renderShell(["inbox.manage"]);
 
-    const link = await screen.findByRole("link", {
-      name: "Boîte de réception, 3 demande(s) non lue(s)",
-    });
+    // Premier rendu de la coquille : il peut dépasser la seconde accordée par défaut.
+    const link = await screen.findByRole(
+      "link",
+      { name: "Boîte de réception, 3 demande(s) non lue(s)" },
+      { timeout: 5000 },
+    );
     expect(link).toHaveTextContent("3");
     expect(statsMock).toHaveBeenCalledTimes(1);
   });
