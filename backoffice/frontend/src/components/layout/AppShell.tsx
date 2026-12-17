@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, ExternalLink, LogOut, Menu, Moon, Sun } from "lucide-react";
+import {
+  Bell,
+  ChevronsLeft,
+  ChevronsRight,
+  ExternalLink,
+  LogOut,
+  Menu,
+  Moon,
+  Sun,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -14,17 +23,28 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { CommandPalette } from "@/components/layout/CommandPalette";
 import { SessionExpiryWarning } from "@/components/layout/SessionExpiryWarning";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { authApi, notificationsApi } from "@/lib/api/endpoints";
 import { formatRelative, SITE_URL } from "@/lib/format";
 import { NAVIGATION } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
-import { notificationsQuery } from "@/lib/queries";
+import { notificationsQuery, unreadSubmissionsQuery } from "@/lib/queries";
+import { storeSidebarCollapsed, storedSidebarCollapsed } from "@/lib/sidebar";
 import { displayName, hasPermission, ROLE_LABELS, useCurrentUser } from "@/lib/session";
 import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-function Brand() {
+function Brand({ collapsed = false }: { collapsed?: boolean }) {
+  if (collapsed) {
+    return (
+      <span className="font-heading text-xl font-extrabold leading-none text-white">
+        s<span className="text-brand-accent">.</span>
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-baseline gap-1.5 font-heading leading-none">
       <span className="text-xl font-extrabold text-white">
@@ -35,8 +55,40 @@ function Brand() {
   );
 }
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+/** Libellé d'une icône du menu replié, au survol comme au focus. */
+function MenuTooltip({
+  label,
+  collapsed,
+  children,
+}: {
+  label: string;
+  collapsed: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      {collapsed && (
+        <TooltipContent side="right" sideOffset={8}>
+          {label}
+        </TooltipContent>
+      )}
+    </Tooltip>
+  );
+}
+
+function SidebarNav({
+  onNavigate,
+  collapsed = false,
+}: {
+  onNavigate?: () => void;
+  /** Mode icônes (grand écran uniquement) : libellés masqués visuellement mais gardés pour les lecteurs d'écran et en infobulle. */
+  collapsed?: boolean;
+}) {
   const user = useCurrentUser();
+  // Sans `inbox.manage`, l'entrée est masquée et l'API refuserait le compteur : pas d'appel.
+  const unreadSubmissions = useQuery(unreadSubmissionsQuery(hasPermission(user, "inbox.manage")));
+  const unreadCount = unreadSubmissions.data?.unread ?? 0;
   return (
     <nav aria-label="Menu du back-office" className="space-y-6">
       {NAVIGATION.map((group) => {
@@ -46,23 +98,56 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         if (items.length === 0) return null;
         return (
           <div key={group.label}>
-            <p className="px-3 text-xs font-bold uppercase tracking-wider text-white/45">
-              {group.label}
-            </p>
+            {collapsed ? (
+              <p className="sr-only">{group.label}</p>
+            ) : (
+              <p className="px-3 text-xs font-bold uppercase tracking-wider text-white/45">
+                {group.label}
+              </p>
+            )}
             <ul className="mt-2 space-y-1">
-              {items.map(({ to, label, Icon }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    onClick={onNavigate}
-                    activeOptions={{ exact: to === "/" }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green"
-                  >
-                    <Icon aria-hidden="true" className="size-4 shrink-0" />
-                    {label}
-                  </Link>
-                </li>
-              ))}
+              {items.map(({ to, label, Icon, showUnreadBadge }) => {
+                const badge = showUnreadBadge ? unreadCount : 0;
+                return (
+                  <li key={to}>
+                    <MenuTooltip label={label} collapsed={collapsed}>
+                      <Link
+                        to={to}
+                        onClick={onNavigate}
+                        activeOptions={{ exact: to === "/" }}
+                        aria-label={
+                          badge > 0 ? `${label}, ${badge} demande(s) non lue(s)` : undefined
+                        }
+                        className={cn(
+                          "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green",
+                          collapsed && "justify-center px-2",
+                        )}
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className={cn("shrink-0", collapsed ? "size-5" : "size-4")}
+                        />
+                        <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>
+                          {label}
+                        </span>
+                        {badge > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "flex items-center justify-center rounded-full bg-brand-accent font-bold text-white tabular-nums",
+                              collapsed
+                                ? "absolute right-1 top-1 min-w-5 px-1 text-[10px] leading-4"
+                                : "ml-auto min-w-6 px-1.5 text-[11px] leading-5",
+                            )}
+                          >
+                            {badge > 99 ? "99+" : badge}
+                          </span>
+                        )}
+                      </Link>
+                    </MenuTooltip>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         );
@@ -224,58 +309,118 @@ function UserMenu() {
 /** Gabarit de l'espace connecté : menu latéral, barre supérieure et contenu de la page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Repli du menu latéral (grand écran), relu dès le premier rendu puis mémorisé entre les visites.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(storedSidebarCollapsed);
   const user = useCurrentUser();
+  const toggleLabel = sidebarCollapsed ? "Déplier le menu" : "Replier le menu";
+
+  function toggleSidebar() {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    storeSidebarCollapsed(next);
+  }
 
   return (
-    <div className="min-h-screen bg-muted/40 dark:bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 overflow-y-auto bg-primary px-4 py-6 lg:block dark:bg-sidebar">
-        <Link to="/" className="mb-8 block px-3" aria-label="Tableau de bord">
-          <Brand />
-        </Link>
-        <SidebarNav />
-      </aside>
-      <div className="lg:pl-72">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="mr-auto lg:hidden"
-                aria-label="Ouvrir le menu"
-              >
-                <Menu className="size-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="w-80 overflow-y-auto bg-primary px-4 py-6 text-white"
+    <TooltipProvider delayDuration={0}>
+      <div className="min-h-screen bg-muted/40 dark:bg-background">
+        <SkipLink />
+        <aside
+          className={cn(
+            "fixed inset-y-0 left-0 z-30 hidden flex-col overflow-y-auto bg-primary py-6 transition-[width] duration-200 lg:flex dark:bg-sidebar",
+            sidebarCollapsed ? "w-20 px-2" : "w-72 px-4",
+          )}
+        >
+          <MenuTooltip label="Tableau de bord" collapsed={sidebarCollapsed}>
+            <Link
+              to="/"
+              className={cn("mb-8", sidebarCollapsed ? "flex justify-center px-0" : "block px-3")}
+              aria-label="Tableau de bord"
             >
-              <SheetTitle className="mb-8 px-3">
-                <Brand />
-              </SheetTitle>
-              <SidebarNav onNavigate={() => setMenuOpen(false)} />
-            </SheetContent>
-          </Sheet>
-
-          <div className="flex items-center gap-1">
-            {SITE_URL && (
-              <Button variant="ghost" size="sm" asChild>
-                <a href={SITE_URL} target="_blank" rel="noreferrer">
-                  <ExternalLink className="size-4" /> Voir le site
-                </a>
-              </Button>
-            )}
-            <ThemeButton />
-            {hasPermission(user, "inbox.manage") && <NotificationBell />}
-            <UserMenu />
+              <Brand collapsed={sidebarCollapsed} />
+            </Link>
+          </MenuTooltip>
+          <div className="flex-1">
+            <SidebarNav collapsed={sidebarCollapsed} />
           </div>
-        </header>
+          <div className="mt-6 border-t border-white/10 pt-4">
+            <MenuTooltip label={toggleLabel} collapsed={sidebarCollapsed}>
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-expanded={!sidebarCollapsed}
+                aria-label={toggleLabel}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+                  sidebarCollapsed && "justify-center px-2",
+                )}
+              >
+                {sidebarCollapsed ? (
+                  <ChevronsRight aria-hidden="true" className="size-5 shrink-0" />
+                ) : (
+                  <ChevronsLeft aria-hidden="true" className="size-5 shrink-0" />
+                )}
+                <span className={sidebarCollapsed ? "sr-only" : undefined}>{toggleLabel}</span>
+              </button>
+            </MenuTooltip>
+          </div>
+        </aside>
+        <div
+          className={cn(
+            "transition-[padding] duration-200",
+            sidebarCollapsed ? "lg:pl-20" : "lg:pl-72",
+          )}
+        >
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="mr-auto lg:hidden"
+                  aria-label="Ouvrir le menu"
+                >
+                  <Menu className="size-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                className="w-80 overflow-y-auto bg-primary px-4 py-6 text-white"
+              >
+                <SheetTitle className="mb-8 px-3">
+                  <Brand />
+                </SheetTitle>
+                <SidebarNav onNavigate={() => setMenuOpen(false)} />
+              </SheetContent>
+            </Sheet>
 
-        <SessionExpiryWarning />
+            <CommandPalette />
 
-        <main className="mx-auto max-w-7xl px-4 py-8 lg:px-8">{children}</main>
+            <div className="flex items-center gap-1">
+              {SITE_URL && (
+                <Button variant="ghost" size="sm" asChild>
+                  <a href={SITE_URL} target="_blank" rel="noreferrer">
+                    <ExternalLink className="size-4" />
+                    <span className="max-sm:sr-only">Voir le site</span>
+                  </a>
+                </Button>
+              )}
+              <ThemeButton />
+              {hasPermission(user, "inbox.manage") && <NotificationBell />}
+              <UserMenu />
+            </div>
+          </header>
+
+          <SessionExpiryWarning />
+
+          <main
+            id="contenu"
+            tabIndex={-1}
+            className="mx-auto max-w-7xl px-4 py-8 outline-none lg:px-8"
+          >
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }

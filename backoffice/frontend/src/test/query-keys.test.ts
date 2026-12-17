@@ -12,6 +12,7 @@ import {
   submissionDetailQuery,
   submissionStatsQuery,
   submissionsMetaQuery,
+  unreadSubmissionsQuery,
 } from "@/lib/queries";
 
 describe("queryKeys", () => {
@@ -53,12 +54,22 @@ describe("queryKeys", () => {
     expect(submissionStatsQuery("contact").queryKey).toEqual(
       queryKeys.submissions.stats("contact"),
     );
+    // La pastille de la coquille partage la clé des statistiques générales :
+    // l'ouverture d'une demande, qui invalide `statsAll()`, la met à jour.
+    expect(unreadSubmissionsQuery(true).queryKey).toEqual(queryKeys.submissions.stats());
+    expect(unreadSubmissionsQuery(true).queryKey.slice(0, 2)).toEqual(
+      queryKeys.submissions.statsAll(),
+    );
     expect(activationQuery(undefined).queryKey).toEqual(queryKeys.activation.pending(undefined));
   });
 
   it("conserve les options propres à certaines requêtes", () => {
     expect(submissionsMetaQuery().staleTime).toBe(Infinity);
     expect(notificationsQuery().refetchInterval).toBe(60_000);
+    expect(unreadSubmissionsQuery(true).refetchInterval).toBe(60_000);
+    expect(unreadSubmissionsQuery(true).enabled).toBe(true);
+    expect(unreadSubmissionsQuery(false).enabled).toBe(false);
+    expect(unreadSubmissionsQuery(false).refetchInterval).toBe(false);
     expect(activationQuery(undefined).retry).toBe(false);
   });
 });

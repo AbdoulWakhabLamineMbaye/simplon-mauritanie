@@ -4,6 +4,7 @@ import { LoginPage } from "@/features/auth/AuthPages";
 import { safeInternalPath } from "@/lib/auth-redirect";
 import { isGoogleError, type GoogleError } from "@/lib/google-errors";
 import { sessionQuery } from "@/lib/session";
+import { pageTitle } from "@/lib/page-title";
 
 export const Route = createFileRoute("/connexion")({
   validateSearch: (
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/connexion")({
     if (session?.user) throw redirect({ to: safeInternalPath(search.redirect) });
     return { googleEnabled: session?.googleLoginEnabled ?? false };
   },
+  head: () => ({ meta: [{ title: pageTitle("Connexion") }] }),
   component: function RouteComponent() {
     const { redirect, expired, error } = Route.useSearch();
     const { googleEnabled } = Route.useRouteContext();

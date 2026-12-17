@@ -21,6 +21,8 @@ export interface NavItem {
   Icon: LucideIcon;
   /** Masqué si l'utilisateur n'a pas cette permission (le serveur refuse de toute façon). */
   permission?: Permission;
+  /** Pastille du nombre de demandes non lues dans la coquille (boîte de réception uniquement). */
+  showUnreadBadge?: boolean;
 }
 
 export interface NavGroup {
@@ -55,7 +57,13 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Demandes reçues",
     items: [
-      { to: "/demandes", label: "Boîte de réception", Icon: Inbox, permission: "inbox.manage" },
+      {
+        to: "/demandes",
+        label: "Boîte de réception",
+        Icon: Inbox,
+        permission: "inbox.manage",
+        showUnreadBadge: true,
+      },
       {
         to: "/demandes/statistiques",
         label: "Statistiques",

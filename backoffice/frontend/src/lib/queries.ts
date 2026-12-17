@@ -93,6 +93,20 @@ export const submissionStatsQuery = (kind?: SubmissionKind) =>
     queryFn: () => submissionsApi.stats(kind),
   });
 
+/**
+ * Compteur de la pastille « Boîte de réception » de la coquille.
+ * Même clé que les statistiques sans type : l'ouverture d'une demande invalide
+ * `statsAll()` et met donc la pastille à jour ; le rafraîchissement périodique
+ * (comme la cloche) capte les demandes arrivées entre-temps.
+ */
+export const unreadSubmissionsQuery = (enabled: boolean) =>
+  queryOptions({
+    queryKey: queryKeys.submissions.stats(),
+    queryFn: () => submissionsApi.stats(),
+    enabled,
+    refetchInterval: enabled ? 60_000 : false,
+  });
+
 export const notificationsQuery = () =>
   queryOptions({
     queryKey: queryKeys.notifications.all(),

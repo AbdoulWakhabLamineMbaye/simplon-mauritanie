@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { PASSWORD_RULE, isValidPassword } from "@/lib/password";
 
 import { PasswordStrength } from "@/components/forms/PasswordStrength";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { FieldError } from "@/components/shared/ui-kit";
 import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ function AuthLayout({
 }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
+      <SkipLink />
       <div className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden="true"
@@ -53,13 +55,17 @@ function AuthLayout({
           Espace réservé à l’équipe Simplon Mauritanie.
         </p>
       </div>
-      <div className="flex items-center justify-center p-6">
+      <main
+        id="contenu"
+        tabIndex={-1}
+        className="flex items-center justify-center p-6 outline-none"
+      >
         <div className="w-full max-w-md">
           <h1 className="text-3xl font-extrabold text-foreground">{title}</h1>
           {description && <p className="mt-2 text-muted-foreground">{description}</p>}
           <div className="mt-8">{children}</div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

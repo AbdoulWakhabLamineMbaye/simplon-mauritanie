@@ -4,6 +4,7 @@ import { RequirePermission } from "@/components/layout/RequirePermission";
 import { InboxPage, type InboxSearch } from "@/features/inbox/InboxFeature";
 import { SUBMISSION_KINDS } from "@/lib/api/types";
 import { readChoice, readFlag, readPage, readText } from "@/lib/filters";
+import { pageTitle } from "@/lib/page-title";
 
 export const Route = createFileRoute("/_app/demandes/")({
   validateSearch: (search: Record<string, unknown>): InboxSearch => {
@@ -23,6 +24,11 @@ export const Route = createFileRoute("/_app/demandes/")({
       ...(page ? { page } : {}),
     };
   },
+  head: ({ match }) => ({
+    meta: [
+      { title: pageTitle(match.search.trashed === true ? "Corbeille" : "Boîte de réception") },
+    ],
+  }),
   component: function RouteComponent() {
     return (
       <RequirePermission permission="inbox.manage">
