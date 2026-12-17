@@ -119,10 +119,9 @@ export function CommandPalette() {
 
   const noRemoteResults = contentGroups.length === 0 && submissionResults.length === 0;
   const isSearching =
-    typing ||
-    (remoteEnabled &&
-      noRemoteResults &&
-      (submissionsQuery.isFetching || contentQueries.some((query) => query.isFetching)));
+    remoteEnabled &&
+    noRemoteResults &&
+    (typing || submissionsQuery.isFetching || contentQueries.some((query) => query.isFetching));
 
   const searchFailed =
     remoteEnabled && (submissionsQuery.isError || contentQueries.some((query) => query.isError));
