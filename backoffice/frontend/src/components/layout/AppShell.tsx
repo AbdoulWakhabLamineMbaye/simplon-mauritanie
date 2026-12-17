@@ -55,6 +55,28 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
   );
 }
 
+/** Libellé d'une icône du menu replié, au survol comme au focus. */
+function MenuTooltip({
+  label,
+  collapsed,
+  children,
+}: {
+  label: string;
+  collapsed: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      {collapsed && (
+        <TooltipContent side="right" sideOffset={8}>
+          {label}
+        </TooltipContent>
+      )}
+    </Tooltip>
+  );
+}
+
 function SidebarNav({
   onNavigate,
   collapsed = false,
@@ -88,54 +110,41 @@ function SidebarNav({
                 const badge = showUnreadBadge ? unreadCount : 0;
                 return (
                   <li key={to}>
-                    {(() => {
-                      const link = (
-                        <Link
-                          to={to}
-                          onClick={onNavigate}
-                          activeOptions={{ exact: to === "/" }}
-                          aria-label={
-                            badge > 0 ? `${label}, ${badge} demande(s) non lue(s)` : undefined
-                          }
-                          className={cn(
-                            "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green",
-                            collapsed && "justify-center px-2",
-                          )}
-                        >
-                          <Icon
+                    <MenuTooltip label={label} collapsed={collapsed}>
+                      <Link
+                        to={to}
+                        onClick={onNavigate}
+                        activeOptions={{ exact: to === "/" }}
+                        aria-label={
+                          badge > 0 ? `${label}, ${badge} demande(s) non lue(s)` : undefined
+                        }
+                        className={cn(
+                          "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white data-[status=active]:bg-brand-green/20 data-[status=active]:text-brand-green",
+                          collapsed && "justify-center px-2",
+                        )}
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className={cn("shrink-0", collapsed ? "size-5" : "size-4")}
+                        />
+                        <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>
+                          {label}
+                        </span>
+                        {badge > 0 && (
+                          <span
                             aria-hidden="true"
-                            className={cn("shrink-0", collapsed ? "size-5" : "size-4")}
-                          />
-                          <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>
-                            {label}
+                            className={cn(
+                              "flex items-center justify-center rounded-full bg-brand-accent font-bold text-white tabular-nums",
+                              collapsed
+                                ? "absolute right-1 top-1 min-w-5 px-1 text-[10px] leading-4"
+                                : "ml-auto min-w-6 px-1.5 text-[11px] leading-5",
+                            )}
+                          >
+                            {badge > 99 ? "99+" : badge}
                           </span>
-                          {badge > 0 && (
-                            <span
-                              aria-hidden="true"
-                              className={cn(
-                                "flex items-center justify-center rounded-full bg-brand-accent font-bold text-white tabular-nums",
-                                collapsed
-                                  ? "absolute right-1 top-1 min-w-5 px-1 text-[10px] leading-4"
-                                  : "ml-auto min-w-6 px-1.5 text-[11px] leading-5",
-                              )}
-                            >
-                              {badge > 99 ? "99+" : badge}
-                            </span>
-                          )}
-                        </Link>
-                      );
-
-                      if (!collapsed) return link;
-
-                      return (
-                        <Tooltip>
-                          <TooltipTrigger asChild>{link}</TooltipTrigger>
-                          <TooltipContent side="right" sideOffset={8}>
-                            {label}
-                          </TooltipContent>
-                        </Tooltip>
-                      );
-                    })()}
+                        )}
+                      </Link>
+                    </MenuTooltip>
                   </li>
                 );
               })}
@@ -303,6 +312,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Repli du menu latéral (grand écran), relu dès le premier rendu puis mémorisé entre les visites.
   const [sidebarCollapsed, setSidebarCollapsed] = useState(storedSidebarCollapsed);
   const user = useCurrentUser();
+  const toggleLabel = sidebarCollapsed ? "Déplier le menu" : "Replier le menu";
 
   function toggleSidebar() {
     const next = !sidebarCollapsed;
@@ -320,66 +330,38 @@ export function AppShell({ children }: { children: ReactNode }) {
             sidebarCollapsed ? "w-20 px-2" : "w-72 px-4",
           )}
         >
-          {(() => {
-            const brandLink = (
-              <Link
-                to="/"
-                className={cn("mb-8", sidebarCollapsed ? "flex justify-center px-0" : "block px-3")}
-                aria-label="Tableau de bord"
-              >
-                <Brand collapsed={sidebarCollapsed} />
-              </Link>
-            );
-
-            if (!sidebarCollapsed) return brandLink;
-
-            return (
-              <Tooltip>
-                <TooltipTrigger asChild>{brandLink}</TooltipTrigger>
-                <TooltipContent side="right" sideOffset={8}>
-                  Tableau de bord
-                </TooltipContent>
-              </Tooltip>
-            );
-          })()}
+          <MenuTooltip label="Tableau de bord" collapsed={sidebarCollapsed}>
+            <Link
+              to="/"
+              className={cn("mb-8", sidebarCollapsed ? "flex justify-center px-0" : "block px-3")}
+              aria-label="Tableau de bord"
+            >
+              <Brand collapsed={sidebarCollapsed} />
+            </Link>
+          </MenuTooltip>
           <div className="flex-1">
             <SidebarNav collapsed={sidebarCollapsed} />
           </div>
           <div className="mt-6 border-t border-white/10 pt-4">
-            {(() => {
-              const label = sidebarCollapsed ? "Déplier le menu" : "Replier le menu";
-              const button = (
-                <button
-                  type="button"
-                  onClick={toggleSidebar}
-                  aria-expanded={!sidebarCollapsed}
-                  aria-label={label}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
-                    sidebarCollapsed && "justify-center px-2",
-                  )}
-                >
-                  {sidebarCollapsed ? (
-                    <ChevronsRight aria-hidden="true" className="size-5 shrink-0" />
-                  ) : (
-                    <ChevronsLeft aria-hidden="true" className="size-5 shrink-0" />
-                  )}
-                  <span className={sidebarCollapsed ? "sr-only" : undefined}>{label}</span>
-                </button>
-              );
-
-              // Même arbre, menu replié ou non : React garde le bouton, et le focus avec lui.
-              return (
-                <Tooltip>
-                  <TooltipTrigger asChild>{button}</TooltipTrigger>
-                  {sidebarCollapsed && (
-                    <TooltipContent side="right" sideOffset={8}>
-                      {label}
-                    </TooltipContent>
-                  )}
-                </Tooltip>
-              );
-            })()}
+            <MenuTooltip label={toggleLabel} collapsed={sidebarCollapsed}>
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-expanded={!sidebarCollapsed}
+                aria-label={toggleLabel}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+                  sidebarCollapsed && "justify-center px-2",
+                )}
+              >
+                {sidebarCollapsed ? (
+                  <ChevronsRight aria-hidden="true" className="size-5 shrink-0" />
+                ) : (
+                  <ChevronsLeft aria-hidden="true" className="size-5 shrink-0" />
+                )}
+                <span className={sidebarCollapsed ? "sr-only" : undefined}>{toggleLabel}</span>
+              </button>
+            </MenuTooltip>
           </div>
         </aside>
         <div
