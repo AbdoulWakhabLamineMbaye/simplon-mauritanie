@@ -368,14 +368,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
               );
 
-              if (!sidebarCollapsed) return button;
-
+              // Même arbre, menu replié ou non : React garde le bouton, et le focus avec lui.
               return (
                 <Tooltip>
                   <TooltipTrigger asChild>{button}</TooltipTrigger>
-                  <TooltipContent side="right" sideOffset={8}>
-                    {label}
-                  </TooltipContent>
+                  {sidebarCollapsed && (
+                    <TooltipContent side="right" sideOffset={8}>
+                      {label}
+                    </TooltipContent>
+                  )}
                 </Tooltip>
               );
             })()}

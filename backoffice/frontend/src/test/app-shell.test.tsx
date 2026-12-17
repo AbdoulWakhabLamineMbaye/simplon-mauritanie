@@ -192,12 +192,14 @@ describe("menu latéral repliable (coquille)", () => {
     expect(asideAndContent().aside.className).toContain("w-72");
     expect(asideAndContent().content.className).toContain("lg:pl-72");
 
+    toggle.focus();
     fireEvent.click(toggle);
 
     expect(screen.getByRole("button", { name: "Déplier le menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
+    expect(screen.getByRole("button", { name: "Déplier le menu" })).toHaveFocus();
     expect(asideAndContent().aside.className).toContain("w-20");
     expect(asideAndContent().content.className).toContain("lg:pl-20");
     expect(asideAndContent().content.className).not.toContain("lg:pl-72");
