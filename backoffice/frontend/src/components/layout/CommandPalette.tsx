@@ -239,29 +239,27 @@ export function CommandPalette() {
             </CommandGroup>
           )}
 
-          {needle.length === 1 && (
-            <div className="px-3 py-2 text-sm text-muted-foreground" role="status">
-              Saisissez au moins {MIN_REMOTE_SEARCH_LENGTH} caractères pour chercher un contenu ou
-              une demande.
-            </div>
-          )}
-
-          {isSearching && (
-            <div className="px-3 py-2 text-sm text-muted-foreground" role="status">
-              Recherche en cours…
-            </div>
-          )}
-
-          {searchFailed && (
-            <div className="px-3 py-2 text-sm text-destructive" role="alert">
-              La recherche n’a pas pu aboutir : certains résultats peuvent manquer.
-            </div>
-          )}
-
           {needle.length !== 1 && !isSearching && !searchFailed && (
             <CommandEmpty>Aucun résultat.</CommandEmpty>
           )}
         </CommandList>
+        {/* Hors de la liste : un `listbox` ne peut contenir que des options et des groupes. */}
+        {needle.length === 1 && (
+          <div className="px-3 py-2 text-sm text-muted-foreground" role="status">
+            Saisissez au moins {MIN_REMOTE_SEARCH_LENGTH} caractères pour chercher un contenu ou une
+            demande.
+          </div>
+        )}
+        {isSearching && (
+          <div className="px-3 py-2 text-sm text-muted-foreground" role="status">
+            Recherche en cours…
+          </div>
+        )}
+        {searchFailed && (
+          <div className="px-3 py-2 text-sm text-destructive" role="alert">
+            La recherche n’a pas pu aboutir : certains résultats peuvent manquer.
+          </div>
+        )}
         <div className="flex items-center gap-4 border-t border-border px-3 py-2 text-xs text-muted-foreground">
           <span>
             <kbd className="font-sans font-semibold">↑↓</kbd> naviguer
