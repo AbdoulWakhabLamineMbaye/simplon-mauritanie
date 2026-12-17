@@ -416,7 +416,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               {SITE_URL && (
                 <Button variant="ghost" size="sm" asChild>
                   <a href={SITE_URL} target="_blank" rel="noreferrer">
-                    <ExternalLink className="size-4" /> Voir le site
+                    <ExternalLink className="size-4" />
+                    <span className="max-sm:sr-only">Voir le site</span>
                   </a>
                 </Button>
               )}
