@@ -57,7 +57,8 @@ Ce document met en regard chaque fonctionnalité des deux projets de refonte de 
 | Consentements cookies : statistiques | Statistiques par catégorie et par version |
 | Journaux d'activité et de sessions | Journal unique : modifications, connexions et déconnexions (adresse IP), filtres, export |
 | Notifications | Cloche + e-mail à chaque demande et nouvel abonné |
-| Rapport Google Analytics | Tableau de bord interne (contenus, demandes, audience) ; rapport GA4 prévu comme extension (port dédié) |
+| Rapport Google Analytics | Tableau de bord interne (contenus, demandes, audience) ; rapport GA4 des 30 derniers jours (visites, pages vues, sources) via le port `AudienceAnalytics`, affiché avec `audience.manage` quand GA4 est configuré |
+| Évolution des demandes | Tableau de bord : demandes reçues par semaine et par type sur les 8 dernières semaines (lundi UTC), barres empilées à couleur fixe par type, légende et infobulle, alimentées par `GET /admin/dashboard` |
 
 ## Améliorations par rapport au Sénégal
 

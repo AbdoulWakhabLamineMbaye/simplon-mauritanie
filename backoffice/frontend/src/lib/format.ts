@@ -1,8 +1,11 @@
+const numberFormat = new Intl.NumberFormat("fr-FR");
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 const dateTimeFormat = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "medium",
   timeStyle: "short",
 });
+
+export const formatNumber = (value: number) => numberFormat.format(value);
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "—";

@@ -18,6 +18,7 @@ import type {
   SubmissionFilter,
   SubmissionRepository,
   SubmissionStats,
+  WeeklyKindCount,
 } from "../../../domain/repositories/submissions/SubmissionRepository.js";
 
 interface SubmissionRow extends RowDataPacket {
@@ -223,6 +224,24 @@ export class MysqlSubmissionRepository implements SubmissionRepository {
       { from },
     );
     return rows.map((row) => ({ date: String(row["date"]), count: Number(row["count"]) }));
+  }
+
+  async countPerWeekByKind(from: Date): Promise<WeeklyKindCount[]> {
+    // Lundi 00:00 UTC de la semaine (WEEKDAY : lundi = 0), puis regroupement par type.
+    const [rows] = await this.pool.execute<RowDataPacket[]>(
+      `SELECT DATE_FORMAT(DATE_SUB(created_at, INTERVAL WEEKDAY(created_at) DAY), '%Y-%m-%d') AS week,
+              kind, COUNT(*) AS count
+       FROM submissions
+       WHERE deleted_at IS NULL AND created_at >= :from
+       GROUP BY week, kind
+       ORDER BY week, kind`,
+      { from },
+    );
+    return rows.map((row) => ({
+      week: String(row["week"]),
+      kind: row["kind"] as SubmissionKind,
+      count: Number(row["count"]),
+    }));
   }
 
   async countBy(kind: SubmissionKind, field: string): Promise<SubmissionCounts> {

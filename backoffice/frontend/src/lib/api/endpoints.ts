@@ -3,6 +3,7 @@ import type {
   ActivityEntry,
   ActivityFilters,
   AppNotification,
+  AudienceReport,
   ConsentStats,
   ContentItem,
   ContentWriteRequest,
@@ -65,6 +66,10 @@ export const profileApi = {
 
 export const dashboardApi = {
   get: () => api.get<Dashboard>("/admin/dashboard"),
+  audience: () =>
+    api
+      .get<{ analytics: AudienceReport | null }>("/admin/dashboard/audience")
+      .then(({ analytics }) => analytics),
 };
 
 export const pagesApi = {

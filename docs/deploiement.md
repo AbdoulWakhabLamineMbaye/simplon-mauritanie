@@ -26,6 +26,7 @@ Le back-office et l'API doivent partager le même domaine enregistré (`*.simplo
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_AUTH`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `MAIL_FROM` | ✓ | Envoi des e-mails (voir [email.md](email.md)) |
 | `SESSION_TTL_HOURS` | | 8 par défaut |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | | Connexion Google du back-office (ensemble ou aucun) ; déclarer chez Google l'URI de retour `PUBLIC_URL/api/v1/auth/google/callback` |
+| `GA4_PROPERTY_ID`, `GA4_SERVICE_ACCOUNT_EMAIL`, `GA4_SERVICE_ACCOUNT_PRIVATE_KEY` | | Rapport d'audience Google Analytics 4 du tableau de bord (ensemble ou aucun) : identifiant numérique de la propriété, compte de service lecteur (Analytics Data API activée) et clé privée PEM (les `\n` littéraux d'un `.env` sont acceptés) |
 | `CAPTCHA_SECRET`, `CAPTCHA_VERIFY_URL` | conseillé | Anti-robot des formulaires |
 
 Les variables des frontends sont décrites dans [frontends.md](frontends.md) ; celles préfixées `VITE_` sont lues **au build** (arguments de l'image Docker).

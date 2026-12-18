@@ -17,6 +17,7 @@ src/
 │   ├── database/            MySQL : migrations SQL, adaptateurs des dépôts, jeu de données initial
 │   ├── storage/             Fichiers sur disque (publics et privés)
 │   ├── mail/                Envoi SMTP (nodemailer) et gabarits d'e-mails
+│   ├── analytics/           Rapport d'audience Google Analytics 4 (Data API, compte de service)
 │   ├── security/            Vérification anti-robot (reCAPTCHA, Turnstile)
 │   └── web/                 Express : contrôleurs, validation des entrées, middlewares
 ├── routes/                  Une déclaration de routes par module, assemblées dans routes/index.ts

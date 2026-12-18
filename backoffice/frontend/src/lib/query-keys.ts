@@ -10,6 +10,11 @@ export const queryKeys = {
   dashboard: {
     current: () => ["dashboard"] as const,
   },
+  audience: {
+    // Racine à part du tableau de bord : les chiffres GA4 ne changent pas quand un contenu,
+    // une demande ou un abonné est modifié, donc l'invalidation du tableau de bord ne doit pas les recharger.
+    report: () => ["audience", "report"] as const,
+  },
   pages: {
     all: () => ["pages"] as const,
     section: (pageId: string, sectionKey: string) => ["section", pageId, sectionKey] as const,

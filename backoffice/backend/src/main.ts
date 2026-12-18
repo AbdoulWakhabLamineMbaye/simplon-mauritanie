@@ -11,6 +11,7 @@ import {
 } from "./application/use-cases/content/CollectionRules.js";
 import { contentUseCases, sluggedContentUseCases } from "./application/use-cases/content/contentModule.js";
 import { TrainingCategoryUseCases } from "./application/use-cases/content/TrainingCategoryUseCases.js";
+import { GetAudienceReportUseCase } from "./application/use-cases/dashboard/GetAudienceReportUseCase.js";
 import { GetDashboardUseCase } from "./application/use-cases/dashboard/GetDashboardUseCase.js";
 import { UploadDocumentUseCase } from "./application/use-cases/media/UploadDocumentUseCase.js";
 import { UploadImageUseCase } from "./application/use-cases/media/UploadImageUseCase.js";
@@ -97,6 +98,7 @@ import type { ImageStorage } from "./domain/services/media/ImageStorage.js";
 import type { VideoStorage } from "./domain/services/media/VideoStorage.js";
 import type { NewsletterMailer } from "./domain/services/newsletter/NewsletterMailer.js";
 import type { NotificationMailer } from "./domain/services/notifications/NotificationMailer.js";
+import type { AudienceAnalytics } from "./domain/services/audience/AudienceAnalytics.js";
 import type { CaptchaVerifier } from "./domain/services/security/CaptchaVerifier.js";
 import type { GoogleIdTokenVerifier, GoogleOAuthClient } from "./domain/services/security/GoogleOAuth.js";
 import type { SubmissionMailer } from "./domain/services/submissions/SubmissionMailer.js";
@@ -181,6 +183,8 @@ export interface AppDependencies {
   attachmentRepository: AttachmentRepository;
   subscriberRepository: SubscriberRepository;
   consentRepository: CookieConsentRepository;
+  /** Rapport d'audience GA4 : adaptateur réel configuré dans index.ts, double en mémoire dans les tests. */
+  audienceAnalytics: AudienceAnalytics;
   mailer: AccountMailer & NotificationMailer & SubmissionMailer & NewsletterMailer;
   captcha: CaptchaVerifier;
   /** Connexion Google : adaptateurs construits par le point d'entrée (`index.ts`), comme le captcha. */
@@ -428,6 +432,7 @@ export function createApp(deps: AppDependencies): Express {
       deps.submissionRepository,
       deps.subscriberRepository,
     ),
+    new GetAudienceReportUseCase(deps.audienceAnalytics),
   );
 
   const uploadController = new UploadController(

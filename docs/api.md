@@ -76,7 +76,8 @@ Tout formulaire accepte `website` (piège à robots, à laisser vide), `captchaT
 
 | Route | Permission | Description |
 | --- | --- | --- |
-| `GET /admin/dashboard` | session | Compteurs, tendance des demandes sur 30 jours, demandes récentes, audience selon les droits |
+| `GET /admin/dashboard` | session | Compteurs, tendance des demandes sur 30 jours et évolution par semaine et par type sur 8 semaines, demandes récentes, audience selon les droits |
+| `GET /admin/dashboard/audience` | `audience.manage` | Rapport Google Analytics 4 des 30 derniers jours : `{ analytics: { visits, pageViews, sources: [{ source, visits }] } }`, ou `{ analytics: null }` si GA4 n'est pas configuré ou indisponible. Servi à part pour que la lenteur de Google ne retarde pas le tableau de bord |
 | `GET /admin/pages` | `content.edit` | Catalogue : pages, sections, état, `editable` |
 | `GET · PUT /admin/pages/:page/sections/:key` | `content.edit` (+ `settings.manage` pour `global` et `legal`) | Modèle et contenu ; `PUT { content, status }` |
 | `GET · POST /admin/<collection>` | `content.edit` | Liste `{ <pluriel>: [...] }`, création `{ <singulier>: {...} }` |

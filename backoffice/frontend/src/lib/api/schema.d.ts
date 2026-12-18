@@ -1467,6 +1467,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/dashboard/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rapport d'audience Google Analytics 4 du tableau de bord (30 derniers jours) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AudienceReportResponse"];
+                    };
+                };
+                401: components["responses"]["Error"];
+                403: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pages": {
         parameters: {
             query?: never;
@@ -3211,6 +3249,34 @@ export interface components {
             date: string;
             count: number;
         };
+        SubmissionKindCount: {
+            kind: components["schemas"]["SubmissionKind"];
+            count: number;
+        };
+        WeeklySubmissionStats: {
+            /**
+             * Format: date
+             * @description Lundi de la semaine UTC (AAAA-MM-JJ).
+             */
+            week: string;
+            /** @description Demandes actives reçues pendant la semaine. */
+            total: number;
+            /** @description Types ayant reçu au moins une demande cette semaine. */
+            byKind: components["schemas"]["SubmissionKindCount"][];
+        };
+        AudienceSource: {
+            /** @example google / organic */
+            source: string;
+            /** @description Sessions attribuées à cette source. */
+            visits: number;
+        };
+        AudienceReport: {
+            /** @description Visites (sessions) sur les 30 derniers jours. */
+            visits: number;
+            /** @description Pages vues sur les 30 derniers jours. */
+            pageViews: number;
+            sources: components["schemas"]["AudienceSource"][];
+        };
         SubmissionStats: {
             total: number;
             unread: number;
@@ -3234,10 +3300,16 @@ export interface components {
                 latest: components["schemas"]["Submission"][];
                 /** @description Demandes reçues par jour sur les 30 derniers jours, jours vides inclus. */
                 trend: components["schemas"]["DailyCount"][];
+                /** @description Demandes reçues par semaine et par type sur les 8 dernières semaines (lundi UTC), semaines vides incluses. */
+                weekly: components["schemas"]["WeeklySubmissionStats"][];
             } | null;
             newsletter: {
                 activeSubscribers: number;
             } | null;
+        };
+        AudienceReportResponse: {
+            /** @description Rapport Google Analytics 4 des 30 derniers jours ; null si GA4 n'est pas configuré ou indisponible. Servi à part du tableau de bord pour ne pas en retarder l'affichage. */
+            analytics: components["schemas"]["AudienceReport"] | null;
         };
         Subscriber: {
             /** Format: uuid */

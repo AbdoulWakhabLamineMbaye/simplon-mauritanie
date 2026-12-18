@@ -47,6 +47,13 @@ export interface DailyCount {
   count: number;
 }
 
+/** Nombre de demandes reçues un type donné pendant une semaine, `week` = lundi AAAA-MM-JJ (UTC). */
+export interface WeeklyKindCount {
+  week: string;
+  kind: SubmissionKind;
+  count: number;
+}
+
 export interface SubmissionStats {
   total: number;
   unread: number;
@@ -73,6 +80,8 @@ export interface SubmissionRepository {
   stats(kind?: SubmissionKind): Promise<SubmissionStats>;
   /** Demandes actives reçues par jour depuis `from` (jours sans demande omis), de la plus ancienne à la plus récente. */
   countPerDay(from: Date): Promise<DailyCount[]>;
+  /** Demandes actives reçues par semaine (lundi UTC) et par type depuis `from`, triées par semaine puis par type. */
+  countPerWeekByKind(from: Date): Promise<WeeklyKindCount[]>;
   /**
    * Répartition des demandes actives d'un type selon un champ de leurs réponses (`data`) ou leur objet.
    * `field` vient d'une liste fermée définie par l'application, jamais des données reçues.
