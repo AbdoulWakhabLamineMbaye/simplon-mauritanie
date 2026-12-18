@@ -101,7 +101,8 @@ function SidebarNav({
             {collapsed ? (
               <p className="sr-only">{group.label}</p>
             ) : (
-              <p className="px-3 text-xs font-bold uppercase tracking-wider text-white/45">
+              // white/55 : 5,2:1 sur le menu (clair) et 6,1:1 (sombre) ; plus discret que les liens (white/75).
+              <p className="px-3 text-xs font-bold uppercase tracking-wider text-white/55">
                 {group.label}
               </p>
             )}
