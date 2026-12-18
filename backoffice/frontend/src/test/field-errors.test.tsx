@@ -367,6 +367,62 @@ describe("SectionEditor", () => {
     await waitFor(() => expect(blockerState.enabled).toBe(true));
   });
 
+  it("affiche l'aperçu de la section et lui envoie la saisie en cours, sans enregistrer", async () => {
+    pageSaveMock.mockClear();
+    pageSectionMock.mockResolvedValue({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable: true,
+        content: { title: "Accueil" },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
+      </QueryClientProvider>,
+    );
+
+    const frame = (await screen.findByTitle(
+      "Aperçu de la section sur le site",
+    )) as HTMLIFrameElement;
+    expect(frame).toHaveAttribute(
+      "src",
+      "http://localhost:5173/apercu-section?page=accueil&section=hero",
+    );
+    const postMessage = vi.spyOn(frame.contentWindow!, "postMessage");
+    fireEvent.load(frame);
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.change(title, { target: { value: "Bienvenue" } });
+
+    await waitFor(() =>
+      expect(postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "smr-section-preview",
+          page: "accueil",
+          section: "hero",
+          content: expect.objectContaining({ title: "Bienvenue" }),
+        }),
+        "http://localhost:5173",
+      ),
+    );
+    expect(pageSaveMock).not.toHaveBeenCalled();
+  });
+
   it("bloque l’enregistrement quand un champ obligatoire est vide", async () => {
     pageSaveMock.mockClear();
     pageSectionMock.mockResolvedValue({

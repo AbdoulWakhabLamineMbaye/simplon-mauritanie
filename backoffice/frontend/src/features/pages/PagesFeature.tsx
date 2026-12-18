@@ -18,6 +18,7 @@ import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";
+import { SectionPreview } from "@/features/pages/SectionPreview";
 import { pagesApi } from "@/lib/api/endpoints";
 import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
@@ -252,6 +253,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
           onChange={updateValues}
         />
       </Panel>
+      <SectionPreview pageId={pageId} sectionKey={sectionKey} values={values} />
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
+import { createContext, useContext } from "react";
 
 import type { PublicPage } from "@/lib/api/types";
 import { filled } from "@/lib/content";
@@ -127,9 +128,18 @@ export function toSiteSettings(page: PublicPage | null): SiteSettings {
   return merged as unknown as SiteSettings;
 }
 
-/** Paramètres du site, chargés par la route racine. */
+/**
+ * Réglages de substitution, pour l'aperçu du back-office : la route d'aperçu y place les réglages
+ * issus de la saisie en cours, sans toucher à ceux chargés par la route racine.
+ */
+const SiteSettingsOverrideContext = createContext<SiteSettings | null>(null);
+
+export const SiteSettingsOverrideProvider = SiteSettingsOverrideContext.Provider;
+
+/** Paramètres du site, chargés par la route racine (sauf substitution d'aperçu). */
 export function useSiteSettings(): SiteSettings {
-  return useRouterState({
+  const override = useContext(SiteSettingsOverrideContext);
+  const fromRoot = useRouterState({
     select: (state) => {
       const root = state.matches.find((match) => match.routeId === "__root__");
       return (
@@ -137,4 +147,5 @@ export function useSiteSettings(): SiteSettings {
       );
     },
   });
+  return override ?? fromRoot;
 }

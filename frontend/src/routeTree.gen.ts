@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActualitesRouteImport } from './routes/actualites'
+import { Route as ApercuSectionRouteImport } from './routes/apercu-section'
 import { Route as CandidaterRouteImport } from './routes/candidater'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -42,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
 const ActualitesRoute = ActualitesRouteImport.update({
   id: '/actualites',
   path: '/actualites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApercuSectionRoute = ApercuSectionRouteImport.update({
+  id: '/apercu-section',
+  path: '/apercu-section',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CandidaterRoute = CandidaterRouteImport.update({
@@ -161,6 +167,7 @@ const LaFabriqueOffresSlugRoute = LaFabriqueOffresSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/apercu-section': typeof ApercuSectionRoute
   '/candidater': typeof CandidaterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -187,6 +194,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/apercu-section': typeof ApercuSectionRoute
   '/candidater': typeof CandidaterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/apercu-section': typeof ApercuSectionRoute
   '/candidater': typeof CandidaterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/actualites'
+    | '/apercu-section'
     | '/candidater'
     | '/contact'
     | '/faq'
@@ -268,6 +278,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/actualites'
+    | '/apercu-section'
     | '/candidater'
     | '/contact'
     | '/faq'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/actualites'
+    | '/apercu-section'
     | '/candidater'
     | '/contact'
     | '/faq'
@@ -321,6 +333,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActualitesRoute: typeof ActualitesRoute
+  ApercuSectionRoute: typeof ApercuSectionRoute
   CandidaterRoute: typeof CandidaterRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
@@ -359,6 +372,13 @@ declare module '@tanstack/react-router' {
       path: '/actualites'
       fullPath: '/actualites'
       preLoaderRoute: typeof ActualitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apercu-section': {
+      id: '/apercu-section'
+      path: '/apercu-section'
+      fullPath: '/apercu-section'
+      preLoaderRoute: typeof ApercuSectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/candidater': {
@@ -521,6 +541,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActualitesRoute: ActualitesRoute,
+  ApercuSectionRoute: ApercuSectionRoute,
   CandidaterRoute: CandidaterRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
