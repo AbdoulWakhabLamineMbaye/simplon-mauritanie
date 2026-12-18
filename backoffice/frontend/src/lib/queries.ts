@@ -33,14 +33,17 @@ export const dashboardQuery = () =>
   queryOptions({
     queryKey: queryKeys.dashboard.current(),
     queryFn: dashboardApi.get,
+    // Compteurs rafraîchis sans recharger la page, à la même cadence que les notifications et la pastille de demandes.
+    refetchInterval: 60_000,
   });
 
-/** Rapport GA4 à part du tableau de bord : sa lenteur ne retarde pas les compteurs, et il bouge peu. */
+/** Rapport GA4 à part du tableau de bord : sa lenteur ne retarde pas les compteurs, et il bouge peu (rafraîchi toutes les 5 minutes, sans marteler Google). */
 export const audienceReportQuery = () =>
   queryOptions({
     queryKey: queryKeys.audience.report(),
     queryFn: dashboardApi.audience,
     staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
   });
 
 export const pagesQuery = () =>

@@ -81,11 +81,12 @@ export function DashboardPage() {
     enabled: Boolean(dashboard.data?.submissions),
   });
   const canManageContent = hasPermission(user, "content.edit");
-  // Les dates de clôture ne sont pas dans les compteurs : on réutilise le cache des listes.
+  // Les dates de clôture ne sont pas dans les compteurs : on réutilise le cache des listes,
+  // rafraîchi à la même cadence pour que le panneau d'échéances reste cohérent avec les compteurs.
   const [intakes, offers] = useQueries({
     queries: [
-      { ...contentListQuery(INTAKES), enabled: canManageContent },
-      { ...contentListQuery(JOB_OFFERS), enabled: canManageContent },
+      { ...contentListQuery(INTAKES), enabled: canManageContent, refetchInterval: 60_000 },
+      { ...contentListQuery(JOB_OFFERS), enabled: canManageContent, refetchInterval: 60_000 },
     ],
   });
   const kindLabel = (kind: SubmissionKind) =>

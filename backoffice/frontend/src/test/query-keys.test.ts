@@ -70,6 +70,8 @@ describe("queryKeys", () => {
 
   it("conserve les options propres à certaines requêtes", () => {
     expect(submissionsMetaQuery().staleTime).toBe(Infinity);
+    // Compteurs du tableau de bord rafraîchis automatiquement, sans recharger la page.
+    expect(dashboardQuery().refetchInterval).toBe(60_000);
     expect(notificationsQuery().refetchInterval).toBe(60_000);
     expect(unreadSubmissionsQuery(true).refetchInterval).toBe(60_000);
     expect(unreadSubmissionsQuery(true).enabled).toBe(true);
@@ -77,5 +79,6 @@ describe("queryKeys", () => {
     expect(unreadSubmissionsQuery(false).refetchInterval).toBe(false);
     expect(activationQuery(undefined).retry).toBe(false);
     expect(audienceReportQuery().staleTime).toBe(5 * 60_000);
+    expect(audienceReportQuery().refetchInterval).toBe(5 * 60_000);
   });
 });
