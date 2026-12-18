@@ -67,6 +67,10 @@
   --color-brand-green-soft: var(--brand-green-soft);
   --color-ice: var(--ice);
   --color-success: var(--success);
+  --color-badge-positive: var(--badge-positive);
+  --color-badge-pending: var(--badge-pending);
+  --color-badge-accent: var(--badge-accent);
+  --color-badge-neutral: var(--badge-neutral);
 }
 
 :root {
@@ -109,6 +113,13 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  /* Texte des badges (`Badge`) : même teinte que leur fond à 15 %, assombrie pour atteindre 4,5:1
+     (WCAG AA), y compris sur une ligne survolée (bg-muted). Les couleurs de marque et des graphiques
+     ne changent pas. */
+  --badge-positive: oklch(0.47 0.14 155);
+  --badge-pending: oklch(0.51 0.179 58.318);
+  --badge-accent: oklch(0.475 0.233 17);
+  --badge-neutral: oklch(0.535 0.046 257.417);
 }
 
 /* Dark theme of the administration: the brand's deep teal, with the brand turquoise as accent. */
@@ -149,6 +160,11 @@
   --sidebar-accent-foreground: oklch(0.97 0.008 200);
   --sidebar-border: oklch(1 0 0 / 9%);
   --sidebar-ring: oklch(0.783 0.097 192.8);
+  /* En sombre, le texte des badges s'éclaircit au lieu de s'assombrir. */
+  --badge-positive: oklch(0.71 0.14 155);
+  --badge-pending: oklch(0.8 0.14 85);
+  --badge-accent: oklch(0.72 0.233 17);
+  --badge-neutral: oklch(0.76 0.03 210);
 }
 
 @layer base {

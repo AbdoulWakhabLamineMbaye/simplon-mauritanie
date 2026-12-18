@@ -62,11 +62,12 @@ export function Panel({
   );
 }
 
+// Fond : la couleur du statut à 15 %. Texte : sa variante `badge-*` (styles.css), qui atteint 4,5:1 sur ce fond.
 const TONES = {
-  positive: "bg-success/15 text-success",
-  pending: "bg-chart-4/15 text-chart-4",
-  accent: "bg-brand-accent/15 text-brand-accent",
-  neutral: "bg-muted text-muted-foreground",
+  positive: "bg-success/15 text-badge-positive",
+  pending: "bg-chart-4/15 text-badge-pending",
+  accent: "bg-brand-accent/15 text-badge-accent",
+  neutral: "bg-muted text-badge-neutral",
 } as const;
 
 export function Badge({
