@@ -25,6 +25,7 @@ import { COLLECTIONS, findCollection, type CollectionDefinition } from "@/lib/co
 import { DEADLINE_ALERT_DAYS, deadlineAlerts, type DeadlineAlert } from "@/lib/deadline-alerts";
 import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import {
+  SLOW_REFRESH_MS,
   audienceReportQuery,
   contentListQuery,
   dashboardQuery,
@@ -82,10 +83,20 @@ export function DashboardPage() {
   });
   const canManageContent = hasPermission(user, "content.edit");
   // Les dates de clôture ne sont pas dans les compteurs : on réutilise le cache des listes.
+  // Les « jours restants » sont recalculés à chaque rafraîchissement des compteurs ; les listes
+  // elles-mêmes changent rarement, d'où une cadence plus lente (listes complètes, non paginées).
   const [intakes, offers] = useQueries({
     queries: [
-      { ...contentListQuery(INTAKES), enabled: canManageContent },
-      { ...contentListQuery(JOB_OFFERS), enabled: canManageContent },
+      {
+        ...contentListQuery(INTAKES),
+        enabled: canManageContent,
+        refetchInterval: SLOW_REFRESH_MS,
+      },
+      {
+        ...contentListQuery(JOB_OFFERS),
+        enabled: canManageContent,
+        refetchInterval: SLOW_REFRESH_MS,
+      },
     ],
   });
   const kindLabel = (kind: SubmissionKind) =>
@@ -95,7 +106,9 @@ export function DashboardPage() {
       ?.label ?? status;
 
   if (dashboard.isPending) return <Loading />;
-  if (dashboard.isError)
+  // Seul l'échec du premier chargement remplace la page : si un rafraîchissement automatique échoue,
+  // les derniers chiffres connus restent affichés.
+  if (dashboard.isLoadingError)
     return (
       <ErrorState
         message={errorMessage(dashboard.error)}

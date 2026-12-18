@@ -29,18 +29,28 @@ import { queryKeys } from "@/lib/query-keys";
  * Les clés d'invalidation par préfixe restent dans `lib/query-keys.ts`.
  */
 
+/** Cadence de rafraîchissement des compteurs et alertes de la coquille (tableau de bord, notifications, pastille). */
+export const LIVE_REFRESH_MS = 60_000;
+/** Cadence lente des données qui bougent peu (rapport GA4, listes complètes du tableau de bord). */
+export const SLOW_REFRESH_MS = 5 * 60_000;
 export const dashboardQuery = () =>
   queryOptions({
     queryKey: queryKeys.dashboard.current(),
     queryFn: dashboardApi.get,
+    // Compteurs rafraîchis sans recharger la page, à la même cadence que les notifications et la pastille de demandes.
+    refetchInterval: LIVE_REFRESH_MS,
   });
 
-/** Rapport GA4 à part du tableau de bord : sa lenteur ne retarde pas les compteurs, et il bouge peu. */
+/**
+ * Rapport GA4 à part du tableau de bord : sa lenteur ne retarde pas les compteurs,
+ * et il bouge peu (rafraîchi toutes les 5 minutes, sans marteler Google).
+ */
 export const audienceReportQuery = () =>
   queryOptions({
     queryKey: queryKeys.audience.report(),
     queryFn: dashboardApi.audience,
-    staleTime: 5 * 60_000,
+    staleTime: SLOW_REFRESH_MS,
+    refetchInterval: SLOW_REFRESH_MS,
   });
 
 export const pagesQuery = () =>
@@ -112,14 +122,14 @@ export const unreadSubmissionsQuery = (enabled: boolean) =>
     queryKey: queryKeys.submissions.stats(),
     queryFn: () => submissionsApi.stats(),
     enabled,
-    refetchInterval: enabled ? 60_000 : false,
+    refetchInterval: enabled ? LIVE_REFRESH_MS : false,
   });
 
 export const notificationsQuery = () =>
   queryOptions({
     queryKey: queryKeys.notifications.all(),
     queryFn: notificationsApi.list,
-    refetchInterval: 60_000,
+    refetchInterval: LIVE_REFRESH_MS,
   });
 
 export const newsletterSubscribersQuery = () =>
