@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { queryKeys } from "@/lib/query-keys";
 import {
+  AUDIENCE_REFRESH_MS,
+  LIVE_REFRESH_MS,
   activationQuery,
   audienceReportQuery,
   contentDetailQuery,
@@ -71,14 +73,14 @@ describe("queryKeys", () => {
   it("conserve les options propres à certaines requêtes", () => {
     expect(submissionsMetaQuery().staleTime).toBe(Infinity);
     // Compteurs du tableau de bord rafraîchis automatiquement, sans recharger la page.
-    expect(dashboardQuery().refetchInterval).toBe(60_000);
-    expect(notificationsQuery().refetchInterval).toBe(60_000);
-    expect(unreadSubmissionsQuery(true).refetchInterval).toBe(60_000);
+    expect(dashboardQuery().refetchInterval).toBe(LIVE_REFRESH_MS);
+    expect(notificationsQuery().refetchInterval).toBe(LIVE_REFRESH_MS);
+    expect(unreadSubmissionsQuery(true).refetchInterval).toBe(LIVE_REFRESH_MS);
     expect(unreadSubmissionsQuery(true).enabled).toBe(true);
     expect(unreadSubmissionsQuery(false).enabled).toBe(false);
     expect(unreadSubmissionsQuery(false).refetchInterval).toBe(false);
     expect(activationQuery(undefined).retry).toBe(false);
-    expect(audienceReportQuery().staleTime).toBe(5 * 60_000);
-    expect(audienceReportQuery().refetchInterval).toBe(5 * 60_000);
+    expect(audienceReportQuery().staleTime).toBe(AUDIENCE_REFRESH_MS);
+    expect(audienceReportQuery().refetchInterval).toBe(AUDIENCE_REFRESH_MS);
   });
 });

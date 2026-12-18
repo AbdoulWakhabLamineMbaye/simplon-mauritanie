@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -39,8 +39,10 @@ import type { Permission } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
 import { sessionQuery } from "@/lib/session";
 
-function renderDashboard(permissions: Permission[]) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function renderDashboard(
+  permissions: Permission[],
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   client.setQueryData(sessionQuery.queryKey, {
     user: {
       id: "u1",
@@ -363,6 +365,40 @@ describe("rapport d’audience Google Analytics 4 (tableau de bord)", () => {
     expect(await screen.findByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
     expect(audienceGetMock).not.toHaveBeenCalled();
     expect(screen.queryByRole("heading", { name: "Rapport d’audience" })).toBeNull();
+  });
+});
+
+describe("rafraîchissement automatique (tableau de bord)", () => {
+  it("garde les compteurs affichés quand un rafraîchissement échoue", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    dashboardGetMock
+      .mockResolvedValueOnce({
+        content: { articles: { published: 4, draft: 1 } },
+        submissions: null,
+        newsletter: null,
+      })
+      // Puis l'API ne répond plus (redémarrage lors d'un déploiement, coupure courte…).
+      .mockRejectedValue(new Error("Service indisponible"));
+    // Même réglage qu'en production (main.tsx) : une seule nouvelle tentative.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 10 } } });
+
+    renderDashboard(["content.edit"], client);
+    expect(await screen.findByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
+
+    await act(() => vi.advanceTimersByTimeAsync(61_000));
+    // Chargement initial + rafraîchissement à 60 s + sa nouvelle tentative.
+    expect(dashboardGetMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Réessayer/ })).toBeNull();
+  });
+
+  it("affiche l'écran d'erreur si le premier chargement échoue", async () => {
+    dashboardGetMock.mockRejectedValue(new Error("Service indisponible"));
+
+    renderDashboard(["content.edit"]);
+
+    expect(await screen.findByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Bonjour Awa/ })).toBeNull();
   });
 });
 
