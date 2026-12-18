@@ -56,7 +56,7 @@ describe("journal d'activité", () => {
 });
 
 describe("tableau de bord", () => {
-  it("compte les contenus pour tous, et ne montre demandes et audience qu'aux administrateurs", async () => {
+  it("compte les contenus pour tous, et ne montre demandes et newsletter qu'aux administrateurs", async () => {
     const { app, admin, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);
     await asEditor.post(`${API}/admin/trainings`).send({ title: "Web", categoryId: "00000000-0000-4000-8000-000000000001", tag: "Certifiante", summary: "Une formation web.", content: [{ type: "paragraph", lead: "", text: "Présentation de la formation." }], duration: "7 mois", location: "Nouakchott", status: "published" }).expect(201);
@@ -162,5 +162,6 @@ describe("tableau de bord", () => {
   it("exige une session", async () => {
     const { app } = await buildTestApp();
     await request(app).get(`${API}/admin/dashboard`).expect(401);
+    await request(app).get(`${API}/admin/dashboard/audience`).expect(401);
   });
 });

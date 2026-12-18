@@ -126,7 +126,7 @@ describe("contrat OpenAPI (openapi.yaml)", () => {
     expectConformsTo("SubmissionResponse", detail.body);
   });
 
-  it("valide le tableau de bord avec le rapport d'audience contre Dashboard", async () => {
+  it("valide le tableau de bord contre Dashboard et le rapport d'audience à part contre AudienceReportResponse", async () => {
     const analytics = {
       visits: 128,
       pageViews: 420,
@@ -139,8 +139,14 @@ describe("contrat OpenAPI (openapi.yaml)", () => {
     });
     const asAdmin = await loginAs(app, admin.email);
     const dashboard = await asAdmin.get(`${API}/admin/dashboard`).expect(200);
-    expect(dashboard.body.analytics).toEqual(analytics);
+    expect(dashboard.body).not.toHaveProperty("analytics");
     expectConformsTo("Dashboard", dashboard.body);
+    expectRouteConforms("/admin/dashboard", dashboard.body);
+
+    const audience = await asAdmin.get(`${API}/admin/dashboard/audience`).expect(200);
+    expect(audience.body).toEqual({ analytics });
+    expectConformsTo("AudienceReportResponse", audience.body);
+    expectRouteConforms("/admin/dashboard/audience", audience.body);
   });
 
   it("valide une erreur de validation contre Error et FieldError", async () => {

@@ -11,6 +11,7 @@ import {
 } from "./application/use-cases/content/CollectionRules.js";
 import { contentUseCases, sluggedContentUseCases } from "./application/use-cases/content/contentModule.js";
 import { TrainingCategoryUseCases } from "./application/use-cases/content/TrainingCategoryUseCases.js";
+import { GetAudienceReportUseCase } from "./application/use-cases/dashboard/GetAudienceReportUseCase.js";
 import { GetDashboardUseCase } from "./application/use-cases/dashboard/GetDashboardUseCase.js";
 import { UploadDocumentUseCase } from "./application/use-cases/media/UploadDocumentUseCase.js";
 import { UploadImageUseCase } from "./application/use-cases/media/UploadImageUseCase.js";
@@ -430,8 +431,8 @@ export function createApp(deps: AppDependencies): Express {
       },
       deps.submissionRepository,
       deps.subscriberRepository,
-      deps.audienceAnalytics,
     ),
+    new GetAudienceReportUseCase(deps.audienceAnalytics),
   );
 
   const uploadController = new UploadController(

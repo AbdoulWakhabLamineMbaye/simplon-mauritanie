@@ -9,6 +9,7 @@ export const queryKeys = {
   },
   dashboard: {
     current: () => ["dashboard"] as const,
+    audience: () => ["dashboard", "audience"] as const,
   },
   pages: {
     all: () => ["pages"] as const,

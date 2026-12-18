@@ -9,7 +9,7 @@ import { logger } from "../utils/logger.js";
 import { API, buildTestApp, loginAs } from "../test-utils/testApp.js";
 
 describe("rapport d'audience GA4 (tableau de bord)", () => {
-  it("affiche les chiffres des 30 derniers jours aux profils qui gèrent l'audience", async () => {
+  it("affiche les chiffres des 30 derniers jours aux profils qui gèrent l'audience, sur l'endpoint dédié", async () => {
     const calls: number[] = [];
     const report = {
       visits: 128,
@@ -24,31 +24,77 @@ describe("rapport d'audience GA4 (tableau de bord)", () => {
     };
     const { app, admin, editor } = await buildTestApp(undefined, audienceAnalytics);
 
-    const forAdmin = (await (await loginAs(app, admin.email)).get(`${API}/admin/dashboard`).expect(200)).body;
-    expect(forAdmin.analytics).toEqual(report);
+    const asAdmin = await loginAs(app, admin.email);
+    const audience = await asAdmin.get(`${API}/admin/dashboard/audience`).expect(200);
+    expect(audience.body).toEqual({ analytics: report });
     expect(calls).toEqual([30]);
 
-    const forEditor = (await (await loginAs(app, editor.email)).get(`${API}/admin/dashboard`).expect(200)).body;
-    expect(forEditor.analytics).toBeNull();
+    // Le rapport ne fait plus partie du tableau de bord : il est servi à part.
+    const dashboard = await asAdmin.get(`${API}/admin/dashboard`).expect(200);
+    expect(dashboard.body).not.toHaveProperty("analytics");
+    expect(dashboard.body.content).toBeDefined();
+    expect(calls).toEqual([30]);
+
+    const forEditor = await (await loginAs(app, editor.email))
+      .get(`${API}/admin/dashboard/audience`)
+      .expect(403);
+    expect(forEditor.body.error.code).toBe("FORBIDDEN");
     expect(calls).toEqual([30]);
   });
 
-  it("ne bloque pas le tableau de bord si GA4 est en panne ou non configuré", async () => {
+  it("répond sans attendre GA4, même quand Google ne répond pas", async () => {
+    const hanging: AudienceAnalytics = { report: () => new Promise(() => {}) };
+    const { app, admin } = await buildTestApp(undefined, hanging);
+    const asAdmin = await loginAs(app, admin.email);
+
+    const dashboard = await asAdmin.get(`${API}/admin/dashboard`).timeout(2000).expect(200);
+    expect(dashboard.body.content).toBeDefined();
+  });
+
+  it("renvoie un rapport null si GA4 est en panne ou non configuré, sans bloquer le tableau de bord", async () => {
     const failing: AudienceAnalytics = {
       async report() {
         throw new Error("GA4 indisponible");
       },
     };
     const { app, admin } = await buildTestApp(undefined, failing);
-    const dashboard = await (await loginAs(app, admin.email)).get(`${API}/admin/dashboard`).expect(200);
-    expect(dashboard.body.analytics).toBeNull();
+    const asAdmin = await loginAs(app, admin.email);
+    const dashboard = await asAdmin.get(`${API}/admin/dashboard`).expect(200);
+    expect(dashboard.body).not.toHaveProperty("analytics");
     expect(dashboard.body.content).toBeDefined();
 
+    const audience = await asAdmin.get(`${API}/admin/dashboard/audience`).expect(200);
+    expect(audience.body).toEqual({ analytics: null });
+
     const unconfigured = await buildTestApp();
-    const withoutGa4 = await (await loginAs(unconfigured.app, unconfigured.admin.email))
-      .get(`${API}/admin/dashboard`)
+    const asUnconfiguredAdmin = await loginAs(unconfigured.app, unconfigured.admin.email);
+    const withoutGa4 = await asUnconfiguredAdmin
+      .get(`${API}/admin/dashboard/audience`)
       .expect(200);
-    expect(withoutGa4.body.analytics).toBeNull();
+    expect(withoutGa4.body).toEqual({ analytics: null });
+  });
+
+  it("journalise une seule fois une panne GA4", async () => {
+    const originalLogError = logger.error;
+    const calls: unknown[][] = [];
+    logger.error = (...args: unknown[]) => {
+      calls.push(args);
+    };
+    try {
+      const { app, admin } = await buildTestApp(undefined, {
+        async report() {
+          throw new Error("Service Google Analytics injoignable.", { cause: new TypeError("fetch failed") });
+        },
+      });
+      const audience = await (await loginAs(app, admin.email))
+        .get(`${API}/admin/dashboard/audience`)
+        .expect(200);
+      expect(audience.body).toEqual({ analytics: null });
+      expect(calls).toHaveLength(1);
+      expect(String(calls[0]?.[0])).toContain("Rapport d’audience Google Analytics 4 indisponible");
+    } finally {
+      logger.error = originalLogError;
+    }
   });
 
   it("sans configuration, l'adaptateur ne renvoie aucun rapport", async () => {
@@ -185,7 +231,7 @@ describe("Ga4AudienceAnalytics", () => {
     });
   });
 
-  it("réutilise le jeton en cache entre deux chargements du tableau de bord", async () => {
+  it("réutilise le jeton en cache entre deux rapports", async () => {
     const { requests, fetchStub } = stubGa4();
     const analytics = build(fetchStub);
 
@@ -198,14 +244,40 @@ describe("Ga4AudienceAnalytics", () => {
 
   it("signale un jeton refusé et une requête GA4 refusée sans exposer la clé", async () => {
     const refusedToken = build(stubGa4({ tokenStatus: 400 }).fetchStub);
-    await expect(refusedToken.report(30)).rejects.toThrow("Jeton Google Analytics refusé (HTTP 400)");
-    expect(logs.join("\n")).toContain("invalid_grant");
-    expect(logs.join("\n")).not.toContain("BEGIN PRIVATE KEY");
+    await expect(refusedToken.report(30)).rejects.toThrow(
+      "Jeton Google Analytics refusé (HTTP 400) : invalid_grant",
+    );
+    // L'adaptateur ne journalise pas : le cas d'usage journalise l'erreur une seule fois.
+    expect(logs).toEqual([]);
 
-    logs = [];
     const refusedReport = build(stubGa4({ reportStatus: 403 }).fetchStub);
-    await expect(refusedReport.report(30)).rejects.toThrow("Requête Google Analytics refusée (HTTP 403)");
-    expect(logs.join("\n")).toContain("PERMISSION_DENIED");
-    expect(logs.join("\n")).not.toContain("BEGIN PRIVATE KEY");
+    const failure = await refusedReport.report(30).catch((cause: unknown) => cause);
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toContain("Requête Google Analytics refusée (HTTP 403)");
+    expect((failure as Error).message).toContain("PERMISSION_DENIED");
+    expect((failure as Error).message).not.toContain("BEGIN PRIVATE KEY");
+    expect(logs).toEqual([]);
+  });
+
+  it("refuse dès le démarrage une clé privée illisible", () => {
+    expect(() =>
+      build(stubGa4().fetchStub, {
+        privateKey: "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----",
+      }),
+    ).toThrow("GA4_SERVICE_ACCOUNT_PRIVATE_KEY n'est pas une clé privée PEM lisible.");
+  });
+
+  it("signale un service injoignable en conservant la cause réseau", async () => {
+    const networkFailure = new TypeError("fetch failed");
+    const fetchStub = (async () => {
+      throw networkFailure;
+    }) as unknown as typeof fetch;
+    const analytics = build(fetchStub);
+
+    const failure = await analytics.report(30).catch((cause: unknown) => cause);
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toBe("Service Google Analytics injoignable.");
+    expect((failure as { cause?: unknown }).cause).toBe(networkFailure);
+    expect(logs).toEqual([]);
   });
 });

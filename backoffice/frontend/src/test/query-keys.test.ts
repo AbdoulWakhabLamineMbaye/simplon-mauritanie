@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { queryKeys } from "@/lib/query-keys";
 import {
   activationQuery,
+  audienceReportQuery,
   contentDetailQuery,
   contentListQuery,
   dashboardQuery,
@@ -42,6 +43,9 @@ describe("queryKeys", () => {
     const collection = { key: "formations", path: "trainings", many: "trainings", one: "training" };
 
     expect(dashboardQuery().queryKey).toEqual(queryKeys.dashboard.current());
+    expect(audienceReportQuery().queryKey).toEqual(queryKeys.dashboard.audience());
+    // Sous la racine du tableau de bord : son invalidation l'emporte aussi.
+    expect(audienceReportQuery().queryKey.slice(0, 1)).toEqual(queryKeys.dashboard.current());
     expect(pagesQuery().queryKey).toEqual(queryKeys.pages.all());
     expect(pageSectionQuery("accueil", "hero").queryKey).toEqual(
       queryKeys.pages.section("accueil", "hero"),
@@ -71,5 +75,6 @@ describe("queryKeys", () => {
     expect(unreadSubmissionsQuery(false).enabled).toBe(false);
     expect(unreadSubmissionsQuery(false).refetchInterval).toBe(false);
     expect(activationQuery(undefined).retry).toBe(false);
+    expect(audienceReportQuery().staleTime).toBe(5 * 60_000);
   });
 });

@@ -3,11 +3,14 @@ import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { dashboardGetMock, contentListMock, submissionsMetaMock } = vi.hoisted(() => ({
-  dashboardGetMock: vi.fn(),
-  contentListMock: vi.fn(),
-  submissionsMetaMock: vi.fn(),
-}));
+const { dashboardGetMock, audienceGetMock, contentListMock, submissionsMetaMock } = vi.hoisted(
+  () => ({
+    dashboardGetMock: vi.fn(),
+    audienceGetMock: vi.fn(),
+    contentListMock: vi.fn(),
+    submissionsMetaMock: vi.fn(),
+  }),
+);
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
@@ -25,7 +28,7 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/endpoints")>();
   return {
     ...actual,
-    dashboardApi: { ...actual.dashboardApi, get: dashboardGetMock },
+    dashboardApi: { ...actual.dashboardApi, get: dashboardGetMock, audience: audienceGetMock },
     contentApi: { ...actual.contentApi, list: contentListMock },
     submissionsApi: { ...actual.submissionsApi, meta: submissionsMetaMock },
   };
@@ -62,6 +65,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-17T12:00:00.000Z"));
   vi.clearAllMocks();
+  audienceGetMock.mockResolvedValue(null);
   contentListMock.mockResolvedValue([]);
   submissionsMetaMock.mockResolvedValue({
     kinds: [
@@ -87,7 +91,6 @@ beforeEach(() => {
     },
     submissions: null,
     newsletter: null,
-    analytics: null,
   });
 });
 
@@ -193,10 +196,20 @@ describe("échéances proches (tableau de bord)", () => {
             id: "offer-today",
             title: "Chargé de projet",
             status: "published",
-            deadline: "2026-12-17",
+            deadline: "2026-12-17T00:00:00.000Z",
           },
-          { id: "offer-soon", title: "Formateur web", status: "published", deadline: "2026-12-20" },
-          { id: "offer-late", title: "Offre janvier", status: "published", deadline: "2026-12-25" },
+          {
+            id: "offer-soon",
+            title: "Formateur web",
+            status: "published",
+            deadline: "2026-12-20T00:00:00.000Z",
+          },
+          {
+            id: "offer-late",
+            title: "Offre janvier",
+            status: "published",
+            deadline: "2026-12-25T00:00:00.000Z",
+          },
         ];
       }
       return [];
@@ -229,6 +242,44 @@ describe("échéances proches (tableau de bord)", () => {
     expect(screen.queryByText("Offre janvier")).toBeNull();
   });
 
+  it("ignore les brouillons, qui ne reçoivent pas de candidatures", async () => {
+    contentListMock.mockImplementation(async (path: string) =>
+      path === "intakes"
+        ? [
+            {
+              id: "intake-draft",
+              title: "Rentrée brouillon",
+              status: "draft",
+              applicationOpensAt: "2026-12-01T00:00:00.000Z",
+              applicationClosesAt: "2026-12-19T12:00:00.000Z",
+            },
+          ]
+        : path === "job-offers"
+          ? [
+              {
+                id: "offer-draft",
+                title: "Offre brouillon",
+                status: "draft",
+                deadline: "2026-12-19T00:00:00.000Z",
+              },
+              {
+                id: "offer-published",
+                title: "Offre publiée",
+                status: "published",
+                deadline: "2026-12-22T00:00:00.000Z",
+              },
+            ]
+          : [],
+    );
+
+    renderDashboard(["content.edit"]);
+
+    expect(await screen.findByRole("heading", { name: "Échéances proches" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Offre publiée/ })).toBeInTheDocument();
+    expect(screen.queryByText("Offre brouillon")).toBeNull();
+    expect(screen.queryByText("Rentrée brouillon")).toBeNull();
+  });
+
   it("trie les échéances de la plus proche à la plus lointaine", async () => {
     contentListMock.mockImplementation(async (path: string) =>
       path === "intakes"
@@ -247,7 +298,7 @@ describe("échéances proches (tableau de bord)", () => {
                 id: "offer-1",
                 title: "Offre dans 2 jours",
                 status: "published",
-                deadline: "2026-12-19",
+                deadline: "2026-12-19T00:00:00.000Z",
               },
             ]
           : [],
@@ -267,18 +318,13 @@ describe("échéances proches (tableau de bord)", () => {
 
 describe("rapport d’audience Google Analytics 4 (tableau de bord)", () => {
   it("affiche les visites, les pages vues et les sources des 30 derniers jours", async () => {
-    dashboardGetMock.mockResolvedValue({
-      content: {},
-      submissions: null,
-      newsletter: null,
-      analytics: {
-        visits: 1234,
-        pageViews: 5678,
-        sources: [
-          { source: "google / organic", visits: 900 },
-          { source: "(direct) / (none)", visits: 334 },
-        ],
-      },
+    audienceGetMock.mockResolvedValue({
+      visits: 1234,
+      pageViews: 5678,
+      sources: [
+        { source: "google / organic", visits: 900 },
+        { source: "(direct) / (none)", visits: 334 },
+      ],
     });
 
     renderDashboard(["audience.manage"]);
@@ -298,19 +344,25 @@ describe("rapport d’audience Google Analytics 4 (tableau de bord)", () => {
   });
 
   it("masque le rapport quand GA4 n’est pas configuré et gère une liste de sources vide", async () => {
-    renderDashboard(["audience.manage"]);
+    const withoutReport = renderDashboard(["audience.manage"]);
     expect(await screen.findByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Rapport d’audience" })).toBeNull();
+    withoutReport.unmount();
 
-    dashboardGetMock.mockResolvedValue({
-      content: {},
-      submissions: null,
-      newsletter: null,
-      analytics: { visits: 0, pageViews: 0, sources: [] },
-    });
+    audienceGetMock.mockResolvedValue({ visits: 0, pageViews: 0, sources: [] });
     renderDashboard(["audience.manage"]);
     expect(await screen.findByRole("heading", { name: "Rapport d’audience" })).toBeInTheDocument();
     expect(screen.getByText("Aucune source sur la période.")).toBeInTheDocument();
+  });
+
+  it("ne demande pas le rapport sans la permission d’audience", async () => {
+    audienceGetMock.mockResolvedValue({ visits: 1, pageViews: 2, sources: [] });
+
+    renderDashboard(["content.edit"]);
+
+    expect(await screen.findByRole("heading", { name: /Bonjour Awa/ })).toBeInTheDocument();
+    expect(audienceGetMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("heading", { name: "Rapport d’audience" })).toBeNull();
   });
 });
 
@@ -319,7 +371,6 @@ describe("évolution des demandes par semaine (tableau de bord)", () => {
     dashboardGetMock.mockResolvedValue({
       content: {},
       newsletter: null,
-      analytics: null,
       submissions: {
         total: 4,
         unread: 1,

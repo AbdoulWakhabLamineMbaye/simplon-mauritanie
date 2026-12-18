@@ -707,7 +707,7 @@ components:
             items: { $ref: "#/components/schemas/SubmissionStatsRow" }
     Dashboard:
       type: object
-      required: [content, submissions, newsletter, analytics]
+      required: [content, submissions, newsletter]
       properties:
         content:
           type: object
@@ -747,11 +747,15 @@ components:
               properties:
                 activeSubscribers: { type: integer }
             - { type: "null" }
+    AudienceReportResponse:
+      type: object
+      required: [analytics]
+      properties:
         analytics:
           anyOf:
             - $ref: "#/components/schemas/AudienceReport"
             - { type: "null" }
-          description: Rapport Google Analytics 4 des 30 derniers jours ; null sans audience.manage ou si GA4 n'est pas configuré.
+          description: Rapport Google Analytics 4 des 30 derniers jours ; null si GA4 n'est pas configuré ou indisponible. Servi à part du tableau de bord pour ne pas en retarder l'affichage.
     Subscriber:
       type: object
       required: [id, email, isActive, source, unsubscribedAt, createdAt]
@@ -1621,6 +1625,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Dashboard" }
         "401": { $ref: "#/components/responses/Error" }
+  /admin/dashboard/audience:
+    get:
+      tags: [Administration]
+      summary: Rapport d'audience Google Analytics 4 du tableau de bord (30 derniers jours)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AudienceReportResponse" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
   /admin/pages:
     get:
       tags: [Administration]

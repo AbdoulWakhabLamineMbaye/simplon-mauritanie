@@ -1467,6 +1467,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/dashboard/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rapport d'audience Google Analytics 4 du tableau de bord (30 derniers jours) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AudienceReportResponse"];
+                    };
+                };
+                401: components["responses"]["Error"];
+                403: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pages": {
         parameters: {
             query?: never;
@@ -3268,7 +3306,9 @@ export interface components {
             newsletter: {
                 activeSubscribers: number;
             } | null;
-            /** @description Rapport Google Analytics 4 des 30 derniers jours ; null sans audience.manage ou si GA4 n'est pas configuré. */
+        };
+        AudienceReportResponse: {
+            /** @description Rapport Google Analytics 4 des 30 derniers jours ; null si GA4 n'est pas configuré ou indisponible. Servi à part du tableau de bord pour ne pas en retarder l'affichage. */
             analytics: components["schemas"]["AudienceReport"] | null;
         };
         Subscriber: {

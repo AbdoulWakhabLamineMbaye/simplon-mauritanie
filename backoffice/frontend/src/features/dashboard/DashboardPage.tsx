@@ -24,7 +24,12 @@ import type { SubmissionKind } from "@/lib/api/types";
 import { COLLECTIONS, findCollection, type CollectionDefinition } from "@/lib/collections";
 import { DEADLINE_ALERT_DAYS, deadlineAlerts, type DeadlineAlert } from "@/lib/deadline-alerts";
 import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
-import { contentListQuery, dashboardQuery, submissionsMetaQuery } from "@/lib/queries";
+import {
+  audienceReportQuery,
+  contentListQuery,
+  dashboardQuery,
+  submissionsMetaQuery,
+} from "@/lib/queries";
 import { displayName, hasPermission, useCurrentUser } from "@/lib/session";
 
 // Correspondance entre les compteurs de l'API et les collections du back-office.
@@ -56,14 +61,21 @@ function deadlineBadgeLabel(daysLeft: number): string {
 
 function formatClosingDate(kind: DeadlineAlert["kind"], value: string): string {
   if (kind === "intake") return formatDateTime(value);
-  // Une date sans heure (« 2026-12-20 ») se lit à midi pour éviter un décalage de jour selon le fuseau.
-  return formatDate(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value);
+  // L'API renvoie le jour de clôture d'une offre à minuit UTC (« 2026-12-20T00:00:00.000Z ») :
+  // on lit ce jour calendaire à midi (local) pour éviter un décalage de jour selon le fuseau.
+  return formatDate(/^\d{4}-\d{2}-\d{2}/.test(value) ? `${value.slice(0, 10)}T12:00:00` : value);
 }
 
 /** Tableau de bord : contenus publiés, demandes à traiter et audience, selon les droits de l'utilisateur. */
 export function DashboardPage() {
   const user = useCurrentUser();
   const dashboard = useQuery(dashboardQuery());
+  // Le rapport GA4 est chargé à part : le reste du tableau de bord s'affiche sans attendre Google.
+  const audience = useQuery({
+    ...audienceReportQuery(),
+    enabled: hasPermission(user, "audience.manage"),
+  });
+  const analytics = audience.data;
   const meta = useQuery({
     ...submissionsMetaQuery(),
     enabled: Boolean(dashboard.data?.submissions),
@@ -90,7 +102,7 @@ export function DashboardPage() {
         onRetry={() => void dashboard.refetch()}
       />
     );
-  const { content, submissions, newsletter, analytics } = dashboard.data;
+  const { content, submissions, newsletter } = dashboard.data;
 
   // Une ligne par collection affichée au tableau de bord, dans l'ordre du menu.
   const contentRows: ContentStatusRow[] = Object.entries(content).flatMap(([name, counts]) => {
@@ -255,7 +267,7 @@ export function DashboardPage() {
                 <p className="mt-1 text-xs text-muted-foreground">Sur 30 jours</p>
               </div>
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-sm font-semibold text-foreground">Sources</h3>
               {analytics.sources.length > 0 ? (
                 <ul className="mt-3 space-y-3">

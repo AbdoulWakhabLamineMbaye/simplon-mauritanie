@@ -35,6 +35,14 @@ export const dashboardQuery = () =>
     queryFn: dashboardApi.get,
   });
 
+/** Rapport GA4 à part du tableau de bord : sa lenteur ne retarde pas les compteurs, et il bouge peu. */
+export const audienceReportQuery = () =>
+  queryOptions({
+    queryKey: queryKeys.dashboard.audience(),
+    queryFn: dashboardApi.audience,
+    staleTime: 5 * 60_000,
+  });
+
 export const pagesQuery = () =>
   queryOptions({
     queryKey: queryKeys.pages.all(),

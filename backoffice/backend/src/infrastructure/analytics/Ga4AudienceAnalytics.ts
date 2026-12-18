@@ -1,8 +1,7 @@
-import { createSign } from "node:crypto";
+import { createPrivateKey, createSign, type KeyObject } from "node:crypto";
 
 import type { AudienceReport, AudienceSource } from "../../domain/entities/audience/AudienceReport.js";
 import type { AudienceAnalytics } from "../../domain/services/audience/AudienceAnalytics.js";
-import { logger } from "../../utils/logger.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const ANALYTICS_API_BASE = "https://analyticsdata.googleapis.com/v1beta";
@@ -82,11 +81,13 @@ function parseSources(report: unknown): AudienceSource[] {
 /**
  * Adaptateur Google Analytics 4 Data API (REST) : compte de service → jeton OAuth2
  * (assertion JWT RS256, mis en cache) → deux rapports `runReport` (totaux et sources).
+ * N'écrit jamais dans le journal : il lève des erreurs (cause comprise), journalisées
+ * une seule fois par le cas d'usage appelant.
  */
 export class Ga4AudienceAnalytics implements AudienceAnalytics {
   private readonly propertyId: string;
   private readonly clientEmail: string;
-  private readonly privateKey: string;
+  private readonly privateKey: KeyObject;
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => Date;
   private readonly tokenUrl: string;
@@ -96,7 +97,12 @@ export class Ga4AudienceAnalytics implements AudienceAnalytics {
   constructor(config: Ga4AudienceConfig) {
     this.propertyId = config.propertyId;
     this.clientEmail = config.clientEmail;
-    this.privateKey = config.privateKey.replaceAll("\\n", "\n");
+    try {
+      this.privateKey = createPrivateKey(config.privateKey.replaceAll("\\n", "\n"));
+    } catch (cause) {
+      // Au démarrage plutôt qu'au premier chargement du tableau de bord, avec la vraie cause.
+      throw new Error("GA4_SERVICE_ACCOUNT_PRIVATE_KEY n'est pas une clé privée PEM lisible.", { cause });
+    }
     this.fetchImpl = config.fetch ?? globalThis.fetch;
     this.now = config.now ?? (() => new Date());
     this.tokenUrl = config.tokenUrl ?? TOKEN_URL;
@@ -158,19 +164,16 @@ export class Ga4AudienceAnalytics implements AudienceAnalytics {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
     } catch (cause) {
-      logger.error("Demande de jeton Google Analytics impossible :", cause);
-      throw new Error("Service Google Analytics injoignable.");
+      throw new Error("Service Google Analytics injoignable.", { cause });
     }
     if (!response.ok) {
       const failure = asRecord(await response.json().catch(() => null));
       const reason = typeof failure?.["error"] === "string" ? ` : ${failure["error"]}` : "";
-      logger.error(`Jeton Google Analytics refusé (HTTP ${response.status})${reason}`);
-      throw new Error(`Jeton Google Analytics refusé (HTTP ${response.status}).`);
+      throw new Error(`Jeton Google Analytics refusé (HTTP ${response.status})${reason}.`);
     }
     const body = asRecord(await response.json().catch(() => null));
     const token = body?.["access_token"];
     if (typeof token !== "string" || !token) {
-      logger.error("Réponse OAuth Google Analytics sans access_token.");
       throw new Error("Réponse Google Analytics invalide.");
     }
     const expiresIn = Number(body?.["expires_in"] ?? JWT_LIFETIME_SECONDS);
@@ -193,15 +196,13 @@ export class Ga4AudienceAnalytics implements AudienceAnalytics {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
     } catch (cause) {
-      logger.error("Requête GA4 Data API impossible :", cause);
-      throw new Error("Service Google Analytics injoignable.");
+      throw new Error("Service Google Analytics injoignable.", { cause });
     }
     if (!response.ok) {
       const failure = asRecord(await response.json().catch(() => null));
       const error = asRecord(failure?.["error"]);
       const reason = typeof error?.["status"] === "string" ? ` : ${error["status"]}` : "";
-      logger.error(`Requête GA4 Data API refusée (HTTP ${response.status})${reason}`);
-      throw new Error(`Requête Google Analytics refusée (HTTP ${response.status}).`);
+      throw new Error(`Requête Google Analytics refusée (HTTP ${response.status})${reason}.`);
     }
     return response.json();
   }

@@ -12,7 +12,7 @@ export interface DeadlineAlert {
   kindLabel: "Rentrée" | "Offre";
   id: string;
   title: string;
-  /** Valeur brute du champ de clôture (datetime pour une rentrée, date pour une offre). */
+  /** Valeur brute du champ de clôture (datetime pour une rentrée, minuit UTC pour une offre). */
   closesAtValue: string;
   closesAt: Date;
   /** Nombre de jours calendaires restants avant la clôture (0 = aujourd'hui). */
@@ -25,16 +25,14 @@ function parseDate(value: unknown): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** Une offre reste ouverte jusqu'à la fin du jour de sa date limite (UTC), comme côté API. */
+/**
+ * Une offre reste ouverte jusqu'à la fin du jour de sa date limite (UTC), comme `isJobOfferOpen`
+ * côté API. L'API renvoie ce jour à minuit UTC (« 2026-12-20T00:00:00.000Z »).
+ */
 function parseDeadline(value: unknown): Date | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  const trimmed = value.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    const [year, month, day] = trimmed.split("-").map(Number) as [number, number, number];
-    const date = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-  return parseDate(trimmed);
+  const date = parseDate(value);
+  date?.setUTCHours(23, 59, 59, 999);
+  return date;
 }
 
 function utcDayNumber(date: Date): number {
@@ -53,10 +51,13 @@ function itemTitle(item: ContentItem): string {
  * ouvertes dont la clôture tombe aujourd'hui ou dans les 7 jours.
  */
 export function deadlineAlerts(
-  intakes: readonly ContentItem[],
-  offers: readonly ContentItem[],
+  allIntakes: readonly ContentItem[],
+  allOffers: readonly ContentItem[],
   now: Date,
 ): DeadlineAlert[] {
+  // Seuls les contenus publiés reçoivent des candidatures (SubmissionPolicies côté API).
+  const intakes = allIntakes.filter((item) => item.status === "published");
+  const offers = allOffers.filter((item) => item.status === "published");
   const nowDay = utcDayNumber(now);
   const alerts: DeadlineAlert[] = [];
 
