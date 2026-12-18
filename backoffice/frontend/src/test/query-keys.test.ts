@@ -43,9 +43,10 @@ describe("queryKeys", () => {
     const collection = { key: "formations", path: "trainings", many: "trainings", one: "training" };
 
     expect(dashboardQuery().queryKey).toEqual(queryKeys.dashboard.current());
-    expect(audienceReportQuery().queryKey).toEqual(queryKeys.dashboard.audience());
-    // Sous la racine du tableau de bord : son invalidation l'emporte aussi.
-    expect(audienceReportQuery().queryKey.slice(0, 1)).toEqual(queryKeys.dashboard.current());
+    expect(audienceReportQuery().queryKey).toEqual(queryKeys.audience.report());
+    // Racine à part du tableau de bord : son invalidation (contenus, demandes, abonnés) ne recharge pas le rapport GA4.
+    expect(audienceReportQuery().queryKey.slice(0, 1)).toEqual(["audience"]);
+    expect(audienceReportQuery().queryKey.slice(0, 1)).not.toEqual(queryKeys.dashboard.current());
     expect(pagesQuery().queryKey).toEqual(queryKeys.pages.all());
     expect(pageSectionQuery("accueil", "hero").queryKey).toEqual(
       queryKeys.pages.section("accueil", "hero"),
