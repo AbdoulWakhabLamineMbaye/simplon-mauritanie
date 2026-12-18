@@ -25,7 +25,7 @@ import { COLLECTIONS, findCollection, type CollectionDefinition } from "@/lib/co
 import { DEADLINE_ALERT_DAYS, deadlineAlerts, type DeadlineAlert } from "@/lib/deadline-alerts";
 import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import {
-  AUDIENCE_REFRESH_MS,
+  SLOW_REFRESH_MS,
   audienceReportQuery,
   contentListQuery,
   dashboardQuery,
@@ -90,12 +90,12 @@ export function DashboardPage() {
       {
         ...contentListQuery(INTAKES),
         enabled: canManageContent,
-        refetchInterval: AUDIENCE_REFRESH_MS,
+        refetchInterval: SLOW_REFRESH_MS,
       },
       {
         ...contentListQuery(JOB_OFFERS),
         enabled: canManageContent,
-        refetchInterval: AUDIENCE_REFRESH_MS,
+        refetchInterval: SLOW_REFRESH_MS,
       },
     ],
   });

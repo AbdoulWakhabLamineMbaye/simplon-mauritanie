@@ -32,8 +32,7 @@ import { queryKeys } from "@/lib/query-keys";
 /** Cadence de rafraîchissement des compteurs et alertes de la coquille (tableau de bord, notifications, pastille). */
 export const LIVE_REFRESH_MS = 60_000;
 /** Cadence lente des données qui bougent peu (rapport GA4, listes complètes du tableau de bord). */
-export const AUDIENCE_REFRESH_MS = 5 * 60_000;
-
+export const SLOW_REFRESH_MS = 5 * 60_000;
 export const dashboardQuery = () =>
   queryOptions({
     queryKey: queryKeys.dashboard.current(),
@@ -50,8 +49,8 @@ export const audienceReportQuery = () =>
   queryOptions({
     queryKey: queryKeys.audience.report(),
     queryFn: dashboardApi.audience,
-    staleTime: AUDIENCE_REFRESH_MS,
-    refetchInterval: AUDIENCE_REFRESH_MS,
+    staleTime: SLOW_REFRESH_MS,
+    refetchInterval: SLOW_REFRESH_MS,
   });
 
 export const pagesQuery = () =>

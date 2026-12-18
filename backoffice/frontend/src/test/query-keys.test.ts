@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { queryKeys } from "@/lib/query-keys";
 import {
-  AUDIENCE_REFRESH_MS,
+  SLOW_REFRESH_MS,
   LIVE_REFRESH_MS,
   activationQuery,
   audienceReportQuery,
@@ -80,7 +80,7 @@ describe("queryKeys", () => {
     expect(unreadSubmissionsQuery(false).enabled).toBe(false);
     expect(unreadSubmissionsQuery(false).refetchInterval).toBe(false);
     expect(activationQuery(undefined).retry).toBe(false);
-    expect(audienceReportQuery().staleTime).toBe(AUDIENCE_REFRESH_MS);
-    expect(audienceReportQuery().refetchInterval).toBe(AUDIENCE_REFRESH_MS);
+    expect(audienceReportQuery().staleTime).toBe(SLOW_REFRESH_MS);
+    expect(audienceReportQuery().refetchInterval).toBe(SLOW_REFRESH_MS);
   });
 });
