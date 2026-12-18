@@ -37,6 +37,9 @@ import { displayName, hasPermission, ROLE_LABELS, useCurrentUser } from "@/lib/s
 import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
+// Fond commun au menu de bureau et au panneau mobile : les contrastes de `SidebarNav` en dépendent.
+const SIDEBAR_BG = "bg-primary dark:bg-sidebar";
+
 function Brand({ collapsed = false }: { collapsed?: boolean }) {
   if (collapsed) {
     return (
@@ -327,7 +330,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SkipLink />
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-30 hidden flex-col overflow-y-auto bg-primary py-6 transition-[width] duration-200 lg:flex dark:bg-sidebar",
+            "fixed inset-y-0 left-0 z-30 hidden flex-col overflow-y-auto py-6 transition-[width] duration-200 lg:flex",
+            SIDEBAR_BG,
             sidebarCollapsed ? "w-20 px-2" : "w-72 px-4",
           )}
         >
@@ -385,7 +389,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-80 overflow-y-auto bg-primary px-4 py-6 text-white"
+                className={cn("w-80 overflow-y-auto px-4 py-6 text-white", SIDEBAR_BG)}
               >
                 <SheetTitle className="mb-8 px-3">
                   <Brand />
