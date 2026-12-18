@@ -4,16 +4,24 @@ import { GraduationCap } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-const { getMock, updateMock, navigateMock, pageSectionMock, pageSaveMock } = vi.hoisted(() => ({
-  getMock: vi.fn(),
-  updateMock: vi.fn(),
-  navigateMock: vi.fn(),
-  pageSectionMock: vi.fn(),
-  pageSaveMock: vi.fn(),
-}));
+const { getMock, updateMock, navigateMock, pageSectionMock, pageSaveMock, blockerState } =
+  vi.hoisted(() => ({
+    getMock: vi.fn(),
+    updateMock: vi.fn(),
+    navigateMock: vi.fn(),
+    pageSectionMock: vi.fn(),
+    pageSaveMock: vi.fn(),
+    // État du blocage demandé par la garde « modifications non enregistrées » au dernier rendu.
+    blockerState: { enabled: undefined as boolean | undefined },
+  }));
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => navigateMock,
+  // Aucun blocage simulé (statut toujours libre), mais on consigne si la garde demande un blocage.
+  useBlocker: (opts: { shouldBlockFn: () => boolean }) => {
+    blockerState.enabled = opts.shouldBlockFn();
+    return { status: "idle" };
+  },
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
   linkOptions: (options: unknown) => options,
 }));
@@ -210,6 +218,17 @@ describe("CollectionEditor", () => {
     expect(await screen.findByText("Le titre est trop court.")).toBeInTheDocument();
   });
 
+  it("signale une saisie non enregistrée après modification d'un champ", async () => {
+    getMock.mockResolvedValue(item);
+    renderEditor();
+
+    const title = await screen.findByLabelText(/^Titre/);
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+
+    fireEvent.change(title, { target: { value: "Formation bureautique avancée" } });
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+  });
+
   it("bloque l’enregistrement quand un champ obligatoire est vide", async () => {
     updateMock.mockClear();
     getMock.mockResolvedValue({ ...item, title: "" });
@@ -311,6 +330,41 @@ describe("SectionEditor", () => {
 
     await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
     expect(await screen.findByText("Le titre est trop court.")).toBeInTheDocument();
+  });
+
+  it("signale une saisie non enregistrée après modification d'un champ", async () => {
+    pageSectionMock.mockResolvedValue({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable: true,
+        content: { title: "Accueil" },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
+      </QueryClientProvider>,
+    );
+
+    const title = await screen.findByLabelText(/^Titre/);
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+
+    fireEvent.change(title, { target: { value: "Bienvenue" } });
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
   });
 
   it("bloque l’enregistrement quand un champ obligatoire est vide", async () => {

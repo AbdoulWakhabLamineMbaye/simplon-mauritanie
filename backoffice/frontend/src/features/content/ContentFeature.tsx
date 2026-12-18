@@ -4,9 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { Check, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { toast } from "sonner";
 
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 import {
@@ -29,6 +31,7 @@ import { PUBLICATION_STATUSES, PUBLICATION_STATUS_LABELS } from "@/lib/api/types
 import { CREATE_DEFAULTS, optionLabel, type CollectionDefinition } from "@/lib/collections";
 import {
   emptyValues,
+  formStateSnapshot,
   toApiValues,
   toFormValues,
   validateFields,
@@ -243,6 +246,9 @@ export function CollectionEditor({
     ...CREATE_DEFAULTS[collection.key],
   }));
   const [status, setStatus] = useState<PublicationStatus>("draft");
+  // Empreinte de l'état chargé (ou des valeurs par défaut à la création, puis enregistré) :
+  // toute différence signale une saisie non enregistrée.
+  const [savedSnapshot, setSavedSnapshot] = useState(() => formStateSnapshot(values, status));
   const contentErrors = useFieldErrors();
 
   const updateValues = (next: FormValues) => {
@@ -252,8 +258,11 @@ export function CollectionEditor({
 
   useEffect(() => {
     if (!existing.data) return;
-    setValues(toFormValues(collection.fields, existing.data));
-    setStatus(existing.data.status);
+    const nextValues = toFormValues(collection.fields, existing.data);
+    const nextStatus = existing.data.status;
+    setValues(nextValues);
+    setStatus(nextStatus);
+    setSavedSnapshot(formStateSnapshot(nextValues, nextStatus));
   }, [existing.data, collection.fields]);
 
   const save = useMutation({
@@ -284,7 +293,11 @@ export function CollectionEditor({
       }
       return { previousItems };
     },
-    onSuccess: async (item, { status: savedStatus }) => {
+    onSuccess: async (item, { values: savedValues, status: savedStatus }) => {
+      const snapshot = formStateSnapshot(savedValues, savedStatus);
+      // À la création, la navigation qui suit doit passer : rendre la nouvelle empreinte avant de naviguer.
+      if (creating) flushSync(() => setSavedSnapshot(snapshot));
+      else setSavedSnapshot(snapshot);
       toast.success(
         savedStatus === "published" ? "Enregistré et publié sur le site." : "Brouillon enregistré.",
       );
@@ -321,6 +334,8 @@ export function CollectionEditor({
   };
   useSaveShortcut(submit);
 
+  const isDirty = formStateSnapshot(values, status) !== savedSnapshot;
+
   const remove = async () => {
     try {
       await contentApi.delete(collection.path, itemId);
@@ -329,6 +344,8 @@ export function CollectionEditor({
       await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.current() });
       // Une collection peut alimenter une liste déroulante (ex. formations -> sessions).
       await queryClient.invalidateQueries({ queryKey: queryKeys.references.all() });
+      // L'élément est supprimé : les modifications en cours n'ont plus rien à protéger.
+      flushSync(() => setSavedSnapshot(formStateSnapshot(values, status)));
       await navigate({ to: "/contenus/$collection", params: { collection: collection.key } });
     } catch (cause) {
       toast.error(errorMessage(cause));
@@ -354,6 +371,7 @@ export function CollectionEditor({
         submit();
       }}
     >
+      <UnsavedChangesGuard enabled={isDirty} />
       <Breadcrumb
         items={[
           {
