@@ -25,7 +25,12 @@ describe("message d'aperçu de section", () => {
       isSectionPreviewMessage({ type: "autre", page: "home", section: "hero", content: {} }),
     ).toBe(false);
     expect(
-      isSectionPreviewMessage({ type: SECTION_PREVIEW_MESSAGE, page: "", section: "hero", content: {} }),
+      isSectionPreviewMessage({
+        type: SECTION_PREVIEW_MESSAGE,
+        page: "",
+        section: "hero",
+        content: {},
+      }),
     ).toBe(false);
     expect(
       isSectionPreviewMessage({ type: SECTION_PREVIEW_MESSAGE, page: "home", section: "hero" }),

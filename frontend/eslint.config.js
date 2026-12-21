@@ -50,5 +50,16 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // Composants shadcn générés (`src/components/ui/`) : ils exportent à côté des
+    // composants leurs variantes (`buttonVariants`, `badgeVariants`…) et des hooks
+    // (`useSidebar`, `useFormField`), ce que Fast Refresh ne sait pas recharger.
+    // Avertissement connu et sans effet en production : on ne l'applique pas ici,
+    // mais la règle reste active pour le reste du code.
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
   eslintPluginPrettier,
 );
