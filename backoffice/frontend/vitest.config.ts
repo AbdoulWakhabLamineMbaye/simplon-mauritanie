@@ -26,6 +26,12 @@ export default defineConfig({
           globals: true,
           setupFiles: ["./src/test/setup.ts"],
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
+          // Adresses de .env.example : les tests ne doivent pas dépendre d'un .env
+          // local non versionné (absent en CI, où VITE_SITE_URL vaudrait "").
+          env: {
+            VITE_API_BASE_URL: "http://localhost:3000",
+            VITE_SITE_URL: "http://localhost:5173",
+          },
         },
       },
 
