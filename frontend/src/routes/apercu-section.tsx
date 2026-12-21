@@ -33,6 +33,7 @@ import type {
 } from "@/lib/api/types";
 import { sectionOf, settle, settleOrNull } from "@/lib/content";
 import {
+  SECTION_PREVIEW_READY,
   isAllowedPreviewOrigin,
   isSectionPreviewMessage,
   type SectionPreviewMessage,
@@ -276,6 +277,9 @@ export const Route = createFileRoute("/apercu-section")({
         setPreview(event.data);
       };
       window.addEventListener("message", handler);
+      // L'éditeur attend ce signal pour envoyer la saisie : un message envoyé avant cette écoute
+      // (dès le chargement du cadre, sur une machine lente) serait perdu. Le signal ne contient rien.
+      window.parent.postMessage({ type: SECTION_PREVIEW_READY }, "*");
       return () => window.removeEventListener("message", handler);
     }, [requestedPage, requestedSection]);
 

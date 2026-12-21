@@ -7,6 +7,7 @@ COPY . .
 # Variables lues au build (adresse de l'API, du site, mesure d'audience, captcha).
 ARG VITE_API_BASE_URL
 ARG VITE_SITE_URL
+ARG VITE_BACKOFFICE_URL=""
 ARG VITE_GA_MEASUREMENT_ID=""
 ARG VITE_RECAPTCHA_SITE_KEY=""
 RUN npm run build

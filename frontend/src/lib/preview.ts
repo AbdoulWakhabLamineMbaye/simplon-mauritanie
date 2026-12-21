@@ -6,6 +6,9 @@
  */
 export const SECTION_PREVIEW_MESSAGE = "smr-section-preview";
 
+/** Envoyé par la route d'aperçu à l'éditeur dès qu'elle écoute : il peut alors envoyer la saisie. */
+export const SECTION_PREVIEW_READY = "smr-section-preview-ready";
+
 export interface SectionPreviewMessage {
   type: typeof SECTION_PREVIEW_MESSAGE;
   page: string;
@@ -32,10 +35,13 @@ export function isSectionPreviewMessage(value: unknown): value is SectionPreview
 
 /**
  * Origine autorisée à envoyer des messages d'aperçu : `VITE_BACKOFFICE_URL` quand elle est
- * configurée, sinon le port de développement du back-office.
+ * configurée, sinon (en développement seulement) le port du back-office lancé en local.
  */
 export function isAllowedPreviewOrigin(origin: string, configured: string | undefined): boolean {
   const allowed = configured?.trim().replace(/\/+$/, "");
   if (allowed) return origin === allowed;
+  // Sans configuration, seul le serveur de développement du back-office est accepté :
+  // en production, une variable oubliée rend la panne visible plutôt que silencieuse.
+  if (!import.meta.env.DEV) return false;
   return origin === "http://localhost:5174" || origin === "http://127.0.0.1:5174";
 }

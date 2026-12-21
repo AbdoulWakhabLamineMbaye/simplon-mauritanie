@@ -7,6 +7,9 @@ import type { FormValues } from "@/lib/fields";
  */
 export const SECTION_PREVIEW_MESSAGE = "smr-section-preview";
 
+/** Envoyé par la route d'aperçu à l'éditeur dès qu'elle écoute : il peut alors envoyer la saisie. */
+export const SECTION_PREVIEW_READY = "smr-section-preview-ready";
+
 export interface SectionPreviewMessage {
   type: typeof SECTION_PREVIEW_MESSAGE;
   page: string;

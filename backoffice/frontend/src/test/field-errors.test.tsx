@@ -1,19 +1,29 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { GraduationCap } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-const { getMock, updateMock, navigateMock, pageSectionMock, pageSaveMock, blockerState } =
-  vi.hoisted(() => ({
-    getMock: vi.fn(),
-    updateMock: vi.fn(),
-    navigateMock: vi.fn(),
-    pageSectionMock: vi.fn(),
-    pageSaveMock: vi.fn(),
-    // État du blocage demandé par la garde « modifications non enregistrées » au dernier rendu.
-    blockerState: { enabled: undefined as boolean | undefined },
-  }));
+const {
+  getMock,
+  updateMock,
+  createMock,
+  deleteMock,
+  navigateMock,
+  pageSectionMock,
+  pageSaveMock,
+  blockerState,
+} = vi.hoisted(() => ({
+  getMock: vi.fn(),
+  updateMock: vi.fn(),
+  createMock: vi.fn(),
+  deleteMock: vi.fn(),
+  navigateMock: vi.fn(),
+  pageSectionMock: vi.fn(),
+  pageSaveMock: vi.fn(),
+  // État du blocage demandé par la garde « modifications non enregistrées » au dernier rendu.
+  blockerState: { enabled: undefined as boolean | undefined },
+}));
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => navigateMock,
@@ -30,7 +40,13 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/endpoints")>();
   return {
     ...actual,
-    contentApi: { ...actual.contentApi, get: getMock, update: updateMock },
+    contentApi: {
+      ...actual.contentApi,
+      get: getMock,
+      update: updateMock,
+      create: createMock,
+      delete: deleteMock,
+    },
     pagesApi: { ...actual.pagesApi, section: pageSectionMock, save: pageSaveMock },
   };
 });
@@ -186,7 +202,7 @@ describe("CollectionEditor", () => {
     photo: null,
   };
 
-  function renderEditor() {
+  function renderEditor(itemId = "formation-1") {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
@@ -197,7 +213,7 @@ describe("CollectionEditor", () => {
     });
     render(
       <QueryClientProvider client={client}>
-        <CollectionEditor collection={collection} itemId="formation-1" />
+        <CollectionEditor collection={collection} itemId={itemId} />
       </QueryClientProvider>,
     );
   }
@@ -288,6 +304,64 @@ describe("CollectionEditor", () => {
     await waitFor(() => expect(updateMock).toHaveBeenCalled());
 
     expect(updateMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("ne bloque pas la navigation qui suit une création enregistrée", async () => {
+    createMock.mockResolvedValue({ ...item, id: "formation-2", title: "Nouvelle formation" });
+    navigateMock.mockReset();
+    let blockedWhenNavigating: boolean | undefined;
+    navigateMock.mockImplementation(() => {
+      blockedWhenNavigating = blockerState.enabled;
+    });
+    renderEditor("nouveau");
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.change(title, { target: { value: "Nouvelle formation" } });
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+
+    await waitFor(() => expect(navigateMock).toHaveBeenCalled());
+    expect(createMock).toHaveBeenCalledWith(
+      "trainings",
+      "training",
+      expect.objectContaining({ title: "Nouvelle formation", status: "draft" }),
+    );
+    expect(navigateMock).toHaveBeenCalledWith({
+      to: "/contenus/$collection/$id",
+      params: { collection: "formations", id: "formation-2" },
+    });
+    // L'empreinte enregistrée est rendue avant la navigation (flushSync à la création) :
+    // la garde ne doit pas bloquer le départ vers la fiche créée.
+    expect(blockedWhenNavigating).toBe(false);
+  });
+
+  it("ne bloque pas la navigation qui suit une suppression", async () => {
+    getMock.mockResolvedValue(item);
+    deleteMock.mockResolvedValue(undefined);
+    navigateMock.mockReset();
+    let blockedWhenNavigating: boolean | undefined;
+    navigateMock.mockImplementation(() => {
+      blockedWhenNavigating = blockerState.enabled;
+    });
+    renderEditor();
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.change(title, { target: { value: "Formation bureautique avancée" } });
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: /Supprimer/ }));
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Supprimer" }));
+
+    await waitFor(() => expect(navigateMock).toHaveBeenCalled());
+    expect(deleteMock).toHaveBeenCalledWith("trainings", "formation-1");
+    expect(navigateMock).toHaveBeenCalledWith({
+      to: "/contenus/$collection",
+      params: { collection: "formations" },
+    });
+    // Après suppression, l'empreinte est réinitialisée avant la navigation.
+    expect(blockedWhenNavigating).toBe(false);
   });
 });
 
@@ -404,7 +478,15 @@ describe("SectionEditor", () => {
       "http://localhost:5173/apercu-section?page=accueil&section=hero",
     );
     const postMessage = vi.spyOn(frame.contentWindow!, "postMessage");
-    fireEvent.load(frame);
+    // Le cadre signale qu'il écoute (après l'hydratation sur le site) : c'est ce signal,
+    // et non l'événement `load`, qui autorise le premier envoi.
+    fireEvent(
+      window,
+      new MessageEvent("message", {
+        data: { type: "smr-section-preview-ready" },
+        source: frame.contentWindow,
+      }),
+    );
 
     const title = await screen.findByLabelText(/^Titre/);
     fireEvent.change(title, { target: { value: "Bienvenue" } });
