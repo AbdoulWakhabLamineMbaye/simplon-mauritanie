@@ -146,7 +146,9 @@ describe("sections de pages", () => {
     });
     expect(afterSecond[0].updatedBy.email).toBe(editor.email);
 
-    // Réenregistrement à l'identique : pas de version en double.
+    // Réenregistrement à l'identique : pas de version en double. Le double en mémoire trie les
+    // clés JSON comme MySQL, donc le contenu relu arrive dans un autre ordre que le contenu
+    // envoyé : la déduplication doit comparer les valeurs, pas leur texte.
     await save("Deuxième titre", "published").expect(200);
     expect(await versions()).toHaveLength(1);
 

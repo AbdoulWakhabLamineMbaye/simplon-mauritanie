@@ -645,7 +645,7 @@ describe("SectionEditor", () => {
 
   // Deux lectures simulées pour la section « hero » : le chargement initial (« Accueil »), puis la
   // relecture après enregistrement, qui renvoie le contenu sauvegardé — comme l'API réelle.
-  function rendSectionHero(savedTitle = "Accueil") {
+  function rendSectionHero(savedTitle = "Accueil", editable = true) {
     const section = (title: string) => ({
       section: {
         page: "accueil",
@@ -655,7 +655,7 @@ describe("SectionEditor", () => {
         label: "Hero",
         description: "Introduction",
         fields: [{ name: "title", label: "Titre", type: "text", required: true }],
-        editable: true,
+        editable,
         content: { title },
         status: "published",
         updatedAt: "2026-01-01T00:00:00.000Z",
@@ -745,6 +745,9 @@ describe("SectionEditor", () => {
     const restoreButtons = await screen.findAllByRole("button", { name: "Restaurer" });
     expect(restoreButtons).toHaveLength(2);
     expect(screen.getByText(/par Awa Diop/)).toBeInTheDocument();
+    // Chaque version montre un indice de son contenu avant restauration.
+    expect(screen.getByText("Version intermédiaire")).toBeInTheDocument();
+    expect(screen.getByText("Première version")).toBeInTheDocument();
 
     fireEvent.click(restoreButtons[0]!);
     expect(title).toHaveValue("Version intermédiaire");
@@ -786,6 +789,76 @@ describe("SectionEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
 
     expect(await screen.findByRole("button", { name: "Restaurer" })).toBeInTheDocument();
+  });
+
+  it("ne montre que les versions récentes et déplie les autres au clic", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue(
+      Array.from({ length: 20 }, (_, i) => ({
+        id: `v${20 - i}`,
+        content: { title: `Version ${20 - i}` },
+        status: "published",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      })),
+    );
+    rendSectionHero();
+
+    await screen.findByLabelText(/^Titre/);
+    expect(await screen.findAllByRole("button", { name: "Restaurer" })).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole("button", { name: /Afficher les 20 versions précédentes/ }));
+    expect(screen.getAllByRole("button", { name: "Restaurer" })).toHaveLength(20);
+  });
+
+  it("propose la navigation entre sections même en lecture seule, mais pas la restauration", async () => {
+    pagesListMock.mockReset();
+    pagesListMock.mockResolvedValue([
+      {
+        id: "accueil",
+        label: "Accueil",
+        path: "/",
+        editable: false,
+        sections: [
+          {
+            key: "hero",
+            label: "Hero",
+            description: "",
+            status: "published",
+            updatedAt: null,
+            updatedBy: null,
+          },
+          {
+            key: "formations",
+            label: "Formations",
+            description: "",
+            status: "published",
+            updatedAt: null,
+            updatedBy: null,
+          },
+        ],
+      },
+    ]);
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue([
+      {
+        id: "v1",
+        content: { title: "Ancienne version" },
+        status: "published",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      },
+    ]);
+    rendSectionHero("Accueil", false);
+
+    await screen.findByLabelText(/^Titre/);
+    // Changer de section ne demande aucun droit d'écriture…
+    expect(await screen.findByRole("link", { name: /Section suivante/ })).toHaveAttribute(
+      "href",
+      "/pages/accueil/formations",
+    );
+    // …mais restaurer une version reste interdit en lecture seule.
+    expect(await screen.findByRole("button", { name: "Restaurer" })).toBeDisabled();
   });
 
   describe("navigation entre sections de la même page", () => {

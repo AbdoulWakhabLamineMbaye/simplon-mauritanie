@@ -179,11 +179,9 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       setSavedState({ values: structuredClone(savedValues), status: savedStatus });
       toast.success("Section enregistrée : le site est à jour.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.all() });
+      // Préfixe de la clé des versions : cet appel rafraîchit aussi l'historique, qui vient
+      // d'accueillir la version remplacée par cet enregistrement.
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.section(pageId, sectionKey) });
-      // L'enregistrement a conservé l'ancienne version : l'historique doit la montrer aussitôt.
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.pages.versions(pageId, sectionKey),
-      });
     },
     onError: (cause, _variables, context) => {
       if (context?.previousPages)
@@ -317,7 +315,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         editable={section.editable}
         onRestore={restoreVersion}
       />
-      {sectionIndex >= 0 && section.editable && (
+      {sectionIndex >= 0 && (
         <nav
           aria-label="Sections de la page"
           className="flex items-center justify-between gap-3 border-t border-border pt-4"

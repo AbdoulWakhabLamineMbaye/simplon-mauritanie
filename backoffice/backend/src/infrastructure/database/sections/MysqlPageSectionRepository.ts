@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import type { Pool, RowDataPacket } from "mysql2/promise";
 import type {
   PageSection,
@@ -6,7 +7,11 @@ import type {
   SectionContent,
 } from "../../../domain/entities/sections/PageSection.js";
 import type { PublicationStatus } from "../../../domain/entities/shared/Publication.js";
-import type { PageSectionRepository, SectionRecord } from "../../../domain/repositories/sections/PageSectionRepository.js";
+import {
+  SECTION_VERSIONS_LIMIT,
+  type PageSectionRepository,
+  type SectionRecord,
+} from "../../../domain/repositories/sections/PageSectionRepository.js";
 
 interface SectionRow extends RowDataPacket {
   page: string;
@@ -117,16 +122,20 @@ export class MysqlPageSectionRepository implements PageSectionRepository {
     const connection = await this.pool.getConnection();
     try {
       await connection.beginTransaction();
+      // FOR UPDATE verrouille la ligne de la section jusqu'au commit : sans cela, deux
+      // enregistrements simultanés liraient le même état (REPEATABLE READ), archiveraient
+      // tous les deux cet état et le second écraserait le premier sans qu'il soit conservé.
       const [rows] = await connection.execute<SectionRow[]>(
-        `${SELECT} WHERE s.page = :page AND s.section_key = :key`,
+        `${SELECT} WHERE s.page = :page AND s.section_key = :key FOR UPDATE`,
         { page: record.page, key: record.key },
       );
       const current = rows[0];
       // L'état remplacé devient une version précédente, sauf si l'enregistrement ne change rien
-      // (re-save identique : pas de version en double).
+      // (réenregistrement identique : pas de version en double). Comparaison des valeurs et non
+      // du texte : MySQL trie les clés des colonnes JSON, l'ordre ne doit pas compter.
       if (
         current &&
-        (JSON.stringify(parseContent(current.content)) !== JSON.stringify(record.content) ||
+        (!isDeepStrictEqual(parseContent(current.content), record.content) ||
           current.status !== record.status)
       ) {
         await connection.execute(
@@ -163,7 +172,7 @@ export class MysqlPageSectionRepository implements PageSectionRepository {
 
   async listVersions(page: string, key: string): Promise<PageSectionVersion[]> {
     const [rows] = await this.pool.execute<VersionRow[]>(
-      `${VERSION_SELECT} WHERE v.page = :page AND v.section_key = :key ORDER BY v.created_at DESC`,
+      `${VERSION_SELECT} WHERE v.page = :page AND v.section_key = :key ORDER BY v.created_at DESC LIMIT ${SECTION_VERSIONS_LIMIT}`,
       { page, key },
     );
     return rows.map(toVersion);

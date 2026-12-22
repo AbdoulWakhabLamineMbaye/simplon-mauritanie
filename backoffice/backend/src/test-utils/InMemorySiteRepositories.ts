@@ -1,13 +1,39 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { trainingCategoryNotFound } from "../domain/errors/DomainError.js";
-import type { PageSection, PageSectionVersion } from "../domain/entities/sections/PageSection.js";
+import type {
+  PageSection,
+  PageSectionVersion,
+  SectionContent,
+} from "../domain/entities/sections/PageSection.js";
 import type { TrainingCategory } from "../domain/entities/trainings/TrainingCategory.js";
 import type {
   NewTrainingCategory,
   TrainingCategoryChanges,
   TrainingCategoryRepository,
 } from "../domain/repositories/content/TrainingCategoryRepository.js";
-import type { PageSectionRepository, SectionRecord } from "../domain/repositories/sections/PageSectionRepository.js";
+import {
+  SECTION_VERSIONS_LIMIT,
+  type PageSectionRepository,
+  type SectionRecord,
+} from "../domain/repositories/sections/PageSectionRepository.js";
+
+/**
+ * Trie récursivement les clés d'un JSON comme MySQL le fait pour ses colonnes JSON
+ * (par longueur, puis par octets) : ce double doit se comporter comme la vraie base,
+ * où relire un contenu ne redonne jamais les clés dans l'ordre du modèle.
+ */
+function sortedJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedJson);
+  if (typeof value === "object" && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value)
+        .sort(([a], [b]) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0))
+        .map(([key, entry]) => [key, sortedJson(entry)]),
+    );
+  }
+  return value;
+}
 import type { UserRepository } from "../domain/repositories/users/UserRepository.js";
 
 export class InMemoryTrainingCategoryRepository implements TrainingCategoryRepository {
@@ -70,10 +96,10 @@ export class InMemoryPageSectionRepository implements PageSectionRepository {
   async save(record: SectionRecord): Promise<PageSection> {
     const previous = this.sections.get(`${record.page}.${record.key}`);
     // Même règle que MySQL : l'état remplacé devient une version, sauf si rien ne change.
+    // Comparaison des valeurs (insensible à l'ordre des clés, comme l'adaptateur MySQL).
     if (
       previous &&
-      (JSON.stringify(previous.content) !== JSON.stringify(record.content) ||
-        previous.status !== record.status)
+      (!isDeepStrictEqual(previous.content, record.content) || previous.status !== record.status)
     ) {
       this.versions.push({
         id: randomUUID(),
@@ -85,13 +111,20 @@ export class InMemoryPageSectionRepository implements PageSectionRepository {
         createdAt: previous.updatedAt,
       });
     }
-    const stored = { ...structuredClone(record), updatedAt: new Date() };
+    const stored = {
+      ...structuredClone(record),
+      content: sortedJson(record.content) as SectionContent,
+      updatedAt: new Date(),
+    };
     this.sections.set(`${record.page}.${record.key}`, stored);
     return this.toSection(stored);
   }
 
   async listVersions(page: string, key: string): Promise<PageSectionVersion[]> {
-    const versions = this.versions.filter((v) => v.page === page && v.key === key).reverse();
+    const versions = this.versions
+      .filter((v) => v.page === page && v.key === key)
+      .reverse()
+      .slice(0, SECTION_VERSIONS_LIMIT);
     return Promise.all(
       versions.map(async (version) => ({
         id: version.id,
