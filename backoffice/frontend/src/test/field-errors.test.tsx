@@ -12,6 +12,7 @@ const {
   navigateMock,
   pageSectionMock,
   pageSaveMock,
+  pagesListMock,
   blockerState,
 } = vi.hoisted(() => ({
   getMock: vi.fn(),
@@ -21,6 +22,7 @@ const {
   navigateMock: vi.fn(),
   pageSectionMock: vi.fn(),
   pageSaveMock: vi.fn(),
+  pagesListMock: vi.fn(),
   // État du blocage demandé par la garde « modifications non enregistrées » au dernier rendu.
   blockerState: { enabled: undefined as boolean | undefined },
 }));
@@ -32,7 +34,23 @@ vi.mock("@tanstack/react-router", () => ({
     blockerState.enabled = opts.shouldBlockFn();
     return { status: "idle" };
   },
-  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  Link: ({
+    children,
+    to,
+    params,
+  }: {
+    children: ReactNode;
+    to?: string;
+    params?: Record<string, string>;
+  }) => {
+    const href = to
+      ? Object.entries(params ?? {}).reduce(
+          (path, [name, value]) => path.replace(`$${name}`, value),
+          to,
+        )
+      : undefined;
+    return <a href={href}>{children}</a>;
+  },
   linkOptions: (options: unknown) => options,
 }));
 
@@ -47,7 +65,13 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
       create: createMock,
       delete: deleteMock,
     },
-    pagesApi: { ...actual.pagesApi, section: pageSectionMock, save: pageSaveMock },
+    pagesApi: {
+      ...actual.pagesApi,
+      section: pageSectionMock,
+      save: pageSaveMock,
+      // Sans réglage dans un test, le catalogue est vide (aucune navigation entre sections).
+      list: (...args: unknown[]) => pagesListMock(...args) ?? Promise.resolve([]),
+    },
   };
 });
 
@@ -613,5 +637,93 @@ describe("SectionEditor", () => {
     // La mutation part de façon asynchrone : sans cette attente, le test passerait même sans la garde.
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(pageSaveMock).not.toHaveBeenCalled();
+  });
+
+  describe("navigation entre sections de la même page", () => {
+    const sectionsDeLaPage = [
+      { key: "hero", label: "Hero" },
+      { key: "formations", label: "Formations" },
+      { key: "faq", label: "Questions fréquentes" },
+    ];
+
+    function rendSection(sectionKey: string, label: string) {
+      pagesListMock.mockResolvedValue([
+        {
+          id: "accueil",
+          label: "Accueil",
+          path: "/",
+          editable: true,
+          sections: sectionsDeLaPage.map((s) => ({
+            ...s,
+            description: "",
+            status: "published",
+            updatedAt: null,
+            updatedBy: null,
+          })),
+        },
+      ]);
+      pageSectionMock.mockResolvedValue({
+        section: {
+          page: "accueil",
+          pageLabel: "Accueil",
+          pagePath: "/",
+          key: sectionKey,
+          label,
+          description: "",
+          fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+          editable: true,
+          content: { title: "Accueil" },
+          status: "published",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          updatedBy: null,
+        },
+        icons: [],
+      });
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      render(
+        <QueryClientProvider client={client}>
+          <SectionEditor pageId="accueil" sectionKey={sectionKey} />
+        </QueryClientProvider>,
+      );
+    }
+
+    it("propose les sections précédente et suivante, sans revenir au catalogue", async () => {
+      rendSection("formations", "Formations");
+
+      const previous = await screen.findByRole("link", { name: /Section précédente/ });
+      expect(previous).toHaveTextContent("Hero");
+      expect(previous).toHaveAttribute("href", "/pages/accueil/hero");
+
+      const next = screen.getByRole("link", { name: /Section suivante/ });
+      expect(next).toHaveTextContent("Questions fréquentes");
+      expect(next).toHaveAttribute("href", "/pages/accueil/faq");
+
+      expect(screen.getByText("Section 2 sur 3")).toBeInTheDocument();
+    });
+
+    it("désactive « précédente » sur la première section de la page", async () => {
+      rendSection("hero", "Hero");
+
+      // Attendre le chargement du catalogue : le lien « suivante » n'apparaît qu'avec lui.
+      expect(await screen.findByRole("link", { name: /Section suivante/ })).toHaveAttribute(
+        "href",
+        "/pages/accueil/formations",
+      );
+      expect(screen.getByRole("button", { name: "Section précédente" })).toBeDisabled();
+      expect(screen.getByText("Section 1 sur 3")).toBeInTheDocument();
+    });
+
+    it("désactive « suivante » sur la dernière section de la page", async () => {
+      rendSection("faq", "Questions fréquentes");
+
+      expect(await screen.findByRole("link", { name: /Section précédente/ })).toHaveAttribute(
+        "href",
+        "/pages/accueil/formations",
+      );
+      expect(screen.getByRole("button", { name: "Section suivante" })).toBeDisabled();
+      expect(screen.getByText("Section 3 sur 3")).toBeInTheDocument();
+    });
   });
 });

@@ -2,7 +2,7 @@ import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions } from "@tanstack/react-router";
-import { ExternalLink, Lock, Save } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Lock, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -113,6 +113,7 @@ export function PagesCatalog() {
 export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionKey: string }) {
   const queryClient = useQueryClient();
   const detail = useQuery(pageSectionQuery(pageId, sectionKey));
+  const pages = useQuery(pagesQuery());
   const [values, setValues] = useState<FormValues>({});
   const [status, setStatus] = useState<PublicationStatus>("published");
   // Empreinte de l'état chargé (puis enregistré) : toute différence signale une saisie non enregistrée.
@@ -202,6 +203,16 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       <ErrorState message={errorMessage(detail.error)} onRetry={() => void detail.refetch()} />
     );
   const { section } = detail.data;
+  // Sections de la même page, dans l'ordre du catalogue : elles permettent de passer à la
+  // section précédente/suivante sans revenir au catalogue. Sans liste chargée (ou si cette
+  // section n'y figure pas), aucune navigation n'est proposée plutôt que de tromper.
+  const pageSections = pages.data?.find((page) => page.id === pageId)?.sections ?? [];
+  const sectionIndex = pageSections.findIndex((candidate) => candidate.key === sectionKey);
+  const previousSection = sectionIndex > 0 ? pageSections[sectionIndex - 1] : undefined;
+  const nextSection =
+    sectionIndex >= 0 && sectionIndex < pageSections.length - 1
+      ? pageSections[sectionIndex + 1]
+      : undefined;
 
   return (
     <form
@@ -254,6 +265,55 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         />
       </Panel>
       <SectionPreview pageId={pageId} sectionKey={sectionKey} values={values} />
+      {sectionIndex >= 0 && section.editable && (
+        <nav
+          aria-label="Sections de la page"
+          className="flex items-center justify-between gap-3 border-t border-border pt-4"
+        >
+          {previousSection ? (
+            <Button asChild variant="outline" className="h-auto py-2">
+              <Link
+                to="/pages/$page/$section"
+                params={{ page: pageId, section: previousSection.key }}
+              >
+                <ChevronLeft className="size-4 shrink-0" />
+                <span className="leading-tight">
+                  Section précédente
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {previousSection.label}
+                  </span>
+                </span>
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" className="h-auto py-2" disabled>
+              <ChevronLeft className="size-4 shrink-0" />
+              Section précédente
+            </Button>
+          )}
+          <p className="hidden text-sm text-muted-foreground sm:block">
+            Section {sectionIndex + 1} sur {pageSections.length}
+          </p>
+          {nextSection ? (
+            <Button asChild variant="outline" className="h-auto py-2">
+              <Link to="/pages/$page/$section" params={{ page: pageId, section: nextSection.key }}>
+                <span className="text-right leading-tight">
+                  Section suivante
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {nextSection.label}
+                  </span>
+                </span>
+                <ChevronRight className="size-4 shrink-0" />
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" className="h-auto py-2" disabled>
+              Section suivante
+              <ChevronRight className="size-4 shrink-0" />
+            </Button>
+          )}
+        </nav>
+      )}
     </form>
   );
 }
