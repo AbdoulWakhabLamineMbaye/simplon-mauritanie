@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { trainingCategoryNotFound } from "../domain/errors/DomainError.js";
-import type { PageSection } from "../domain/entities/sections/PageSection.js";
+import type { PageSection, PageSectionVersion } from "../domain/entities/sections/PageSection.js";
 import type { TrainingCategory } from "../domain/entities/trainings/TrainingCategory.js";
 import type {
   NewTrainingCategory,
@@ -47,6 +47,7 @@ export class InMemoryTrainingCategoryRepository implements TrainingCategoryRepos
 
 export class InMemoryPageSectionRepository implements PageSectionRepository {
   private readonly sections = new Map<string, SectionRecord & { updatedAt: Date }>();
+  private readonly versions: (SectionRecord & { id: string; createdAt: Date })[] = [];
   private readonly users: UserRepository;
 
   constructor(users: UserRepository) {
@@ -67,19 +68,57 @@ export class InMemoryPageSectionRepository implements PageSectionRepository {
   }
 
   async save(record: SectionRecord): Promise<PageSection> {
+    const previous = this.sections.get(`${record.page}.${record.key}`);
+    // Même règle que MySQL : l'état remplacé devient une version, sauf si rien ne change.
+    if (
+      previous &&
+      (JSON.stringify(previous.content) !== JSON.stringify(record.content) ||
+        previous.status !== record.status)
+    ) {
+      this.versions.push({
+        id: randomUUID(),
+        page: previous.page,
+        key: previous.key,
+        content: structuredClone(previous.content),
+        status: previous.status,
+        updatedById: previous.updatedById,
+        createdAt: previous.updatedAt,
+      });
+    }
     const stored = { ...structuredClone(record), updatedAt: new Date() };
     this.sections.set(`${record.page}.${record.key}`, stored);
     return this.toSection(stored);
   }
 
+  async listVersions(page: string, key: string): Promise<PageSectionVersion[]> {
+    const versions = this.versions.filter((v) => v.page === page && v.key === key).reverse();
+    return Promise.all(
+      versions.map(async (version) => ({
+        id: version.id,
+        page: version.page,
+        key: version.key,
+        content: structuredClone(version.content),
+        status: version.status,
+        updatedBy: await this.toAuthor(version.updatedById),
+        createdAt: version.createdAt,
+      })),
+    );
+  }
+
+  private async toAuthor(updatedById: string | null) {
+    const user = updatedById ? await this.users.findById(updatedById) : null;
+    return user
+      ? { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email }
+      : null;
+  }
+
   private async toSection(section: SectionRecord & { updatedAt: Date }): Promise<PageSection> {
-    const user = section.updatedById ? await this.users.findById(section.updatedById) : null;
     return {
       page: section.page,
       key: section.key,
       content: structuredClone(section.content),
       status: section.status,
-      updatedBy: user ? { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email } : null,
+      updatedBy: await this.toAuthor(section.updatedById),
       updatedAt: section.updatedAt,
     };
   }

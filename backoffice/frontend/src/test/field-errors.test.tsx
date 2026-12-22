@@ -13,6 +13,7 @@ const {
   pageSectionMock,
   pageSaveMock,
   pagesListMock,
+  pagesVersionsMock,
   blockerState,
 } = vi.hoisted(() => ({
   getMock: vi.fn(),
@@ -23,6 +24,7 @@ const {
   pageSectionMock: vi.fn(),
   pageSaveMock: vi.fn(),
   pagesListMock: vi.fn(),
+  pagesVersionsMock: vi.fn(),
   // État du blocage demandé par la garde « modifications non enregistrées » au dernier rendu.
   blockerState: { enabled: undefined as boolean | undefined },
 }));
@@ -71,6 +73,8 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
       save: pageSaveMock,
       // Sans réglage dans un test, le catalogue est vide (aucune navigation entre sections).
       list: (...args: unknown[]) => pagesListMock(...args) ?? Promise.resolve([]),
+      // Sans réglage dans un test, aucune version précédente n'a été conservée.
+      versions: (...args: unknown[]) => pagesVersionsMock(...args) ?? Promise.resolve([]),
     },
   };
 });
@@ -715,6 +719,73 @@ describe("SectionEditor", () => {
 
     expect(title).toHaveValue("Bienvenue");
     await waitFor(() => expect(blockerState.enabled).toBe(false));
+  });
+
+  it("liste les versions précédentes et en restaure une en un clic, sans enregistrer", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue([
+      {
+        id: "v2",
+        content: { title: "Version intermédiaire" },
+        status: "published",
+        updatedBy: { id: "u1", firstName: "Awa", lastName: "Diop", email: "awa@example.com" },
+        createdAt: "2026-01-02T10:00:00.000Z",
+      },
+      {
+        id: "v1",
+        content: { title: "Première version" },
+        status: "draft",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      },
+    ]);
+    rendSectionHero();
+
+    const title = await screen.findByLabelText(/^Titre/);
+    const restoreButtons = await screen.findAllByRole("button", { name: "Restaurer" });
+    expect(restoreButtons).toHaveLength(2);
+    expect(screen.getByText(/par Awa Diop/)).toBeInTheDocument();
+
+    fireEvent.click(restoreButtons[0]!);
+    expect(title).toHaveValue("Version intermédiaire");
+    expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true");
+    expect(pageSaveMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    // La version brouillon restaure aussi son statut masqué.
+    fireEvent.click(restoreButtons[1]!);
+    expect(title).toHaveValue("Première version");
+    expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("affiche un historique vide avant tout enregistrement remplaçant", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue([]);
+    rendSectionHero();
+
+    await screen.findByLabelText(/^Titre/);
+    expect(await screen.findByText(/Aucune version précédente/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Restaurer" })).toBeNull();
+  });
+
+  it("fait apparaître la version remplacée dans l'historique après un enregistrement", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValueOnce([]).mockResolvedValue([
+      {
+        id: "v1",
+        content: { title: "Accueil" },
+        status: "published",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      },
+    ]);
+    rendSectionHero("Bienvenue");
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.change(title, { target: { value: "Bienvenue" } });
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+
+    expect(await screen.findByRole("button", { name: "Restaurer" })).toBeInTheDocument();
   });
 
   describe("navigation entre sections de la même page", () => {

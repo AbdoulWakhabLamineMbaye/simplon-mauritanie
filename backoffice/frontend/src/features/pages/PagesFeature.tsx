@@ -19,8 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";
 import { SectionPreview } from "@/features/pages/SectionPreview";
+import { SectionVersionHistory } from "@/features/pages/SectionVersions";
 import { pagesApi } from "@/lib/api/endpoints";
-import type { PageSummary, PublicationStatus } from "@/lib/api/types";
+import type { PageSectionVersion, PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
 import { emptyValues, formStateSnapshot, validateFields } from "@/lib/fields";
 import { formatDateTime, SITE_URL } from "@/lib/format";
@@ -179,6 +180,10 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       toast.success("Section enregistrée : le site est à jour.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.section(pageId, sectionKey) });
+      // L'enregistrement a conservé l'ancienne version : l'historique doit la montrer aussitôt.
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.pages.versions(pageId, sectionKey),
+      });
     },
     onError: (cause, _variables, context) => {
       if (context?.previousPages)
@@ -229,6 +234,19 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     sectionIndex >= 0 && sectionIndex < pageSections.length - 1
       ? pageSections[sectionIndex + 1]
       : undefined;
+
+  // Restauration en un clic depuis l'historique : la version choisie remplit le formulaire
+  // (valeurs et statut) ; elle ne devient actuelle qu'à l'enregistrement, qui conserve alors
+  // la version remplacée.
+  const restoreVersion = (version: PageSectionVersion) => {
+    setValues({
+      ...emptyValues(section.fields as FormField[]),
+      ...structuredClone(version.content),
+    });
+    setStatus(version.status);
+    sectionErrors.reset();
+    toast.success("Version restaurée dans le formulaire : enregistrez pour la rendre actuelle.");
+  };
 
   return (
     <form
@@ -293,6 +311,12 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         />
       </Panel>
       <SectionPreview pageId={pageId} sectionKey={sectionKey} values={values} />
+      <SectionVersionHistory
+        pageId={pageId}
+        sectionKey={sectionKey}
+        editable={section.editable}
+        onRestore={restoreVersion}
+      />
       {sectionIndex >= 0 && section.editable && (
         <nav
           aria-label="Sections de la page"

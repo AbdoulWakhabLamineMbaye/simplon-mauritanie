@@ -31,6 +31,7 @@ import {
   GetPublicPageUseCase,
   GetSectionUseCase,
   ListPagesUseCase,
+  ListSectionVersionsUseCase,
   SaveSectionUseCase,
 } from "./application/use-cases/sections/SectionUseCases.js";
 import {
@@ -360,6 +361,7 @@ export function createApp(deps: AppDependencies): Express {
     listPages: new ListPagesUseCase(deps.sectionRepository),
     getSection: new GetSectionUseCase(deps.sectionRepository),
     saveSection: new SaveSectionUseCase(deps.sectionRepository),
+    listSectionVersions: new ListSectionVersionsUseCase(deps.sectionRepository),
   });
 
   const trainingCategoryController = new TrainingCategoryController(

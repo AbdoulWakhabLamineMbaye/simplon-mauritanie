@@ -3,6 +3,7 @@ import type {
   GetPublicPageUseCase,
   GetSectionUseCase,
   ListPagesUseCase,
+  ListSectionVersionsUseCase,
   SaveSectionUseCase,
 } from "../../../../application/use-cases/sections/SectionUseCases.js";
 import { sectionNotFound } from "../../../../domain/errors/DomainError.js";
@@ -18,6 +19,7 @@ export interface SectionUseCases {
   listPages: ListPagesUseCase;
   getSection: GetSectionUseCase;
   saveSection: SaveSectionUseCase;
+  listSectionVersions: ListSectionVersionsUseCase;
 }
 
 export class SectionController {
@@ -78,6 +80,23 @@ export class SectionController {
         updatedBy: stored?.updatedBy ?? null,
       },
       icons: ICON_NAMES,
+    });
+  };
+
+  /** Back-office : versions précédentes de la section, avec leur contenu à restaurer. */
+  listVersions: RequestHandler = async (req, res) => {
+    const versions = await this.useCases.listSectionVersions.execute(
+      pageIdSchema.parse(req.params["page"]),
+      sectionKeySchema.parse(req.params["key"]),
+    );
+    res.json({
+      versions: versions.map((version) => ({
+        id: version.id,
+        content: withPublicMediaUrls(version.content),
+        status: version.status,
+        updatedBy: version.updatedBy,
+        createdAt: version.createdAt,
+      })),
     });
   };
 

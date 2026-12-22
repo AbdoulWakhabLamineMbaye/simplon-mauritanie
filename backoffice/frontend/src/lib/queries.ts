@@ -65,6 +65,12 @@ export const pageSectionQuery = (pageId: string, sectionKey: string) =>
     queryFn: () => pagesApi.section(pageId, sectionKey),
   });
 
+export const sectionVersionsQuery = (pageId: string, sectionKey: string) =>
+  queryOptions({
+    queryKey: queryKeys.pages.versions(pageId, sectionKey),
+    queryFn: () => pagesApi.versions(pageId, sectionKey),
+  });
+
 export const contentListQuery = (collection: Pick<CollectionDefinition, "key" | "path" | "many">) =>
   queryOptions({
     queryKey: queryKeys.content.list(collection.key),

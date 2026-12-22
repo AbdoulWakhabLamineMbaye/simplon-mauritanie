@@ -18,6 +18,8 @@ export const queryKeys = {
   pages: {
     all: () => ["pages"] as const,
     section: (pageId: string, sectionKey: string) => ["section", pageId, sectionKey] as const,
+    versions: (pageId: string, sectionKey: string) =>
+      ["section", pageId, sectionKey, "versions"] as const,
   },
   content: {
     /** Préfixe commun à une collection : invalide sa liste et ses fiches. */
