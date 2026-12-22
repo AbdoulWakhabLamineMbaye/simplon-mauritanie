@@ -29,7 +29,7 @@ Le back-office et l'API doivent partager le même domaine enregistré (`*.simplo
 | `GA4_PROPERTY_ID`, `GA4_SERVICE_ACCOUNT_EMAIL`, `GA4_SERVICE_ACCOUNT_PRIVATE_KEY` | | Rapport d'audience Google Analytics 4 du tableau de bord (ensemble ou aucun) : identifiant numérique de la propriété, compte de service lecteur (Analytics Data API activée) et clé privée PEM (les `\n` littéraux d'un `.env` sont acceptés) |
 | `CAPTCHA_SECRET`, `CAPTCHA_VERIFY_URL` | conseillé | Anti-robot des formulaires |
 
-Les variables des frontends sont décrites dans [frontends.md](frontends.md) ; celles préfixées `VITE_` sont lues **au build** (arguments de l'image Docker).
+Les variables des frontends sont décrites dans [frontends.md](frontends.md) ; celles préfixées `VITE_` sont lues **au build** (arguments de l'image Docker). Pour l'aperçu de section, `VITE_BACKOFFICE_URL` (build du site) doit valoir l'adresse publique du back-office, sans barre finale (ex. `https://admin.simplon.mr`) : sans elle, les messages d'aperçu sont ignorés en production et le cadre reste sur la version publiée.
 
 ## Première mise en service
 

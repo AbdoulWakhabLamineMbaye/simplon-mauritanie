@@ -97,3 +97,4 @@ npx playwright install chromium
 | `VITE_GA_MEASUREMENT_ID` | ✓ | | Google Analytics 4, chargé après consentement |
 | `VITE_RECAPTCHA_SITE_KEY` | ✓ | | reCAPTCHA v3 des formulaires |
 | `API_INTERNAL_URL` | ✓ (serveur) | | Adresse interne de l'API pendant le rendu serveur |
+| `VITE_BACKOFFICE_URL` | ✓ | | Seule origine autorisée à envoyer un aperçu de section à `/apercu-section` (vide : en développement seulement, port du back-office lancé en local, 5174) |

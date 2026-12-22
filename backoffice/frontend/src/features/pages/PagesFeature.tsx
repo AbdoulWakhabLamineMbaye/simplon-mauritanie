@@ -1,4 +1,5 @@
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions } from "@tanstack/react-router";
 import { ExternalLink, Lock, Save } from "lucide-react";
@@ -17,10 +18,11 @@ import { useFieldErrors } from "@/lib/api/use-field-errors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";
+import { SectionPreview } from "@/features/pages/SectionPreview";
 import { pagesApi } from "@/lib/api/endpoints";
 import type { PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
-import { emptyValues, validateFields } from "@/lib/fields";
+import { emptyValues, formStateSnapshot, validateFields } from "@/lib/fields";
 import { formatDateTime, SITE_URL } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { pageSectionQuery, pagesQuery } from "@/lib/queries";
@@ -113,6 +115,8 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   const detail = useQuery(pageSectionQuery(pageId, sectionKey));
   const [values, setValues] = useState<FormValues>({});
   const [status, setStatus] = useState<PublicationStatus>("published");
+  // Empreinte de l'état chargé (puis enregistré) : toute différence signale une saisie non enregistrée.
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const sectionErrors = useFieldErrors("", "content.");
 
   const updateValues = (next: FormValues) => {
@@ -123,8 +127,11 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   useEffect(() => {
     if (!detail.data) return;
     const { section } = detail.data;
-    setValues({ ...emptyValues(section.fields as FormField[]), ...section.content });
-    setStatus(section.updatedAt ? section.status : "published");
+    const nextValues = { ...emptyValues(section.fields as FormField[]), ...section.content };
+    const nextStatus = section.updatedAt ? section.status : "published";
+    setValues(nextValues);
+    setStatus(nextStatus);
+    setSavedSnapshot(formStateSnapshot(nextValues, nextStatus));
   }, [detail.data]);
 
   const save = useMutation({
@@ -159,7 +166,8 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
       }
       return { previousPages };
     },
-    onSuccess: () => {
+    onSuccess: (_data, { values: savedValues, status: savedStatus }) => {
+      setSavedSnapshot(formStateSnapshot(savedValues, savedStatus));
       toast.success("Section enregistrée : le site est à jour.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.section(pageId, sectionKey) });
@@ -186,6 +194,8 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   };
   useSaveShortcut(submit);
 
+  const isDirty = savedSnapshot !== null && formStateSnapshot(values, status) !== savedSnapshot;
+
   if (detail.isPending) return <Loading />;
   if (detail.isError)
     return (
@@ -201,6 +211,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         submit();
       }}
     >
+      <UnsavedChangesGuard enabled={isDirty} />
       <Breadcrumb
         items={[
           { label: "Pages", link: linkOptions({ to: "/pages" }) },
@@ -242,6 +253,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
           onChange={updateValues}
         />
       </Panel>
+      <SectionPreview pageId={pageId} sectionKey={sectionKey} values={values} />
     </form>
   );
 }

@@ -35,6 +35,11 @@ export type FormField =
 
 export type FormValues = Record<string, unknown>;
 
+/** Empreinte comparable de l'état d'un éditeur (valeurs + statut de publication), pour détecter les modifications non enregistrées. */
+export function formStateSnapshot(values: FormValues, status: string): string {
+  return JSON.stringify([values, status]);
+}
+
 /** Valeur vide d'un champ, pour un formulaire de création. */
 export function emptyValue(field: FormField): unknown {
   switch (field.type) {

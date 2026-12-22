@@ -28,6 +28,8 @@ const {
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => navigateMock,
+  // Aucun blocage simulé : la garde « modifications non enregistrées » reste inactive dans ces tests.
+  useBlocker: () => ({ status: "idle" }),
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
   linkOptions: (options: unknown) => options,
 }));
