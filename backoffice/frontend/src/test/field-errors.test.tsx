@@ -12,6 +12,8 @@ const {
   navigateMock,
   pageSectionMock,
   pageSaveMock,
+  pagesListMock,
+  pagesVersionsMock,
   blockerState,
 } = vi.hoisted(() => ({
   getMock: vi.fn(),
@@ -21,6 +23,8 @@ const {
   navigateMock: vi.fn(),
   pageSectionMock: vi.fn(),
   pageSaveMock: vi.fn(),
+  pagesListMock: vi.fn(),
+  pagesVersionsMock: vi.fn(),
   // État du blocage demandé par la garde « modifications non enregistrées » au dernier rendu.
   blockerState: { enabled: undefined as boolean | undefined },
 }));
@@ -32,7 +36,23 @@ vi.mock("@tanstack/react-router", () => ({
     blockerState.enabled = opts.shouldBlockFn();
     return { status: "idle" };
   },
-  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  Link: ({
+    children,
+    to,
+    params,
+  }: {
+    children: ReactNode;
+    to?: string;
+    params?: Record<string, string>;
+  }) => {
+    const href = to
+      ? Object.entries(params ?? {}).reduce(
+          (path, [name, value]) => path.replace(`$${name}`, value),
+          to,
+        )
+      : undefined;
+    return <a href={href}>{children}</a>;
+  },
   linkOptions: (options: unknown) => options,
 }));
 
@@ -47,7 +67,15 @@ vi.mock("@/lib/api/endpoints", async (importOriginal) => {
       create: createMock,
       delete: deleteMock,
     },
-    pagesApi: { ...actual.pagesApi, section: pageSectionMock, save: pageSaveMock },
+    pagesApi: {
+      ...actual.pagesApi,
+      section: pageSectionMock,
+      save: pageSaveMock,
+      // Sans réglage dans un test, le catalogue est vide (aucune navigation entre sections).
+      list: (...args: unknown[]) => pagesListMock(...args) ?? Promise.resolve([]),
+      // Sans réglage dans un test, aucune version précédente n'a été conservée.
+      versions: (...args: unknown[]) => pagesVersionsMock(...args) ?? Promise.resolve([]),
+    },
   };
 });
 
@@ -613,5 +641,311 @@ describe("SectionEditor", () => {
     // La mutation part de façon asynchrone : sans cette attente, le test passerait même sans la garde.
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(pageSaveMock).not.toHaveBeenCalled();
+  });
+
+  // Deux lectures simulées pour la section « hero » : le chargement initial (« Accueil »), puis la
+  // relecture après enregistrement, qui renvoie le contenu sauvegardé — comme l'API réelle.
+  function rendSectionHero(savedTitle = "Accueil", editable = true) {
+    const section = (title: string) => ({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable,
+        content: { title },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    pageSectionMock.mockReset();
+    pageSectionMock
+      .mockResolvedValueOnce(section("Accueil"))
+      .mockResolvedValue(section(savedTitle));
+    pageSaveMock.mockReset();
+    pageSaveMock.mockResolvedValue({});
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("rétablit le contenu chargé, le statut et efface les erreurs, sans enregistrer", async () => {
+    rendSectionHero();
+
+    const title = await screen.findByLabelText(/^Titre/);
+    // Rien n'a divergé : le bouton n'est pas proposé.
+    expect(screen.queryByRole("button", { name: /Rétablir le contenu enregistré/ })).toBeNull();
+
+    fireEvent.change(title, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+    await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: /Rétablir le contenu enregistré/ }));
+
+    expect(title).toHaveValue("Accueil");
+    expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true");
+    expect(title).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByText("Ce champ est obligatoire.")).toBeNull();
+    expect(pageSaveMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+    expect(screen.queryByRole("button", { name: /Rétablir le contenu enregistré/ })).toBeNull();
+  });
+
+  it("rétablit la dernière version enregistrée, pas la version initialement chargée", async () => {
+    rendSectionHero("Bienvenue");
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.change(title, { target: { value: "Bienvenue" } });
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+    await waitFor(() => expect(pageSaveMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+
+    fireEvent.change(title, { target: { value: "Autre saisie" } });
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: /Rétablir le contenu enregistré/ }));
+
+    expect(title).toHaveValue("Bienvenue");
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+  });
+
+  it("liste les versions précédentes et en restaure une en un clic, sans enregistrer", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue([
+      {
+        id: "v2",
+        content: { title: "Version intermédiaire" },
+        status: "published",
+        updatedBy: { id: "u1", firstName: "Awa", lastName: "Diop", email: "awa@example.com" },
+        createdAt: "2026-01-02T10:00:00.000Z",
+      },
+      {
+        id: "v1",
+        content: { title: "Première version" },
+        status: "draft",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      },
+    ]);
+    rendSectionHero();
+
+    const title = await screen.findByLabelText(/^Titre/);
+    const restoreButtons = await screen.findAllByRole("button", { name: "Restaurer" });
+    expect(restoreButtons).toHaveLength(2);
+    expect(screen.getByText(/par Awa Diop/)).toBeInTheDocument();
+    // Chaque version montre un indice de son contenu avant restauration.
+    expect(screen.getByText("Version intermédiaire")).toBeInTheDocument();
+    expect(screen.getByText("Première version")).toBeInTheDocument();
+
+    fireEvent.click(restoreButtons[0]!);
+    expect(title).toHaveValue("Version intermédiaire");
+    expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true");
+    expect(pageSaveMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    // La version brouillon restaure aussi son statut masqué.
+    fireEvent.click(restoreButtons[1]!);
+    expect(title).toHaveValue("Première version");
+    expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("affiche un historique vide avant tout enregistrement remplaçant", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue([]);
+    rendSectionHero();
+
+    await screen.findByLabelText(/^Titre/);
+    expect(await screen.findByText(/Aucune version précédente/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Restaurer" })).toBeNull();
+  });
+
+  it("fait apparaître la version remplacée dans l'historique après un enregistrement", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValueOnce([]).mockResolvedValue([
+      {
+        id: "v1",
+        content: { title: "Accueil" },
+        status: "published",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      },
+    ]);
+    rendSectionHero("Bienvenue");
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.change(title, { target: { value: "Bienvenue" } });
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+
+    expect(await screen.findByRole("button", { name: "Restaurer" })).toBeInTheDocument();
+  });
+
+  it("ne montre que les versions récentes et déplie les autres au clic", async () => {
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue(
+      Array.from({ length: 20 }, (_, i) => ({
+        id: `v${20 - i}`,
+        content: { title: `Version ${20 - i}` },
+        status: "published",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      })),
+    );
+    rendSectionHero();
+
+    await screen.findByLabelText(/^Titre/);
+    expect(await screen.findAllByRole("button", { name: "Restaurer" })).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole("button", { name: /Afficher les 20 versions précédentes/ }));
+    expect(screen.getAllByRole("button", { name: "Restaurer" })).toHaveLength(20);
+  });
+
+  it("propose la navigation entre sections même en lecture seule, mais pas la restauration", async () => {
+    pagesListMock.mockReset();
+    pagesListMock.mockResolvedValue([
+      {
+        id: "accueil",
+        label: "Accueil",
+        path: "/",
+        editable: false,
+        sections: [
+          {
+            key: "hero",
+            label: "Hero",
+            description: "",
+            status: "published",
+            updatedAt: null,
+            updatedBy: null,
+          },
+          {
+            key: "formations",
+            label: "Formations",
+            description: "",
+            status: "published",
+            updatedAt: null,
+            updatedBy: null,
+          },
+        ],
+      },
+    ]);
+    pagesVersionsMock.mockReset();
+    pagesVersionsMock.mockResolvedValue([
+      {
+        id: "v1",
+        content: { title: "Ancienne version" },
+        status: "published",
+        updatedBy: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      },
+    ]);
+    rendSectionHero("Accueil", false);
+
+    await screen.findByLabelText(/^Titre/);
+    // Changer de section ne demande aucun droit d'écriture…
+    expect(await screen.findByRole("link", { name: /Section suivante/ })).toHaveAttribute(
+      "href",
+      "/pages/accueil/formations",
+    );
+    // …mais restaurer une version reste interdit en lecture seule.
+    expect(await screen.findByRole("button", { name: "Restaurer" })).toBeDisabled();
+  });
+
+  describe("navigation entre sections de la même page", () => {
+    const sectionsDeLaPage = [
+      { key: "hero", label: "Hero" },
+      { key: "formations", label: "Formations" },
+      { key: "faq", label: "Questions fréquentes" },
+    ];
+
+    function rendSection(sectionKey: string, label: string) {
+      pagesListMock.mockResolvedValue([
+        {
+          id: "accueil",
+          label: "Accueil",
+          path: "/",
+          editable: true,
+          sections: sectionsDeLaPage.map((s) => ({
+            ...s,
+            description: "",
+            status: "published",
+            updatedAt: null,
+            updatedBy: null,
+          })),
+        },
+      ]);
+      pageSectionMock.mockResolvedValue({
+        section: {
+          page: "accueil",
+          pageLabel: "Accueil",
+          pagePath: "/",
+          key: sectionKey,
+          label,
+          description: "",
+          fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+          editable: true,
+          content: { title: "Accueil" },
+          status: "published",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          updatedBy: null,
+        },
+        icons: [],
+      });
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      render(
+        <QueryClientProvider client={client}>
+          <SectionEditor pageId="accueil" sectionKey={sectionKey} />
+        </QueryClientProvider>,
+      );
+    }
+
+    it("propose les sections précédente et suivante, sans revenir au catalogue", async () => {
+      rendSection("formations", "Formations");
+
+      const previous = await screen.findByRole("link", { name: /Section précédente/ });
+      expect(previous).toHaveTextContent("Hero");
+      expect(previous).toHaveAttribute("href", "/pages/accueil/hero");
+
+      const next = screen.getByRole("link", { name: /Section suivante/ });
+      expect(next).toHaveTextContent("Questions fréquentes");
+      expect(next).toHaveAttribute("href", "/pages/accueil/faq");
+
+      expect(screen.getByText("Section 2 sur 3")).toBeInTheDocument();
+    });
+
+    it("désactive « précédente » sur la première section de la page", async () => {
+      rendSection("hero", "Hero");
+
+      // Attendre le chargement du catalogue : le lien « suivante » n'apparaît qu'avec lui.
+      expect(await screen.findByRole("link", { name: /Section suivante/ })).toHaveAttribute(
+        "href",
+        "/pages/accueil/formations",
+      );
+      expect(screen.getByRole("button", { name: "Section précédente" })).toBeDisabled();
+      expect(screen.getByText("Section 1 sur 3")).toBeInTheDocument();
+    });
+
+    it("désactive « suivante » sur la dernière section de la page", async () => {
+      rendSection("faq", "Questions fréquentes");
+
+      expect(await screen.findByRole("link", { name: /Section précédente/ })).toHaveAttribute(
+        "href",
+        "/pages/accueil/formations",
+      );
+      expect(screen.getByRole("button", { name: "Section suivante" })).toBeDisabled();
+      expect(screen.getByText("Section 3 sur 3")).toBeInTheDocument();
+    });
   });
 });

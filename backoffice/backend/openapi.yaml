@@ -546,6 +546,20 @@ components:
           anyOf:
             - $ref: "#/components/schemas/Author"
             - { type: "null" }
+    PageSectionVersion:
+      type: object
+      required: [id, content, status, updatedBy, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        content:
+          type: object
+          additionalProperties: true
+        status: { $ref: "#/components/schemas/PublicationStatus" }
+        updatedBy:
+          anyOf:
+            - $ref: "#/components/schemas/Author"
+            - { type: "null" }
+        createdAt: { type: string, format: date-time }
     SubmissionKind:
       type: string
       enum: ["contact", "training_application", "job_application", "spontaneous_application", "partnership_request"]
@@ -1009,6 +1023,13 @@ components:
       required: [section]
       properties:
         section: { $ref: "#/components/schemas/SectionDetail" }
+    SectionVersionsResponse:
+      type: object
+      required: [versions]
+      properties:
+        versions:
+          type: array
+          items: { $ref: "#/components/schemas/PageSectionVersion" }
     TrainingCategoriesResponse:
       type: object
       required: [categories]
@@ -1678,6 +1699,20 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SectionSaveResponse" }
         "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/pages/{page}/sections/{sectionKey}/versions:
+    parameters:
+      - { name: page, in: path, required: true, schema: { type: string } }
+      - { name: sectionKey, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Administration]
+      summary: Versions précédentes conservées d'une section
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SectionVersionsResponse" }
         "404": { $ref: "#/components/responses/Error" }
   /admin/{collection}:
     parameters: [{ name: collection, in: path, required: true, schema: { type: string } }]

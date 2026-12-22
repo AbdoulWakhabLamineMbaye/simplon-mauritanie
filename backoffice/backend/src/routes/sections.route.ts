@@ -13,6 +13,7 @@ export function createSectionRoutes(controller: SectionController, { requirePerm
   admin.use(requirePermission("content.edit"));
   admin.get("/", controller.listPages);
   admin.get("/:page/sections/:key", controller.getSection);
+  admin.get("/:page/sections/:key/versions", controller.listVersions);
   admin.put("/:page/sections/:key", controller.saveSection);
   router.use("/admin/pages", admin);
 

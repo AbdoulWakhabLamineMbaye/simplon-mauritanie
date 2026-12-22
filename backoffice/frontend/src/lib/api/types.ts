@@ -29,6 +29,7 @@ export type ScalarField = Schemas["ScalarField"];
 export type SectionField = Schemas["SectionField"];
 export type PageSummary = Schemas["PageSummary"];
 export type SectionDetail = Schemas["SectionDetail"];
+export type PageSectionVersion = Schemas["PageSectionVersion"];
 
 // --- Demandes reçues -----------------------------------------------------------------------------
 

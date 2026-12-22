@@ -80,6 +80,7 @@ Tout formulaire accepte `website` (piège à robots, à laisser vide), `captchaT
 | `GET /admin/dashboard/audience` | `audience.manage` | Rapport Google Analytics 4 des 30 derniers jours : `{ analytics: { visits, pageViews, sources: [{ source, visits }] } }`, ou `{ analytics: null }` si GA4 n'est pas configuré ou indisponible. Servi à part pour que la lenteur de Google ne retarde pas le tableau de bord |
 | `GET /admin/pages` | `content.edit` | Catalogue : pages, sections, état, `editable` |
 | `GET · PUT /admin/pages/:page/sections/:key` | `content.edit` (+ `settings.manage` pour `global` et `legal`) | Modèle et contenu ; `PUT { content, status }` |
+| `GET /admin/pages/:page/sections/:key/versions` | `content.edit` | Versions précédentes conservées à chaque enregistrement qui modifie la section : `{ versions: [{ id, content, status, updatedBy, createdAt }] }`, de la plus récente à la plus ancienne, 20 maximum |
 | `GET · POST /admin/<collection>` | `content.edit` | Liste `{ <pluriel>: [...] }`, création `{ <singulier>: {...} }` |
 | `GET · PATCH /admin/<collection>/:id` | `content.edit` | Détail, modification partielle |
 | `DELETE /admin/<collection>/:id` | `content.delete` | Suppression définitive |

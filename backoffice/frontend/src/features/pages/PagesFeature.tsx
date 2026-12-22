@@ -2,7 +2,7 @@ import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions } from "@tanstack/react-router";
-import { ExternalLink, Lock, Save } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Lock, RotateCcw, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -19,8 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/api/client";
 import { SectionPreview } from "@/features/pages/SectionPreview";
+import { SectionVersionHistory } from "@/features/pages/SectionVersions";
 import { pagesApi } from "@/lib/api/endpoints";
-import type { PageSummary, PublicationStatus } from "@/lib/api/types";
+import type { PageSectionVersion, PageSummary, PublicationStatus } from "@/lib/api/types";
 import type { FormField, FormValues } from "@/lib/fields";
 import { emptyValues, formStateSnapshot, validateFields } from "@/lib/fields";
 import { formatDateTime, SITE_URL } from "@/lib/format";
@@ -113,10 +114,16 @@ export function PagesCatalog() {
 export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionKey: string }) {
   const queryClient = useQueryClient();
   const detail = useQuery(pageSectionQuery(pageId, sectionKey));
+  const pages = useQuery(pagesQuery());
   const [values, setValues] = useState<FormValues>({});
   const [status, setStatus] = useState<PublicationStatus>("published");
   // Empreinte de l'état chargé (puis enregistré) : toute différence signale une saisie non enregistrée.
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
+  // Dernière version chargée ou enregistrée : celle que « Rétablir le contenu enregistré » restaure.
+  const [savedState, setSavedState] = useState<{
+    values: FormValues;
+    status: PublicationStatus;
+  } | null>(null);
   const sectionErrors = useFieldErrors("", "content.");
 
   const updateValues = (next: FormValues) => {
@@ -132,6 +139,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     setValues(nextValues);
     setStatus(nextStatus);
     setSavedSnapshot(formStateSnapshot(nextValues, nextStatus));
+    setSavedState({ values: structuredClone(nextValues), status: nextStatus });
   }, [detail.data]);
 
   const save = useMutation({
@@ -168,8 +176,11 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     },
     onSuccess: (_data, { values: savedValues, status: savedStatus }) => {
       setSavedSnapshot(formStateSnapshot(savedValues, savedStatus));
+      setSavedState({ values: structuredClone(savedValues), status: savedStatus });
       toast.success("Section enregistrée : le site est à jour.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.all() });
+      // Préfixe de la clé des versions : cet appel rafraîchit aussi l'historique, qui vient
+      // d'accueillir la version remplacée par cet enregistrement.
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.section(pageId, sectionKey) });
     },
     onError: (cause, _variables, context) => {
@@ -196,12 +207,44 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
 
   const isDirty = savedSnapshot !== null && formStateSnapshot(values, status) !== savedSnapshot;
 
+  // Annule les modifications locales : le formulaire revient à la dernière version chargée ou
+  // enregistrée (valeurs et statut), et les erreurs de validation sont effacées.
+  const restoreSavedContent = () => {
+    if (!savedState) return;
+    setValues(structuredClone(savedState.values));
+    setStatus(savedState.status);
+    sectionErrors.reset();
+  };
+
   if (detail.isPending) return <Loading />;
   if (detail.isError)
     return (
       <ErrorState message={errorMessage(detail.error)} onRetry={() => void detail.refetch()} />
     );
   const { section } = detail.data;
+  // Sections de la même page, dans l'ordre du catalogue : elles permettent de passer à la
+  // section précédente/suivante sans revenir au catalogue. Sans liste chargée (ou si cette
+  // section n'y figure pas), aucune navigation n'est proposée plutôt que de tromper.
+  const pageSections = pages.data?.find((page) => page.id === pageId)?.sections ?? [];
+  const sectionIndex = pageSections.findIndex((candidate) => candidate.key === sectionKey);
+  const previousSection = sectionIndex > 0 ? pageSections[sectionIndex - 1] : undefined;
+  const nextSection =
+    sectionIndex >= 0 && sectionIndex < pageSections.length - 1
+      ? pageSections[sectionIndex + 1]
+      : undefined;
+
+  // Restauration en un clic depuis l'historique : la version choisie remplit le formulaire
+  // (valeurs et statut) ; elle ne devient actuelle qu'à l'enregistrement, qui conserve alors
+  // la version remplacée.
+  const restoreVersion = (version: PageSectionVersion) => {
+    setValues({
+      ...emptyValues(section.fields as FormField[]),
+      ...structuredClone(version.content),
+    });
+    setStatus(version.status);
+    sectionErrors.reset();
+    toast.success("Version restaurée dans le formulaire : enregistrez pour la rendre actuelle.");
+  };
 
   return (
     <form
@@ -223,14 +266,26 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         title={section.label}
         description={section.description}
         actions={
-          <Button
-            type="submit"
-            disabled={save.isPending || !section.editable}
-            aria-keyshortcuts="Control+S"
-            className="bg-brand-accent text-white hover:bg-brand-accent/90"
-          >
-            <Save className="size-4" /> Enregistrer
-          </Button>
+          <>
+            {isDirty && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={save.isPending}
+                onClick={restoreSavedContent}
+              >
+                <RotateCcw className="size-4" /> Rétablir le contenu enregistré
+              </Button>
+            )}
+            <Button
+              type="submit"
+              disabled={save.isPending || !section.editable}
+              aria-keyshortcuts="Control+S"
+              className="bg-brand-accent text-white hover:bg-brand-accent/90"
+            >
+              <Save className="size-4" /> Enregistrer
+            </Button>
+          </>
         }
       />
       <Panel>
@@ -254,6 +309,61 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         />
       </Panel>
       <SectionPreview pageId={pageId} sectionKey={sectionKey} values={values} />
+      <SectionVersionHistory
+        pageId={pageId}
+        sectionKey={sectionKey}
+        editable={section.editable}
+        onRestore={restoreVersion}
+      />
+      {sectionIndex >= 0 && (
+        <nav
+          aria-label="Sections de la page"
+          className="flex items-center justify-between gap-3 border-t border-border pt-4"
+        >
+          {previousSection ? (
+            <Button asChild variant="outline" className="h-auto py-2">
+              <Link
+                to="/pages/$page/$section"
+                params={{ page: pageId, section: previousSection.key }}
+              >
+                <ChevronLeft className="size-4 shrink-0" />
+                <span className="leading-tight">
+                  Section précédente
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {previousSection.label}
+                  </span>
+                </span>
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" className="h-auto py-2" disabled>
+              <ChevronLeft className="size-4 shrink-0" />
+              Section précédente
+            </Button>
+          )}
+          <p className="hidden text-sm text-muted-foreground sm:block">
+            Section {sectionIndex + 1} sur {pageSections.length}
+          </p>
+          {nextSection ? (
+            <Button asChild variant="outline" className="h-auto py-2">
+              <Link to="/pages/$page/$section" params={{ page: pageId, section: nextSection.key }}>
+                <span className="text-right leading-tight">
+                  Section suivante
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {nextSection.label}
+                  </span>
+                </span>
+                <ChevronRight className="size-4 shrink-0" />
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" className="h-auto py-2" disabled>
+              Section suivante
+              <ChevronRight className="size-4 shrink-0" />
+            </Button>
+          )}
+        </nav>
+      )}
     </form>
   );
 }

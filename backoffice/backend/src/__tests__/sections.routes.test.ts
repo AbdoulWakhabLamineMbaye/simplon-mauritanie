@@ -124,6 +124,53 @@ describe("sections de pages", () => {
     await save("action", { title: "" }).expect(400);
   });
 
+  it("conserve les versions précédentes à chaque enregistrement différent, sans doublon si rien ne change", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+    const save = (title: string, status: string) =>
+      asEditor.put(`${API}/admin/pages/home/sections/hero`).send({ content: { ...hero, title }, status });
+    const versions = async () =>
+      (await asEditor.get(`${API}/admin/pages/home/sections/hero/versions`).expect(200)).body.versions;
+
+    // Premier enregistrement : rien à archiver encore.
+    await save("Premier titre", "published").expect(200);
+    expect(await versions()).toEqual([]);
+
+    // Deuxième enregistrement différent : le premier devient la version précédente.
+    await save("Deuxième titre", "published").expect(200);
+    const afterSecond = await versions();
+    expect(afterSecond).toHaveLength(1);
+    expect(afterSecond[0]).toMatchObject({
+      content: { title: "Premier titre" },
+      status: "published",
+    });
+    expect(afterSecond[0].updatedBy.email).toBe(editor.email);
+
+    // Réenregistrement à l'identique : pas de version en double. Le double en mémoire trie les
+    // clés JSON comme MySQL, donc le contenu relu arrive dans un autre ordre que le contenu
+    // envoyé : la déduplication doit comparer les valeurs, pas leur texte.
+    await save("Deuxième titre", "published").expect(200);
+    expect(await versions()).toHaveLength(1);
+
+    // Troisième enregistrement : le deuxième est archivé au-dessus du premier.
+    await save("Troisième titre", "draft").expect(200);
+    const afterThird = await versions();
+    expect(afterThird.map((version: { content: { title: string } }) => version.content.title)).toEqual([
+      "Deuxième titre",
+      "Premier titre",
+    ]);
+    expect(afterThird[0].status).toBe("published");
+    // La section actuelle est bien la troisième, en brouillon : invisible sur le site public.
+    expect((await request(app).get(`${API}/pages/home`).expect(200)).body.sections).toEqual({});
+  });
+
+  it("répond 404 pour les versions d'une page ou d'une section inconnue", async () => {
+    const { app, editor } = await buildTestApp();
+    const asEditor = await loginAs(app, editor.email);
+    await asEditor.get(`${API}/admin/pages/home/sections/inconnue/versions`).expect(404);
+    await asEditor.get(`${API}/admin/pages/inconnue/sections/hero/versions`).expect(404);
+  });
+
   it("répond 404 pour une page ou une section inconnue", async () => {
     const { app, editor } = await buildTestApp();
     const asEditor = await loginAs(app, editor.email);

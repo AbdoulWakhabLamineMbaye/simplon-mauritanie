@@ -16,3 +16,18 @@ export interface PageSection {
   updatedBy: Author | null;
   updatedAt: Date;
 }
+
+/**
+ * Version précédente conservée d'une section : l'état remplacé à chaque enregistrement
+ * qui modifie réellement le contenu ou le statut. `createdAt` est la date de cet
+ * enregistrement remplacé, pas celle de l'archivage.
+ */
+export interface PageSectionVersion {
+  id: string;
+  page: string;
+  key: string;
+  content: SectionContent;
+  status: PublicationStatus;
+  updatedBy: Author | null;
+  createdAt: Date;
+}

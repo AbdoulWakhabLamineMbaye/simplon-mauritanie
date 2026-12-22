@@ -1615,6 +1615,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pages/{page}/sections/{sectionKey}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+                sectionKey: string;
+            };
+            cookie?: never;
+        };
+        /** Versions précédentes conservées d'une section */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    page: string;
+                    sectionKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SectionVersionsResponse"];
+                    };
+                };
+                404: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/{collection}": {
         parameters: {
             query?: never;
@@ -3167,6 +3210,17 @@ export interface components {
             updatedAt: string | null;
             updatedBy: components["schemas"]["Author"] | null;
         };
+        PageSectionVersion: {
+            /** Format: uuid */
+            id: string;
+            content: {
+                [key: string]: unknown;
+            };
+            status: components["schemas"]["PublicationStatus"];
+            updatedBy: components["schemas"]["Author"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         /** @enum {string} */
         SubmissionKind: "contact" | "training_application" | "job_application" | "spontaneous_application" | "partnership_request";
         SubmissionDataValue: string | number | boolean | string[] | null;
@@ -3517,6 +3571,9 @@ export interface components {
         };
         SectionSaveResponse: {
             section: components["schemas"]["SectionDetail"];
+        };
+        SectionVersionsResponse: {
+            versions: components["schemas"]["PageSectionVersion"][];
         };
         TrainingCategoriesResponse: {
             categories: components["schemas"]["TrainingCategory"][];

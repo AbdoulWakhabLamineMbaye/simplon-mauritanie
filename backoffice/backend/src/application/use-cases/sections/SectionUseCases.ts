@@ -1,5 +1,9 @@
 import { forbiddenAction, pageNotFound, sectionNotFound } from "../../../domain/errors/DomainError.js";
-import type { PageSection, SectionContent } from "../../../domain/entities/sections/PageSection.js";
+import type {
+  PageSection,
+  PageSectionVersion,
+  SectionContent,
+} from "../../../domain/entities/sections/PageSection.js";
 import {
   findPage,
   findSection,
@@ -83,6 +87,21 @@ export class GetSectionUseCase {
     const found = findSection(pageId, key);
     if (!found) throw sectionNotFound();
     return { page: found.page, blueprint: found.section, stored: await this.sections.find(pageId, key) };
+  }
+}
+
+/** Back-office : versions précédentes conservées d'une section, de la plus récente à la plus ancienne. */
+export class ListSectionVersionsUseCase {
+  private readonly sections: PageSectionRepository;
+
+  constructor(sections: PageSectionRepository) {
+    this.sections = sections;
+  }
+
+  async execute(pageId: string, key: string): Promise<PageSectionVersion[]> {
+    const found = findSection(pageId, key);
+    if (!found) throw sectionNotFound();
+    return this.sections.listVersions(pageId, key);
   }
 }
 

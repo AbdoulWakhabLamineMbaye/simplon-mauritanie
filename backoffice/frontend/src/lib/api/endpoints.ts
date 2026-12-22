@@ -9,6 +9,7 @@ import type {
   ContentWriteRequest,
   Dashboard,
   NewTeamUser,
+  PageSectionVersion,
   PageSummary,
   Paginated,
   ProfileUpdateRequest,
@@ -83,6 +84,12 @@ export const pagesApi = {
       content,
       status,
     }),
+  versions: (page: string, key: string) =>
+    api
+      .get<{ versions: PageSectionVersion[] }>(
+        `/admin/pages/${id(page)}/sections/${id(key)}/versions`,
+      )
+      .then(({ versions }) => versions),
 };
 
 /** Collections publiables : mêmes routes pour toutes (voir lib/collections.ts). */
