@@ -639,6 +639,84 @@ describe("SectionEditor", () => {
     expect(pageSaveMock).not.toHaveBeenCalled();
   });
 
+  // Deux lectures simulées pour la section « hero » : le chargement initial (« Accueil »), puis la
+  // relecture après enregistrement, qui renvoie le contenu sauvegardé — comme l'API réelle.
+  function rendSectionHero(savedTitle = "Accueil") {
+    const section = (title: string) => ({
+      section: {
+        page: "accueil",
+        pageLabel: "Accueil",
+        pagePath: "/",
+        key: "hero",
+        label: "Hero",
+        description: "Introduction",
+        fields: [{ name: "title", label: "Titre", type: "text", required: true }],
+        editable: true,
+        content: { title },
+        status: "published",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        updatedBy: null,
+      },
+      icons: [],
+    });
+    pageSectionMock.mockReset();
+    pageSectionMock
+      .mockResolvedValueOnce(section("Accueil"))
+      .mockResolvedValue(section(savedTitle));
+    pageSaveMock.mockReset();
+    pageSaveMock.mockResolvedValue({});
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <SectionEditor pageId="accueil" sectionKey="hero" />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("rétablit le contenu chargé, le statut et efface les erreurs, sans enregistrer", async () => {
+    rendSectionHero();
+
+    const title = await screen.findByLabelText(/^Titre/);
+    // Rien n'a divergé : le bouton n'est pas proposé.
+    expect(screen.queryByRole("button", { name: /Rétablir le contenu enregistré/ })).toBeNull();
+
+    fireEvent.change(title, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+    await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: /Rétablir le contenu enregistré/ }));
+
+    expect(title).toHaveValue("Accueil");
+    expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true");
+    expect(title).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByText("Ce champ est obligatoire.")).toBeNull();
+    expect(pageSaveMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+    expect(screen.queryByRole("button", { name: /Rétablir le contenu enregistré/ })).toBeNull();
+  });
+
+  it("rétablit la dernière version enregistrée, pas la version initialement chargée", async () => {
+    rendSectionHero("Bienvenue");
+
+    const title = await screen.findByLabelText(/^Titre/);
+    fireEvent.change(title, { target: { value: "Bienvenue" } });
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+    await waitFor(() => expect(pageSaveMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+
+    fireEvent.change(title, { target: { value: "Autre saisie" } });
+    await waitFor(() => expect(blockerState.enabled).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: /Rétablir le contenu enregistré/ }));
+
+    expect(title).toHaveValue("Bienvenue");
+    await waitFor(() => expect(blockerState.enabled).toBe(false));
+  });
+
   describe("navigation entre sections de la même page", () => {
     const sectionsDeLaPage = [
       { key: "hero", label: "Hero" },

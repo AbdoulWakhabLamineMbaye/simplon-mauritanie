@@ -45,7 +45,7 @@ Ce document met en regard chaque fonctionnalité des deux projets de refonte de 
 | Rôles SUPER_ADMIN, ADMIN, USER | Super administrateur, administrateur, éditeur, avec matrice de permissions |
 | Connexion, mot de passe oublié, déconnexion | Idem + activation du compte par lien, changement de mot de passe, expiration de session |
 | Utilisateurs : création, archivage, suppression | Équipe : invitation par e-mail, rôle, suspension, relance, suppression (dernier super admin protégé) |
-| Une rubrique par section de page (≈ 40 écrans) | « Pages et sections » : un éditeur unique généré depuis le modèle de chaque section, avec aperçu de la saisie rendu par le site avant publication et passage direct à la section précédente/suivante de la même page, sans revenir au catalogue |
+| Une rubrique par section de page (≈ 40 écrans) | « Pages et sections » : un éditeur unique généré depuis le modèle de chaque section, avec aperçu de la saisie rendu par le site avant publication, passage direct à la section précédente/suivante de la même page sans revenir au catalogue, et rétablissement en un clic du contenu enregistré pour annuler les modifications locales |
 | Formations, compteurs, catégories | Collections Formations + Catégories ; chiffres intégrés aux sections |
 | Rentrées en cours / à venir | Collection Rentrées (phase calculée) |
 | Témoignages, projets, blog, partenaires, galerie, pressbook | Collections correspondantes |

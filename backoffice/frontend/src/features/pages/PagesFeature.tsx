@@ -2,7 +2,7 @@ import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, linkOptions } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, ExternalLink, Lock, Save } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Lock, RotateCcw, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -118,6 +118,11 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   const [status, setStatus] = useState<PublicationStatus>("published");
   // Empreinte de l'état chargé (puis enregistré) : toute différence signale une saisie non enregistrée.
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
+  // Dernière version chargée ou enregistrée : celle que « Rétablir le contenu enregistré » restaure.
+  const [savedState, setSavedState] = useState<{
+    values: FormValues;
+    status: PublicationStatus;
+  } | null>(null);
   const sectionErrors = useFieldErrors("", "content.");
 
   const updateValues = (next: FormValues) => {
@@ -133,6 +138,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     setValues(nextValues);
     setStatus(nextStatus);
     setSavedSnapshot(formStateSnapshot(nextValues, nextStatus));
+    setSavedState({ values: structuredClone(nextValues), status: nextStatus });
   }, [detail.data]);
 
   const save = useMutation({
@@ -169,6 +175,7 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
     },
     onSuccess: (_data, { values: savedValues, status: savedStatus }) => {
       setSavedSnapshot(formStateSnapshot(savedValues, savedStatus));
+      setSavedState({ values: structuredClone(savedValues), status: savedStatus });
       toast.success("Section enregistrée : le site est à jour.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.pages.section(pageId, sectionKey) });
@@ -196,6 +203,15 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
   useSaveShortcut(submit);
 
   const isDirty = savedSnapshot !== null && formStateSnapshot(values, status) !== savedSnapshot;
+
+  // Annule les modifications locales : le formulaire revient à la dernière version chargée ou
+  // enregistrée (valeurs et statut), et les erreurs de validation sont effacées.
+  const restoreSavedContent = () => {
+    if (!savedState) return;
+    setValues(structuredClone(savedState.values));
+    setStatus(savedState.status);
+    sectionErrors.reset();
+  };
 
   if (detail.isPending) return <Loading />;
   if (detail.isError)
@@ -234,14 +250,26 @@ export function SectionEditor({ pageId, sectionKey }: { pageId: string; sectionK
         title={section.label}
         description={section.description}
         actions={
-          <Button
-            type="submit"
-            disabled={save.isPending || !section.editable}
-            aria-keyshortcuts="Control+S"
-            className="bg-brand-accent text-white hover:bg-brand-accent/90"
-          >
-            <Save className="size-4" /> Enregistrer
-          </Button>
+          <>
+            {isDirty && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={save.isPending}
+                onClick={restoreSavedContent}
+              >
+                <RotateCcw className="size-4" /> Rétablir le contenu enregistré
+              </Button>
+            )}
+            <Button
+              type="submit"
+              disabled={save.isPending || !section.editable}
+              aria-keyshortcuts="Control+S"
+              className="bg-brand-accent text-white hover:bg-brand-accent/90"
+            >
+              <Save className="size-4" /> Enregistrer
+            </Button>
+          </>
         }
       />
       <Panel>
